@@ -1,10 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import Button from '../../common/Button'
 import Icon from '../../common/Icon'
-import Input from '../../common/Input'
-import Select from '../../common/Select'
-import { devices } from '../../../constants/dashboard'
 import { managementNav, otherNav, primaryNav, roleOptions } from '../../../constants/navigation'
 import { getUnreadCount } from '../../../features/notifications/services/notificationService'
 import { routes } from '../../../routes/routeConfig'
@@ -15,8 +12,8 @@ function LogoMark() {
   return (
     <span className={styles.logo} aria-hidden="true">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="7.5" stroke="#fff" strokeWidth="1.8" />
-        <path d="M12 8.2V12l2.8 1.8" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M12 8.2V12l2.8 1.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
     </span>
   )
@@ -63,11 +60,40 @@ function NavGroup({ label, items, onNavigate }) {
   )
 }
 
-export default function Sidebar({ query, onQueryChange, open, onClose }) {
+const roleLabels = Object.fromEntries(roleOptions.map((option) => [option.value, option.label.replace(' View', '')]))
+
+export default function Sidebar({ open, onClose }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const profileRef = useRef(null)
   const [role, setRole] = useState('admin')
-  const [devicesOpen, setDevicesOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [switchingRole, setSwitchingRole] = useState(false)
+
+  useEffect(() => {
+    if (!menuOpen) return undefined
+
+    function handlePointerDown(event) {
+      if (!profileRef.current?.contains(event.target)) {
+        setMenuOpen(false)
+        setSwitchingRole(false)
+      }
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+        setSwitchingRole(false)
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [menuOpen])
 
   function handleLogout() {
     logout()
@@ -80,55 +106,65 @@ export default function Sidebar({ query, onQueryChange, open, onClose }) {
         <button type="button" className={styles.backdrop} aria-label="Close navigation" onClick={onClose} />
       ) : null}
       <aside className={`${styles.sidebar} ${open ? styles.open : ''}`}>
-        <div className={styles.profile}>
-          <LogoMark />
-          <div>
-            <p className={styles.name}>{user?.name}</p>
-            <Select
-              id="workspace-role"
-              variant="plain"
-              value={role}
-              onChange={setRole}
-              options={roleOptions}
-            />
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className={styles.status}
-          aria-expanded={devicesOpen}
-          onClick={() => setDevicesOpen((current) => !current)}
-        >
-          <span className={styles.deviceIcon}>
-            <Icon name="device" size={16} />
-          </span>
-          <span className={styles.statusCopy}>
-            <span className={styles.statusTitle}>NFC Device Status</span>
-            <span className={styles.statusMeta}>
-              <span className={styles.dot} />
-              8 Devices · Online
+        <div className={styles.profileWrap} ref={profileRef}>
+          <button
+            type="button"
+            className={styles.profile}
+            aria-expanded={menuOpen}
+            aria-haspopup="menu"
+            onClick={() => {
+              setMenuOpen((current) => !current)
+              setSwitchingRole(false)
+            }}
+          >
+            <LogoMark />
+            <span>
+              <span className={styles.name}>{user?.name}</span>
+              <span className={styles.role}>{roleLabels[role]}</span>
             </span>
-          </span>
-          <Icon name="chevron-down" size={16} />
-        </button>
-        {devicesOpen ? (
-          <ul className={styles.deviceList}>
-            {devices.map((device) => (
-              <li key={device}>{device}</li>
-            ))}
-          </ul>
-        ) : null}
-
-        <Input
-          id="sidebar-search"
-          className={styles.search}
-          aria-label="Search employees"
-          placeholder="Search"
-          value={query}
-          icon={<Icon name="search" size={16} />}
-          onChange={(event) => onQueryChange(event.target.value)}
-        />
+          </button>
+          {menuOpen ? (
+            <div className={styles.menu} role="menu">
+              {switchingRole ? (
+                roleOptions.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={role === option.value}
+                    className={role === option.value ? styles.menuCurrent : ''}
+                    onClick={() => {
+                      setRole(option.value)
+                      setMenuOpen(false)
+                      setSwitchingRole(false)
+                    }}
+                  >
+                    <Icon name="user" size={16} />
+                    <span>{roleLabels[option.value]}</span>
+                  </button>
+                ))
+              ) : (
+                <>
+                  <button type="button" role="menuitem" onClick={() => setSwitchingRole(true)}>
+                    <Icon name="users" size={16} />
+                    <span>Switch roles</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      setSwitchingRole(false)
+                    }}
+                  >
+                    <Icon name="settings" size={16} />
+                    <span>Update profile</span>
+                  </button>
+                </>
+              )}
+            </div>
+          ) : null}
+        </div>
 
         <nav className={styles.nav} aria-label="Main">
           {primaryNav.map((item) => (

@@ -1,5 +1,4 @@
-import { useMemo, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { useState } from 'react'
 import Modal from '../../../components/common/Modal'
 import StatCard from '../../../components/data-display/StatCard'
 import AttendanceDetail from '../../attendance/components/AttendanceDetail'
@@ -10,18 +9,9 @@ import AttendanceBoard from '../components/AttendanceBoard'
 import styles from './DashboardPage.module.css'
 
 export default function DashboardPage() {
-  const { query } = useOutletContext()
   const [tab, setTab] = useState('attendance')
   const [selected, setSelected] = useState(null)
-
-  const visibleEmployees = useMemo(() => {
-    const term = query.trim().toLowerCase()
-    if (!term) return employees
-    return employees.filter(
-      (employee) =>
-        employee.name.toLowerCase().includes(term) || employee.id.includes(term),
-    )
-  }, [query])
+  const visibleEmployees = employees
 
   return (
     <div className={styles.page}>

@@ -5,21 +5,15 @@ import Sidebar from '../Sidebar'
 import styles from './DashboardLayout.module.css'
 
 export default function DashboardLayout() {
-  const [query, setQuery] = useState('')
   const [navOpen, setNavOpen] = useState(false)
 
   return (
     <div className={styles.shell}>
-      <Sidebar
-        query={query}
-        onQueryChange={setQuery}
-        open={navOpen}
-        onClose={() => setNavOpen(false)}
-      />
+      <Sidebar open={navOpen} onClose={() => setNavOpen(false)} />
       <div className={styles.main}>
         <Header onMenuClick={() => setNavOpen(true)} />
         <div className={styles.content}>
-          <Outlet context={{ query }} />
+          <Outlet />
         </div>
       </div>
     </div>

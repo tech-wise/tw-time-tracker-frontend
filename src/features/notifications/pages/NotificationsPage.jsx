@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
 import Modal from '../../../components/common/Modal'
 import StatCard from '../../../components/data-display/StatCard'
 import NotificationDetail from '../components/NotificationDetail'
@@ -12,14 +11,13 @@ import {
 import styles from './NotificationsPage.module.css'
 
 export default function NotificationsPage() {
-  const { query } = useOutletContext()
   const [tab, setTab] = useState('all')
   const [selected, setSelected] = useState(null)
   const notifications = useMemo(() => getNotifications(), [])
   const stats = useMemo(() => getNotificationStats(notifications), [notifications])
   const visible = useMemo(
-    () => filterNotifications(notifications, { query, tab }),
-    [notifications, query, tab],
+    () => filterNotifications(notifications, { tab }),
+    [notifications, tab],
   )
   const counts = useMemo(
     () => ({

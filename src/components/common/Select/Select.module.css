@@ -39,10 +39,11 @@
   min-height: 0;
   height: 22px;
   padding: 0 16px 0 0;
-  color: var(--text-secondary);
+  color: rgba(255, 255, 255, 0.78);
   font-size: 12px;
 }
 
 .plain .control svg {
   right: 0;
+  color: rgba(255, 255, 255, 0.78);
 }

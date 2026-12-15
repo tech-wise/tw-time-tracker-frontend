@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
 import Modal from '../../../components/common/Modal'
 import StatCard from '../../../components/data-display/StatCard'
 import EmployeeDirectory from '../components/EmployeeDirectory'
@@ -8,14 +7,13 @@ import { filterEmployees, getEmployees, getEmployeeStats } from '../services/emp
 import styles from './EmployeesPage.module.css'
 
 export default function EmployeesPage() {
-  const { query } = useOutletContext()
   const [tab, setTab] = useState('all')
   const [selected, setSelected] = useState(null)
   const employees = useMemo(() => getEmployees(), [])
   const stats = useMemo(() => getEmployeeStats(employees), [employees])
   const visibleEmployees = useMemo(
-    () => filterEmployees(employees, { query, status: tab }),
-    [employees, query, tab],
+    () => filterEmployees(employees, { status: tab }),
+    [employees, tab],
   )
   const counts = useMemo(
     () => ({
