@@ -1,0 +1,122 @@
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.personRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.person {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.nameLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nameLine h3 {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.person p {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.present {
+  background: var(--brand);
+  color: #fff;
+}
+
+.absent {
+  background: var(--red-soft);
+  color: #e11d48;
+}
+
+.day-off {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.fields {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) 1fr;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.field dt {
+  font-weight: 650;
+}
+
+.field dd {
+  margin: 0;
+}
+
+.field dd::before {
+  content: ': ';
+  color: var(--text-muted);
+}
+
+.negative {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.purple { background: #efe7ff; color: #7c3aed; }
+.violet { background: #f3e8ff; color: #7e22ce; }
+.blue { background: #e0f2fe; color: #0284c7; }
+.pink { background: #fce7f3; color: #db2777; }
+.lavender { background: #ede9fe; color: #6d28d9; }
+.green { background: #dcfce7; color: #15803d; }
+.lime { background: #ecfccb; color: #4d7c0f; }
+.mint { background: #d1fae5; color: #047857; }
+.cyan { background: #cffafe; color: #0e7490; }
+
+@media (max-width: 720px) {
+  .personRow,
+  .field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

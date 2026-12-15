@@ -1,0 +1,38 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.intro h2 {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.intro p {
+  margin-top: 4px;
+  color: var(--text-secondary);
+}
+
+.toggle {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0;
+}
+
+.notice {
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.note {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}

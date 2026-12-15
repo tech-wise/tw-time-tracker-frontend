@@ -1,0 +1,87 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.labelRow a {
+  position: relative;
+  z-index: 1;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  padding: 4px 0;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.control:focus-within {
+  border-color: var(--brand);
+}
+
+.invalid {
+  border-color: var(--red);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+}
+
+.control input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: #fff;
+  padding: 10px 0;
+}
+
+.control input:-webkit-autofill,
+.control input:-webkit-autofill:hover,
+.control input:-webkit-autofill:focus,
+.control input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  box-shadow: 0 0 0 1000px #fff inset;
+  transition: background-color 9999s ease-out;
+}
+
+.control input:autofill {
+  background: #fff;
+  box-shadow: 0 0 0 1000px #fff inset;
+}
+
+.control input::placeholder {
+  color: #b0b6c0;
+}
+
+.error {
+  font-size: 12px;
+  color: var(--red);
+}
