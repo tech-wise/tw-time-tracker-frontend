@@ -3,6 +3,7 @@ export const routes = {
   verify: '/verify',
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
+  account: '/account',
   dashboard: '/dashboard',
   employees: '/employees',
   notifications: '/notifications',

@@ -8,7 +8,7 @@ export function validateLogin(values) {
   else if (!EMAIL_PATTERN.test(email)) errors.email = 'Enter a valid work email'
 
   if (!values.password) errors.password = 'Password is required'
-  else if (values.password.length < 6) errors.password = 'Use at least 6 characters'
+  else if (values.password.length > 128) errors.password = 'Password is too long'
 
   return errors
 }

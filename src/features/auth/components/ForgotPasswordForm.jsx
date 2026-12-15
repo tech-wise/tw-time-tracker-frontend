@@ -5,7 +5,7 @@ import { useForgotPassword } from '../hooks/useForgotPassword'
 import styles from './PasswordForm.module.css'
 
 export default function ForgotPasswordForm() {
-  const { values, errors, handleChange, handleSubmit, handleBack } = useForgotPassword()
+  const { values, errors, submitting, handleChange, handleSubmit, handleBack } = useForgotPassword()
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
@@ -27,15 +27,17 @@ export default function ForgotPasswordForm() {
         icon={<Icon name="mail" size={16} />}
       />
 
-      <Button type="submit" fullWidth>
-        Continue
+      {errors.form ? <p className={styles.formError}>{errors.form}</p> : null}
+
+      <Button type="submit" fullWidth disabled={submitting}>
+        {submitting ? 'Sending' : 'Continue'}
       </Button>
 
       <button type="button" className={styles.back} onClick={handleBack}>
         Back to sign in
       </button>
 
-      <p className={styles.note}>Staff preview. Any valid work email continues to reset.</p>
+      <p className={styles.note}>If the email belongs to an account, a reset code is sent.</p>
     </form>
   )
 }

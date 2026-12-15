@@ -11,7 +11,7 @@ export default function LoginForm() {
   const location = useLocation()
   const navigate = useNavigate()
   const notice = location.state?.notice
-  const { values, errors, handleChange, handleSubmit } = useLogin()
+  const { values, errors, submitting, handleChange, handleSubmit } = useLogin()
   const [showPassword, setShowPassword] = useState(false)
 
   return (
@@ -22,6 +22,7 @@ export default function LoginForm() {
       </div>
 
       {notice ? <p className={styles.notice}>{notice}</p> : null}
+      {errors.form ? <p className={styles.formError}>{errors.form}</p> : null}
 
       <Input
         id="email"
@@ -71,12 +72,12 @@ export default function LoginForm() {
         }
       />
 
-      <Button type="submit" fullWidth>
-        Sign in
+      <Button type="submit" fullWidth disabled={submitting}>
+        {submitting ? 'Signing in' : 'Sign in'}
       </Button>
 
       <p className={styles.note}>
-        Staff preview. Any valid work email and a password of 6 or more characters continues to a code check.
+        A trusted device opens the dashboard. Every other sign-in emails a 6-character code.
       </p>
     </form>
   )

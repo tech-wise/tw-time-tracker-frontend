@@ -1,19 +1,29 @@
+import { useMutation } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { routes } from '../../../routes/routeConfig'
-import { clearPendingEmail, signIn } from '../services/authService'
+import { ApiError } from '../../../services/api/api-client'
+import { clearPendingEmail, resendLoginCode, verifyLoginCode } from '../services/authService'
 import { validateOtp } from '../validations/otpSchema'
 import { useAuth } from './useAuth'
 
 const LENGTH = 6
 
-export function useOtp({ email, destination }) {
+function cleanCode(value) {
+  return value.replace(/[^a-z0-9]/gi, '').toUpperCase()
+}
+
+export function useOtp({ email, otpId, destination }) {
   const { login } = useAuth()
   const navigate = useNavigate()
   const inputs = useRef([])
+  const [activeOtpId, setActiveOtpId] = useState(otpId)
   const [digits, setDigits] = useState(() => Array(LENGTH).fill(''))
+  const [trustDevice, setTrustDevice] = useState(false)
   const [error, setError] = useState('')
   const [resent, setResent] = useState(false)
+  const verifyMutation = useMutation({ mutationFn: verifyLoginCode })
+  const resendMutation = useMutation({ mutationFn: resendLoginCode })
 
   function focusAt(index) {
     inputs.current[index]?.focus()
@@ -21,7 +31,7 @@ export function useOtp({ email, destination }) {
   }
 
   function writeDigits(incoming, start) {
-    const nextDigits = incoming.replace(/\D/g, '').slice(0, LENGTH - start)
+    const nextDigits = cleanCode(incoming).slice(0, LENGTH - start)
     if (!nextDigits) return
 
     setDigits((current) => {
@@ -37,7 +47,7 @@ export function useOtp({ email, destination }) {
   }
 
   function handleChange(index, value) {
-    const cleaned = value.replace(/\D/g, '')
+    const cleaned = cleanCode(value)
     if (!cleaned) {
       setDigits((current) => {
         const next = [...current]
@@ -89,23 +99,41 @@ export function useOtp({ email, destination }) {
     writeDigits(event.clipboardData.getData('text'), 0)
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    const nextError = validateOtp(digits.join(''))
+    const code = digits.join('')
+    const nextError = validateOtp(code)
     if (nextError) {
       setError(nextError)
       return
     }
 
-    login(signIn({ email }))
-    navigate(destination || routes.dashboard, { replace: true })
+    try {
+      const user = await verifyMutation.mutateAsync({ otpId: activeOtpId, code, trustDevice })
+      login(user)
+      const nextPath = user.mustChangePassword ? routes.account : destination || routes.dashboard
+      navigate(nextPath, { replace: true })
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : caught.message || 'Invalid code')
+    }
   }
 
-  function handleResend() {
-    setDigits(Array(LENGTH).fill(''))
+  async function handleResend() {
     setError('')
-    setResent(true)
-    focusAt(0)
+    try {
+      const result = await resendMutation.mutateAsync()
+      if (result.kind === 'session') {
+        login(result.user)
+        navigate(result.user.mustChangePassword ? routes.account : destination || routes.dashboard, { replace: true })
+        return
+      }
+      setActiveOtpId(result.otpId)
+      setDigits(Array(LENGTH).fill(''))
+      setResent(true)
+      focusAt(0)
+    } catch (caught) {
+      setError(caught.message || 'Sign in again to send a new code')
+    }
   }
 
   function handleBack() {
@@ -114,9 +142,13 @@ export function useOtp({ email, destination }) {
   }
 
   return {
+    email,
     digits,
+    trustDevice,
+    setTrustDevice,
     error,
     resent,
+    submitting: verifyMutation.isPending || resendMutation.isPending,
     inputs,
     handleChange,
     handleKeyDown,

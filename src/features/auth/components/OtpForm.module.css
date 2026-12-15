@@ -70,6 +70,20 @@
   gap: 12px;
 }
 
+.trust {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.trust input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand);
+}
+
 .actions button {
   border: 0;
   background: transparent;
@@ -77,6 +91,10 @@
   color: var(--brand);
   font-size: 13px;
   font-weight: 600;
+}
+
+.actions button:disabled {
+  opacity: 0.6;
 }
 
 .sent,

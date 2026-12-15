@@ -5,8 +5,8 @@ import Input from '../../../components/common/Input'
 import { useResetPassword } from '../hooks/useResetPassword'
 import styles from './PasswordForm.module.css'
 
-export default function ResetPasswordForm({ email }) {
-  const { values, errors, handleChange, handleSubmit, handleBack } = useResetPassword()
+export default function ResetPasswordForm({ email, notice }) {
+  const { values, errors, submitting, handleChange, handleSubmit, handleBack } = useResetPassword(email)
   const [visible, setVisible] = useState({ password: false, confirmPassword: false })
 
   function toggle(name) {
@@ -18,9 +18,24 @@ export default function ResetPasswordForm({ email }) {
       <div className={styles.intro}>
         <h2>Reset password</h2>
         <p>
-          Choose a new password for <strong>{email}</strong>.
+          Enter the code emailed to <strong>{email}</strong>, then choose a new password.
         </p>
       </div>
+
+      {notice ? <p className={styles.notice}>{notice}</p> : null}
+      {errors.form ? <p className={styles.formError}>{errors.form}</p> : null}
+
+      <Input
+        id="reset-code"
+        name="code"
+        label="Reset code"
+        placeholder="6 characters"
+        autoComplete="one-time-code"
+        value={values.code}
+        onChange={handleChange}
+        error={errors.code}
+        icon={<Icon name="hash" size={16} />}
+      />
 
       <Input
         id="new-password"
@@ -68,17 +83,15 @@ export default function ResetPasswordForm({ email }) {
         }
       />
 
-      <Button type="submit" fullWidth>
-        Reset password
+      <Button type="submit" fullWidth disabled={submitting}>
+        {submitting ? 'Updating' : 'Reset password'}
       </Button>
 
       <button type="button" className={styles.back} onClick={handleBack}>
         Back to sign in
       </button>
 
-      <p className={styles.note}>
-        Staff preview. Use 6 or more characters and enter the same password in both fields.
-      </p>
+      <p className={styles.note}>Use 12 or more characters, with an uppercase letter, a lowercase letter, a digit, and a symbol.</p>
     </form>
   )
 }

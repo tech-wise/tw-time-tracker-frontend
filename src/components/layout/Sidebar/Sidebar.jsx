@@ -55,7 +55,7 @@ export default function Sidebar({ open, onClose }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const profileRef = useRef(null)
-  const [role, setRole] = useState('admin')
+  const [role, setRole] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [switchingRole, setSwitchingRole] = useState(false)
 
@@ -84,8 +84,8 @@ export default function Sidebar({ open, onClose }) {
     }
   }, [menuOpen])
 
-  function handleLogout() {
-    logout()
+  async function handleLogout() {
+    await logout()
     navigate(routes.login, { replace: true })
   }
 
@@ -115,7 +115,7 @@ export default function Sidebar({ open, onClose }) {
             </span>
             <span>
               <span className={styles.name}>{user?.name}</span>
-              <span className={styles.role}>{roleLabels[role]}</span>
+              <span className={styles.role}>{role ? roleLabels[role] : user?.role}</span>
             </span>
           </button>
           {menuOpen ? (
@@ -150,6 +150,7 @@ export default function Sidebar({ open, onClose }) {
                     onClick={() => {
                       setMenuOpen(false)
                       setSwitchingRole(false)
+                      navigate(routes.account)
                     }}
                   >
                     <Icon name="settings" size={16} />

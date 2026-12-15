@@ -3,24 +3,28 @@ import { routes } from '../../../routes/routeConfig'
 import AuthLayout from '../components/AuthLayout'
 import OtpForm from '../components/OtpForm'
 import { useAuth } from '../hooks/useAuth'
-import { getPendingEmail } from '../services/authService'
+import { getPendingSignIn } from '../services/authService'
 
 export default function OtpPage() {
-  const { isAuthenticated } = useAuth()
+  const { ready, isAuthenticated, user } = useAuth()
   const location = useLocation()
-  const email = location.state?.email || getPendingEmail()
+  const pending = getPendingSignIn()
+  const email = location.state?.email || pending?.email
+  const otpId = location.state?.otpId || pending?.otpId
+
+  if (!ready) return null
 
   if (isAuthenticated) {
-    return <Navigate to={routes.dashboard} replace />
+    return <Navigate to={user?.mustChangePassword ? routes.account : routes.dashboard} replace />
   }
 
-  if (!email) {
+  if (!email || !otpId) {
     return <Navigate to={routes.login} replace />
   }
 
   return (
     <AuthLayout>
-      <OtpForm email={email} destination={location.state?.from?.pathname} />
+      <OtpForm email={email} otpId={otpId} destination={location.state?.from?.pathname} />
     </AuthLayout>
   )
 }

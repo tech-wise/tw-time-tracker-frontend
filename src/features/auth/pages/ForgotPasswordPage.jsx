@@ -5,10 +5,12 @@ import ForgotPasswordForm from '../components/ForgotPasswordForm'
 import { useAuth } from '../hooks/useAuth'
 
 export default function ForgotPasswordPage() {
-  const { isAuthenticated } = useAuth()
+  const { ready, isAuthenticated, user } = useAuth()
+
+  if (!ready) return null
 
   if (isAuthenticated) {
-    return <Navigate to={routes.dashboard} replace />
+    return <Navigate to={user?.mustChangePassword ? routes.account : routes.dashboard} replace />
   }
 
   return (

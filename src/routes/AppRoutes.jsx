@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import DashboardLayout from '../components/layout/DashboardLayout'
+import AccountPage from '../features/auth/pages/AccountPage'
 import ForgotPasswordPage from '../features/auth/pages/ForgotPasswordPage'
 import LoginPage from '../features/auth/pages/LoginPage'
 import OtpPage from '../features/auth/pages/OtpPage'
@@ -19,6 +20,7 @@ export default function AppRoutes() {
       <Route path={routes.resetPassword} element={<ResetPasswordPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
+          <Route path={routes.account} element={<AccountPage />} />
           <Route path={routes.dashboard} element={<DashboardPage />} />
           <Route path={routes.employees} element={<EmployeesPage />} />
           <Route path={routes.notifications} element={<NotificationsPage />} />

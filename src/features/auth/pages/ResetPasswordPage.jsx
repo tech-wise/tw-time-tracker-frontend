@@ -6,12 +6,14 @@ import { useAuth } from '../hooks/useAuth'
 import { getResetEmail } from '../services/authService'
 
 export default function ResetPasswordPage() {
-  const { isAuthenticated } = useAuth()
+  const { ready, isAuthenticated, user } = useAuth()
   const location = useLocation()
   const email = location.state?.email || getResetEmail()
 
+  if (!ready) return null
+
   if (isAuthenticated) {
-    return <Navigate to={routes.dashboard} replace />
+    return <Navigate to={user?.mustChangePassword ? routes.account : routes.dashboard} replace />
   }
 
   if (!email) {
@@ -20,7 +22,7 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthLayout>
-      <ResetPasswordForm email={email} />
+      <ResetPasswordForm email={email} notice={location.state?.notice} />
     </AuthLayout>
   )
 }

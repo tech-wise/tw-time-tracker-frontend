@@ -1,8 +1,11 @@
 export const endpoints = {
-  login: '/auth/login',
-  employees: '/employees',
-  attendance: '/attendance',
-  leave: '/leave',
-  reports: '/reports',
-  users: '/users',
+  login: '/api/v1/login',
+  loginOtp: (id) => `/api/v1/login/otp/${id}`,
+  session: '/api/v1/session',
+  logout: '/api/v1/logout',
+  passwordResets: '/api/v1/password-resets',
+  passwordResetVerification: '/api/v1/password-resets/verifications',
+  currentPassword: '/api/v1/users/current/password',
+  trustedDevices: '/api/v1/trusted-devices',
+  trustedDevice: (id) => `/api/v1/trusted-devices/${id}`,
 }

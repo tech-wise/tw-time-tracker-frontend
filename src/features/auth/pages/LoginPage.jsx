@@ -5,10 +5,12 @@ import LoginForm from '../components/LoginForm'
 import { useAuth } from '../hooks/useAuth'
 
 export default function LoginPage() {
-  const { isAuthenticated } = useAuth()
+  const { ready, isAuthenticated, user } = useAuth()
+
+  if (!ready) return null
 
   if (isAuthenticated) {
-    return <Navigate to={routes.dashboard} replace />
+    return <Navigate to={user?.mustChangePassword ? routes.account : routes.dashboard} replace />
   }
 
   return (

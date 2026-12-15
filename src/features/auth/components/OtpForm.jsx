@@ -2,11 +2,14 @@ import Button from '../../../components/common/Button'
 import { useOtp } from '../hooks/useOtp'
 import styles from './OtpForm.module.css'
 
-export default function OtpForm({ email, destination }) {
+export default function OtpForm({ email, otpId, destination }) {
   const {
     digits,
+    trustDevice,
+    setTrustDevice,
     error,
     resent,
+    submitting,
     inputs,
     handleChange,
     handleKeyDown,
@@ -14,14 +17,14 @@ export default function OtpForm({ email, destination }) {
     handleSubmit,
     handleResend,
     handleBack,
-  } = useOtp({ email, destination })
+  } = useOtp({ email, otpId, destination })
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <div className={styles.intro}>
         <h2>Enter the code</h2>
         <p>
-          We sent a 6-digit code to <strong>{email}</strong>.
+          We sent a 6-character code to <strong>{email}</strong>.
         </p>
       </div>
 
@@ -35,9 +38,10 @@ export default function OtpForm({ email, destination }) {
                 inputs.current[index] = node
               }}
               value={digit}
-              inputMode="numeric"
+              inputMode="text"
+              autoCapitalize="characters"
               autoComplete={index === 0 ? 'one-time-code' : 'off'}
-              aria-label={`Digit ${index + 1}`}
+              aria-label={`Character ${index + 1}`}
               aria-invalid={Boolean(error)}
               maxLength={index === 0 ? 6 : 1}
               autoFocus={index === 0}
@@ -50,22 +54,31 @@ export default function OtpForm({ email, destination }) {
         {error ? <p className={styles.error}>{error}</p> : null}
       </div>
 
-      <Button type="submit" fullWidth>
-        Verify
+      <label className={styles.trust}>
+        <input
+          type="checkbox"
+          checked={trustDevice}
+          onChange={(event) => setTrustDevice(event.target.checked)}
+        />
+        <span>Trust this device for 30 days</span>
+      </label>
+
+      <Button type="submit" fullWidth disabled={submitting}>
+        {submitting ? 'Checking' : 'Verify'}
       </Button>
 
       <div className={styles.actions}>
-        <button type="button" onClick={handleBack}>
+        <button type="button" onClick={handleBack} disabled={submitting}>
           Back to sign in
         </button>
-        <button type="button" onClick={handleResend}>
+        <button type="button" onClick={handleResend} disabled={submitting}>
           Resend code
         </button>
       </div>
 
-      {resent ? <p className={styles.sent}>A new code is ready.</p> : null}
+      {resent ? <p className={styles.sent}>A new code was emailed.</p> : null}
 
-      <p className={styles.note}>Staff preview. Any 6-digit code opens the dashboard.</p>
+      <p className={styles.note}>The code can include letters. A trusted device skips this step next time.</p>
     </form>
   )
 }

@@ -41,6 +41,7 @@ export default function Header() {
   const now = new Date()
   const firstName = user?.name?.split(' ')[0] ?? 'there'
   const pageTitle = {
+    [routes.account]: 'Account',
     [routes.employees]: 'Employees',
     [routes.notifications]: 'Notifications',
   }[pathname]
