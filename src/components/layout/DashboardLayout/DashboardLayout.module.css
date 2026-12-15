@@ -1,9 +1,18 @@
 .shell {
+  --topbar-height: 76px;
   display: flex;
+  flex-direction: column;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
   background: var(--bg);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
 }
 
 .main {
@@ -23,6 +32,10 @@
 }
 
 @media (max-width: 960px) {
+  .shell {
+    --topbar-height: 68px;
+  }
+
   .main {
     padding: 16px;
   }

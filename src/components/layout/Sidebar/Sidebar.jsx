@@ -8,17 +8,6 @@ import { routes } from '../../../routes/routeConfig'
 import { useAuth } from '../../../features/auth/hooks/useAuth'
 import styles from './Sidebar.module.css'
 
-function LogoMark() {
-  return (
-    <span className={styles.logo} aria-hidden="true">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.8" />
-        <path d="M12 8.2V12l2.8 1.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    </span>
-  )
-}
-
 function NavItem({ item, onNavigate }) {
   const content = (
     <>
@@ -117,7 +106,13 @@ export default function Sidebar({ open, onClose }) {
               setSwitchingRole(false)
             }}
           >
-            <LogoMark />
+            <span className={styles.avatar} aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="40" height="40">
+                <circle cx="20" cy="20" r="20" fill="#fff" />
+                <circle cx="20" cy="16" r="6" />
+                <path d="M8 33.5c1.4-6.4 5.6-9.6 12-9.6s10.6 3.2 12 9.6A20 20 0 0 1 20 38a20 20 0 0 1-12-4.5Z" />
+              </svg>
+            </span>
             <span>
               <span className={styles.name}>{user?.name}</span>
               <span className={styles.role}>{roleLabels[role]}</span>

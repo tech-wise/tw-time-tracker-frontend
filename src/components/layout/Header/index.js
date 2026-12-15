@@ -1,1 +1,1 @@
-export { default } from './Header.jsx'
+export { default, BrandBar } from './Header.jsx'
