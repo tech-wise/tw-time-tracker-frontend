@@ -27,7 +27,7 @@ export default function ResetPasswordForm({ email }) {
         name="password"
         type={visible.password ? 'text' : 'password'}
         label="New password"
-        placeholder="At least 6 characters"
+        placeholder="At least 12 characters"
         autoComplete="new-password"
         value={values.password}
         onChange={handleChange}
