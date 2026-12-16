@@ -212,6 +212,7 @@ export default function EmployeesPage() {
     await queryClient.invalidateQueries({ queryKey: ['employees'] })
     if (selectedId) await queryClient.invalidateQueries({ queryKey: queryKeys.employee(selectedId) })
     if (selectedId) await queryClient.invalidateQueries({ queryKey: queryKeys.employeeStatusHistory(selectedId) })
+    if (selectedId) await queryClient.invalidateQueries({ queryKey: queryKeys.employeeExceptions(selectedId) })
     if (selectedId) await queryClient.invalidateQueries({ queryKey: queryKeys.salaryRate(selectedId) })
     if (message) dispatch.success(message)
   }

@@ -1,6 +1,6 @@
 import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import Button from '../../../components/common/Button'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Input from '../../../components/common/Input'
@@ -22,6 +22,8 @@ import {
   todayInZone,
   unmarkedEditDeadline,
 } from '../format'
+import { exceptionIsActiveOn } from '../../employees/labels'
+import { listEmployeeExceptions } from '../../employees/services/employeeApi'
 import {
   addAttendanceComment,
   deleteAttendanceComment,
@@ -356,24 +358,60 @@ function History({ history, statuses }) {
   )
 }
 
-function initialTimes(mark) {
-  if (mark?.status === 'LEAVE' && !mark.checkInAt && !mark.checkOutAt) return { checkInTime: '', checkOutTime: '' }
+function initialTimes(mark, allowEmptyTimes) {
+  if (mark?.checkInAt || mark?.checkOutAt) {
+    return {
+      checkInTime: mark.checkInAt ? clockInputValue(mark.checkInAt) : '',
+      checkOutTime: mark.checkOutAt ? clockInputValue(mark.checkOutAt) : '',
+    }
+  }
+  if (mark?.status === 'LEAVE' || allowEmptyTimes) return { checkInTime: '', checkOutTime: '' }
   return {
-    checkInTime: mark?.checkInAt ? clockInputValue(mark.checkInAt) : OFFICE_START,
-    checkOutTime: mark?.checkOutAt ? clockInputValue(mark.checkOutAt) : OFFICE_END,
+    checkInTime: OFFICE_START,
+    checkOutTime: OFFICE_END,
   }
 }
 
 function MarkForm({ employeeId, date, mark, statuses, canManage, onSaved, onClose }) {
   const locked = isAttendanceDateLocked(date)
   const editable = canManage && !locked
-  const startingTimes = initialTimes(mark)
-  const [status, setStatus] = useState(mark?.status ?? statuses[0]?.status ?? '')
+  const exceptionsQuery = useQuery({
+    queryKey: queryKeys.employeeExceptions(employeeId),
+    queryFn: () => listEmployeeExceptions(employeeId),
+  })
+  const skipPayroll = (exceptionsQuery.data ?? []).some(
+    (item) => item.type === 'SKIP_PAYROLL' && exceptionIsActiveOn(item, date),
+  )
+  const leaveOnly = (exceptionsQuery.data ?? []).some(
+    (item) => item.type === 'NO_ATTENDANCE' && exceptionIsActiveOn(item, date),
+  )
+  const allowEmptyTimes =
+    leaveOnly ||
+    (exceptionsQuery.data ?? []).some(
+      (item) => item.type === 'ATTENDANCE_WITHOUT_TIMES' && exceptionIsActiveOn(item, date),
+    )
+  const statusOptions = leaveOnly ? statuses.filter((item) => item.status === 'LEAVE') : statuses
+  const startingTimes = initialTimes(mark, allowEmptyTimes || leaveOnly)
+  const [status, setStatus] = useState(mark?.status ?? (leaveOnly ? 'LEAVE' : statuses[0]?.status) ?? '')
   const [note, setNote] = useState(mark?.note ?? '')
   const [checkInTime, setCheckInTime] = useState(startingTimes.checkInTime)
   const [checkOutTime, setCheckOutTime] = useState(startingTimes.checkOutTime)
   const [error, setError] = useState('')
   const [confirming, setConfirming] = useState(false)
+
+  useEffect(() => {
+    if (!exceptionsQuery.isSuccess) return
+    if (leaveOnly) {
+      setStatus('LEAVE')
+      setCheckInTime('')
+      setCheckOutTime('')
+      return
+    }
+    if (mark?.checkInAt || mark?.checkOutAt) return
+    const next = initialTimes(mark, allowEmptyTimes)
+    setCheckInTime(next.checkInTime)
+    setCheckOutTime(next.checkOutTime)
+  }, [allowEmptyTimes, exceptionsQuery.isSuccess, leaveOnly, mark])
 
   const saveMutation = useMutation({
     mutationFn: () =>
@@ -422,6 +460,15 @@ function MarkForm({ employeeId, date, mark, statuses, canManage, onSaved, onClos
     }
   }
 
+  if (skipPayroll) {
+    return (
+      <Section>
+        <h3>{formatIsoDate(date)}</h3>
+        <Intro>This employee is excluded from payroll, so attendance is not recorded and marking is not available.</Intro>
+      </Section>
+    )
+  }
+
   if (!editable) {
     return (
       <Section>
@@ -444,7 +491,11 @@ function MarkForm({ employeeId, date, mark, statuses, canManage, onSaved, onClos
     <Section as="form" onSubmit={handleSave}>
       <h3>{formatIsoDate(date)}</h3>
       <Intro>
-        Saving replaces the mark for this date. Office hours are 09:00–18:00. Leave both times empty to use those hours. Leave stores no times unless you enter both. The status you choose is saved as-is.
+        {leaveOnly
+          ? 'This employee has no attendance required: only leave may be recorded. Leave stores no check-in/out times.'
+          : allowEmptyTimes
+            ? 'Saving replaces the mark for this date. This employee has an attendance exception: leave both times empty to store the mark without check-in/out. The status you choose is saved as-is.'
+            : 'Saving replaces the mark for this date. Office hours are 09:00–18:00. Leave both times empty to use those hours. Leave stores no times unless you enter both. The status you choose is saved as-is.'}
       </Intro>
       {error ? <ErrorText>{error}</ErrorText> : null}
       <Select
@@ -453,7 +504,7 @@ function MarkForm({ employeeId, date, mark, statuses, canManage, onSaved, onClos
         value={status}
         onChange={(next) => {
           setStatus(next)
-          if (next === 'LEAVE') {
+          if (next === 'LEAVE' || allowEmptyTimes || leaveOnly) {
             setCheckInTime('')
             setCheckOutTime('')
           } else if (!checkInTime && !checkOutTime) {
@@ -461,18 +512,20 @@ function MarkForm({ employeeId, date, mark, statuses, canManage, onSaved, onClos
             setCheckOutTime(OFFICE_END)
           }
         }}
-        options={statuses.map((item) => ({ value: item.status, label: item.label }))}
+        options={statusOptions.map((item) => ({ value: item.status, label: item.label }))}
       />
-      <Times>
-        <TimeField>
-          <label htmlFor="attendance-check-in">Check in</label>
-          <input id="attendance-check-in" type="time" value={checkInTime} onChange={(event) => setCheckInTime(event.target.value)} />
-        </TimeField>
-        <TimeField>
-          <label htmlFor="attendance-check-out">Check out</label>
-          <input id="attendance-check-out" type="time" value={checkOutTime} onChange={(event) => setCheckOutTime(event.target.value)} />
-        </TimeField>
-      </Times>
+      {leaveOnly ? null : (
+        <Times>
+          <TimeField>
+            <label htmlFor="attendance-check-in">Check in</label>
+            <input id="attendance-check-in" type="time" value={checkInTime} onChange={(event) => setCheckInTime(event.target.value)} />
+          </TimeField>
+          <TimeField>
+            <label htmlFor="attendance-check-out">Check out</label>
+            <input id="attendance-check-out" type="time" value={checkOutTime} onChange={(event) => setCheckOutTime(event.target.value)} />
+          </TimeField>
+        </Times>
+      )}
       <Input
         id="attendance-note"
         name="note"
