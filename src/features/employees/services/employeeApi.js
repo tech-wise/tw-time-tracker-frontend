@@ -43,6 +43,23 @@ export async function listStatusHistory(id) {
   return Array.isArray(data?.items) ? data.items : []
 }
 
+export async function listEmployeeExceptions(id) {
+  const { data } = await apiClient(endpoints.employeeExceptions(id))
+  return Array.isArray(data?.items) ? data.items : []
+}
+
+export function createEmployeeException(id, body) {
+  return apiClient(endpoints.employeeExceptions(id), { method: 'POST', body })
+}
+
+export function updateEmployeeException(id, exceptionId, body) {
+  return apiClient(endpoints.employeeException(id, exceptionId), { method: 'PATCH', body })
+}
+
+export function deleteEmployeeException(id, exceptionId) {
+  return apiClient(endpoints.employeeException(id, exceptionId), { method: 'DELETE' })
+}
+
 function emergencyContactBody(values) {
   const firstName = values.emergencyFirstName?.trim() ?? ''
   const lastName = values.emergencyLastName?.trim() ?? ''

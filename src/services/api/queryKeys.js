@@ -14,6 +14,7 @@ export const queryKeys = {
   employees: (filters) => ['employees', filters],
   employee: (id) => ['employees', id],
   employeeStatusHistory: (id) => ['employees', id, 'status-history'],
+  employeeExceptions: (id) => ['employees', id, 'exceptions'],
   salaryRate: (id) => ['salary-rate', id],
   payrollPeriods: ['payroll-periods'],
   payrollPeriod: (id) => ['payroll-periods', id],

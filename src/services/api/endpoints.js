@@ -27,6 +27,8 @@ export const endpoints = {
   employeeAvatar: (id) => `/api/v1/employees/${id}/avatar`,
   employeeStatus: (id) => `/api/v1/employees/${id}/status`,
   employeeStatusHistory: (id) => `/api/v1/employees/${id}/status-history`,
+  employeeExceptions: (id) => `/api/v1/employees/${id}/exceptions`,
+  employeeException: (id, exceptionId) => `/api/v1/employees/${id}/exceptions/${exceptionId}`,
   employeeSalaryRate: (id) => `/api/v1/employees/${id}/salary-rate`,
   employeePayslips: (id) => `/api/v1/employees/${id}/payslips`,
   profile: '/api/v1/users/current/profile',
