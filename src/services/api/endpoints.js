@@ -10,4 +10,8 @@ export const endpoints = {
   trustedDevice: (id) => `/api/v1/trusted-devices/${id}`,
   departments: '/api/v1/departments',
   department: (id) => `/api/v1/departments/${id}`,
+  roles: '/api/v1/roles',
+  role: (id) => `/api/v1/roles/${id}`,
+  rolePermissions: (id) => `/api/v1/roles/${id}/permissions`,
+  permissions: '/api/v1/permissions',
 }

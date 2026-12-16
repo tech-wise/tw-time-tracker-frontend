@@ -9,9 +9,7 @@ export function fieldErrors(error) {
   return errors
 }
 
-export function hasPermission(user, slug) {
-  return (user?.permissions ?? []).some((permission) => permission === slug || permission?.slug === slug)
-}
+export { hasPermission } from '../../auth/permissions'
 
 export async function listDepartments() {
   const { data } = await apiClient(endpoints.departments)

@@ -129,6 +129,7 @@ export default function Header() {
   const pageTitle = {
     [routes.account]: 'Account',
     [routes.departments]: 'Departments',
+    [routes.roles]: 'Roles',
     [routes.employees]: 'Employees',
     [routes.notifications]: 'Notifications',
   }[pathname]

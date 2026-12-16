@@ -2,6 +2,7 @@ import { styled } from '@mui/material/styles'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { managementNav, otherNav, primaryNav } from '../../../constants/navigation'
 import { useAuth } from '../../../features/auth/hooks/useAuth'
+import { hasPermission } from '../../../features/auth/permissions'
 import { getUnreadCount } from '../../../features/notifications/services/notificationService'
 import { routes } from '../../../routes/routeConfig'
 import { tokens } from '../../../theme'
@@ -177,7 +178,13 @@ function NavItem({ item, onNavigate }) {
   )
 }
 
+function visibleItems(items, user) {
+  return items.filter((item) => !item.permission || hasPermission(user, item.permission))
+}
+
 function NavGroup({ label, items, onNavigate }) {
+  if (!items.length) return null
+
   return (
     <Group>
       <GroupLabel>{label}</GroupLabel>
@@ -216,11 +223,11 @@ export default function Sidebar({ open, onClose }) {
         </Profile>
 
         <Nav aria-label="Main">
-          {primaryNav.map((item) => (
+          {visibleItems(primaryNav, user).map((item) => (
             <NavItem key={item.id} item={item} onNavigate={onClose} />
           ))}
-          <NavGroup label="Management" items={managementNav} onNavigate={onClose} />
-          <NavGroup label="Others" items={otherNav} onNavigate={onClose} />
+          <NavGroup label="Management" items={visibleItems(managementNav, user)} onNavigate={onClose} />
+          <NavGroup label="Others" items={visibleItems(otherNav, user)} onNavigate={onClose} />
         </Nav>
 
         <Bottom>

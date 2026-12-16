@@ -29,20 +29,15 @@ export default function DispatchProvider({ children }) {
     [dismiss],
   )
 
-  const dispatch = useMemo(() => {
-    function notify(input) {
-      if (typeof input === 'string') {
-        push('info', input)
-        return
-      }
-      push(input?.type ?? 'info', input?.message)
-    }
-    notify.success = (message) => push('success', message)
-    notify.error = (message) => push('error', message)
-    notify.warning = (message) => push('warning', message)
-    notify.info = (message) => push('info', message)
-    return notify
-  }, [push])
+  const dispatch = useMemo(
+    () => ({
+      success: (message) => push('success', message),
+      error: (message) => push('error', message),
+      warning: (message) => push('warning', message),
+      info: (message) => push('info', message),
+    }),
+    [push],
+  )
 
   return (
     <DispatchContext.Provider value={dispatch}>

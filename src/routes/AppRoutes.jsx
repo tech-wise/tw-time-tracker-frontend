@@ -7,10 +7,17 @@ import OtpPage from '../features/auth/pages/OtpPage'
 import ResetPasswordPage from '../features/auth/pages/ResetPasswordPage'
 import DashboardPage from '../features/dashboard/pages/DashboardPage'
 import DepartmentsPage from '../features/departments/pages/DepartmentsPage'
+import RolesPage from '../features/roles/pages/RolesPage'
 import EmployeesPage from '../features/employees/pages/EmployeesPage'
 import NotificationsPage from '../features/notifications/pages/NotificationsPage'
+import { managementNav } from '../constants/navigation'
 import ProtectedRoute from './ProtectedRoute'
+import RequirePermission from './RequirePermission'
 import { routes } from './routeConfig'
+
+function viewPermission(id) {
+  return managementNav.find((item) => item.id === id)?.permission
+}
 
 export default function AppRoutes() {
   return (
@@ -23,8 +30,15 @@ export default function AppRoutes() {
         <Route element={<DashboardLayout />}>
           <Route path={routes.account} element={<AccountPage />} />
           <Route path={routes.dashboard} element={<DashboardPage />} />
-          <Route path={routes.departments} element={<DepartmentsPage />} />
-          <Route path={routes.employees} element={<EmployeesPage />} />
+          <Route element={<RequirePermission permission={viewPermission('department')} />}>
+            <Route path={routes.departments} element={<DepartmentsPage />} />
+          </Route>
+          <Route element={<RequirePermission permission={viewPermission('roles')} />}>
+            <Route path={routes.roles} element={<RolesPage />} />
+          </Route>
+          <Route element={<RequirePermission permission={viewPermission('employee')} />}>
+            <Route path={routes.employees} element={<EmployeesPage />} />
+          </Route>
           <Route path={routes.notifications} element={<NotificationsPage />} />
         </Route>
       </Route>
