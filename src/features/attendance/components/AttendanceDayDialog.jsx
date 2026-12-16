@@ -8,7 +8,19 @@ import Select from '../../../components/common/Select'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
-import { clockInputValue, formatClock, formatIsoDate, formatStamp, monthStart, OFFICE_END, OFFICE_START, sourceLabel, statusTone } from '../format'
+import {
+  clockInputValue,
+  formatClock,
+  formatIsoDate,
+  formatStamp,
+  isAttendanceDateLocked,
+  monthStart,
+  OFFICE_END,
+  OFFICE_START,
+  sourceLabel,
+  statusTone,
+  unmarkedEditDeadline,
+} from '../format'
 import {
   addAttendanceComment,
   deleteAttendanceComment,
@@ -280,6 +292,8 @@ function initialTimes(mark) {
 }
 
 function MarkForm({ employeeId, date, mark, statuses, canManage, onSaved, onClose }) {
+  const locked = isAttendanceDateLocked(date)
+  const editable = canManage && !locked
   const startingTimes = initialTimes(mark)
   const [status, setStatus] = useState(mark?.status ?? statuses[0]?.status ?? '')
   const [note, setNote] = useState(mark?.note ?? '')
@@ -335,7 +349,7 @@ function MarkForm({ employeeId, date, mark, statuses, canManage, onSaved, onClos
     }
   }
 
-  if (!canManage) {
+  if (!editable) {
     return (
       <Section>
         <h3>{formatIsoDate(date)}</h3>
@@ -344,6 +358,11 @@ function MarkForm({ employeeId, date, mark, statuses, canManage, onSaved, onClos
             ? `${mark.label}${mark.checkInAt ? ` · in ${formatClock(mark.checkInAt)}` : ''}${mark.checkOutAt ? ` · out ${formatClock(mark.checkOutAt)}` : ''}${mark.markedBy?.name ? ` · marked by ${mark.markedBy.name}` : ''}`
             : 'Not marked'}
         </Intro>
+        {locked ? (
+          <Intro>
+            This day is locked after {formatIsoDate(unmarkedEditDeadline(date))}. Unmarked catch-up is only allowed through the 2nd of the following month.
+          </Intro>
+        ) : null}
       </Section>
     )
   }

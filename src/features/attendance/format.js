@@ -73,3 +73,22 @@ export function sourceLabel(source) {
   if (source === 'MANUAL') return 'Manual'
   return ''
 }
+
+/** Last inclusive day (YYYY-MM-DD) when a mark for `isoDate` may still be edited — 2nd of the following month. */
+export function unmarkedEditDeadline(isoDate, graceDay = 2) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate ?? '')) return ''
+  const year = Number(isoDate.slice(0, 4))
+  const month = Number(isoDate.slice(5, 7))
+  const nextMonth = month === 12 ? 1 : month + 1
+  const nextYear = month === 12 ? year + 1 : year
+  return `${nextYear}-${String(nextMonth).padStart(2, '0')}-${String(graceDay).padStart(2, '0')}`
+}
+
+export function todayInZone(timeZone = COMPANY_TIME_ZONE) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+}
+
+export function isAttendanceDateLocked(isoDate, today = todayInZone()) {
+  const deadline = unmarkedEditDeadline(isoDate)
+  return Boolean(deadline) && today > deadline
+}

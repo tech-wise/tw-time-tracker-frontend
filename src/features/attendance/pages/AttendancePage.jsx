@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
 import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
+import MultiSelect from '../../../components/common/MultiSelect'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { hasPermission } from '../../auth/permissions'
@@ -42,27 +43,18 @@ const Tab = styled('button')(({ active }) => ({
 
 const Filters = styled('div')({
   display: 'flex',
-  flexWrap: 'wrap',
+  flexWrap: 'nowrap',
   gap: 12,
-  alignItems: 'flex-end',
-  '& > *': { flex: '1 1 200px', minWidth: 180 },
-})
-
-const MultiField = styled('div')({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 6,
-  '& label': { fontSize: 13, fontWeight: 600, color: '#374151' },
-  '& select': {
-    width: '100%',
-    border: '1px solid #e5e7eb',
-    background: '#fff',
-    borderRadius: 12,
-    minHeight: 88,
-    padding: 8,
-    font: 'inherit',
+  alignItems: 'flex-start',
+  overflow: 'visible',
+  '& > *': { flex: '1 1 0', minWidth: 0 },
+  '@media (max-width: 900px)': {
+    flexWrap: 'wrap',
+    '& > *': { flex: '1 1 calc(50% - 12px)', minWidth: 140 },
   },
-  '& span': { color: tokens.textMuted, fontSize: 11 },
+  '@media (max-width: 560px)': {
+    '& > *': { flex: '1 1 100%', minWidth: 0 },
+  },
 })
 
 const Toolbar = styled('div')({
@@ -70,6 +62,7 @@ const Toolbar = styled('div')({
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: 12,
+  width: '100%',
   '& p': { margin: 0, color: tokens.textSecondary, fontSize: 13 },
 })
 
@@ -81,6 +74,7 @@ const Status = styled('p')({
 
 const FormError = styled('p')({
   margin: 0,
+  width: '100%',
   color: tokens.red,
   fontSize: 13,
 })
@@ -126,10 +120,6 @@ const DateChip = styled('button')({
   cursor: 'pointer',
 })
 
-function selectedValues(event) {
-  return Array.from(event.target.selectedOptions).map((option) => option.value)
-}
-
 export default function AttendancePage() {
   const { user } = useAuth()
   const canManage = hasPermission(user, 'attendance.manage')
@@ -162,9 +152,14 @@ export default function AttendancePage() {
     enabled: canFilterDepartments,
   })
   const employeesQuery = useQuery({
-    queryKey: queryKeys.employees({ departmentIds, page: 1, pageSize: 100 }),
-    queryFn: () => listEmployees({ page: 1, pageSize: 100, departmentIds }),
-    enabled: canReadEmployees && departmentIds.length > 0,
+    queryKey: queryKeys.employees({ departmentIds, forAttendanceFilter: true, page: 1, pageSize: 100 }),
+    queryFn: () =>
+      listEmployees({
+        page: 1,
+        pageSize: 100,
+        ...(departmentIds.length > 0 ? { departmentIds } : {}),
+      }),
+    enabled: canReadEmployees,
   })
 
   const dayFilters = useMemo(
@@ -222,6 +217,11 @@ export default function AttendancePage() {
           </Tab>
         ) : null}
       </Tabs>
+      {tab === 'unmarked' ? (
+        <Status>
+          Previous month stays listed through the 2nd of this month (e.g. December through 2 January). After that, those days are locked and cannot be marked.
+        </Status>
+      ) : null}
 
       <Filters>
         {tab === 'day' ? (
@@ -279,69 +279,64 @@ export default function AttendancePage() {
         )}
 
         {canFilterDepartments ? (
-          <MultiField>
-            <label htmlFor="attendance-departments">Departments</label>
-            <select
-              id="attendance-departments"
-              multiple
-              value={departmentIds}
-              onChange={(event) => changeDepartments(selectedValues(event))}
-            >
-              {(departmentsQuery.data ?? []).map((department) => (
-                <option key={department.id} value={department.id}>
-                  {department.name}
-                </option>
-              ))}
-            </select>
-            <span>Hold Ctrl/Cmd to select multiple</span>
-          </MultiField>
+          <MultiSelect
+            id="attendance-departments"
+            label="Departments"
+            values={departmentIds}
+            onChange={changeDepartments}
+            emptyLabel="All departments"
+            options={(departmentsQuery.data ?? []).map((department) => ({
+              value: department.id,
+              label: department.name,
+            }))}
+          />
         ) : null}
 
         {canReadEmployees ? (
-          <MultiField>
-            <label htmlFor="attendance-employees">Employees</label>
-            <select
-              id="attendance-employees"
-              multiple
-              value={employeeIds}
-              disabled={departmentIds.length === 0}
-              onChange={(event) => {
-                setEmployeeIds(selectedValues(event))
-                resetPage()
-              }}
-            >
-              {employeeOptions.map((employee) => (
-                <option key={employee.id} value={employee.id}>
-                  {employee.employeeId} · {employeeName(employee)}
-                </option>
-              ))}
-            </select>
-            <span>{departmentIds.length === 0 ? 'Select departments first' : 'Hold Ctrl/Cmd to select multiple'}</span>
-          </MultiField>
+          <MultiSelect
+            id="attendance-employees"
+            label="Employees"
+            values={employeeIds}
+            onChange={(next) => {
+              setEmployeeIds(next)
+              resetPage()
+            }}
+            emptyLabel="All employees"
+            hint={departmentIds.length > 0 ? 'Filtered by selected departments' : undefined}
+            options={employeeOptions.map((employee) => ({
+              value: employee.id,
+              label: `${employee.employeeId} · ${employeeName(employee)}`,
+            }))}
+          />
         ) : null}
 
         {tab === 'day' ? (
-          <MultiField>
-            <label htmlFor="attendance-statuses">Statuses</label>
-            <select
-              id="attendance-statuses"
-              multiple
-              value={statuses}
-              onChange={(event) => {
-                setStatuses(selectedValues(event))
-                resetPage()
-              }}
-            >
-              {(statusesQuery.data ?? []).map((item) => (
-                <option key={item.status} value={item.status}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-            <span>Only marked rows when set</span>
-          </MultiField>
+          <MultiSelect
+            id="attendance-statuses"
+            label="Statuses"
+            values={statuses}
+            onChange={(next) => {
+              setStatuses(next)
+              resetPage()
+            }}
+            emptyLabel="All statuses"
+            hint="Only marked rows when statuses are selected"
+            options={(statusesQuery.data ?? []).map((item) => ({
+              value: item.status,
+              label: item.label,
+            }))}
+          />
         ) : null}
       </Filters>
+
+      {statusesQuery.isError || dailyQuery.isError || unmarkedQuery.isError ? (
+        <FormError>
+          {statusesQuery.error?.message ||
+            dailyQuery.error?.message ||
+            unmarkedQuery.error?.message ||
+            'Request failed'}
+        </FormError>
+      ) : null}
 
       <Toolbar>
         <p>
@@ -355,18 +350,14 @@ export default function AttendancePage() {
         </p>
       </Toolbar>
 
-      {statusesQuery.isError ? <FormError>{statusesQuery.error.message || 'Could not load statuses'}</FormError> : null}
-
       {tab === 'day' ? (
         <>
           {dailyQuery.isPending ? <Status>Loading attendance.</Status> : null}
-          {dailyQuery.isError ? <FormError>{dailyQuery.error.message || 'Could not load attendance'}</FormError> : null}
           {dailyQuery.isSuccess ? <AttendanceTable rows={rows} onSelect={setSelected} /> : null}
         </>
       ) : (
         <>
           {unmarkedQuery.isPending ? <Status>Loading unmarked days.</Status> : null}
-          {unmarkedQuery.isError ? <FormError>{unmarkedQuery.error.message || 'Could not load unmarked days'}</FormError> : null}
           {unmarkedQuery.isSuccess && unmarkedRows.length === 0 ? <Status>No unmarked weekdays in this range.</Status> : null}
           {unmarkedQuery.isSuccess && unmarkedRows.length > 0 ? (
             <UnmarkedList>

@@ -6,6 +6,7 @@ const Field = styled('div')({
   display: 'flex',
   flexDirection: 'column',
   gap: 6,
+  minWidth: 0,
 })
 
 const LabelRow = styled('div')({
@@ -13,6 +14,7 @@ const LabelRow = styled('div')({
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: 12,
+  minHeight: 20,
   '& label': { fontSize: 13, fontWeight: 600, color: '#374151' },
   '& a': {
     position: 'relative',
@@ -32,6 +34,8 @@ const Control = styled('div', {
   display: 'flex',
   alignItems: 'center',
   gap: 8,
+  boxSizing: 'border-box',
+  height: 42,
   minHeight: 42,
   padding: '0 12px',
   background: disabled ? '#f8fafc' : '#fff',
@@ -52,10 +56,14 @@ const FieldInput = styled(InputBase)({
   '& .MuiInputBase-input': {
     width: '100%',
     minWidth: 0,
+    height: 40,
+    boxSizing: 'border-box',
     border: 0,
     outline: 'none',
-    padding: '10px 0',
+    padding: '0',
     background: '#fff',
+    fontSize: 14,
+    lineHeight: '40px',
     '&::placeholder': { color: '#b0b6c0', opacity: 1 },
     '&:-webkit-autofill, &:-webkit-autofill:hover, &:-webkit-autofill:focus, &:-webkit-autofill:active': {
       WebkitTextFillColor: tokens.text,
@@ -72,16 +80,22 @@ const FieldInput = styled(InputBase)({
   },
 })
 
-const ErrorText = styled('p')({
-  fontSize: 12,
-  color: tokens.red,
-})
+const Footer = styled('p', {
+  shouldForwardProp: (prop) => prop !== 'tone',
+})(({ tone }) => ({
+  margin: 0,
+  minHeight: 16,
+  fontSize: 11,
+  lineHeight: 1.3,
+  color: tone === 'error' ? tokens.red : tokens.textMuted,
+}))
 
 export default function Input({
   id,
   label,
   labelAction = null,
   error,
+  hint,
   icon = null,
   trailing = null,
   className = '',
@@ -94,7 +108,9 @@ export default function Input({
           {label ? <label htmlFor={id}>{label}</label> : <span />}
           {labelAction}
         </LabelRow>
-      ) : null}
+      ) : (
+        <LabelRow aria-hidden="true">&nbsp;</LabelRow>
+      )}
       <Control invalid={Boolean(error)} disabled={Boolean(props.disabled)}>
         {icon ? <IconSlot>{icon}</IconSlot> : null}
         <FieldInput
@@ -119,7 +135,7 @@ export default function Input({
         />
         {trailing}
       </Control>
-      {error ? <ErrorText>{error}</ErrorText> : null}
+      <Footer tone={error ? 'error' : 'hint'}>{error || hint || '\u00A0'}</Footer>
     </Field>
   )
 }

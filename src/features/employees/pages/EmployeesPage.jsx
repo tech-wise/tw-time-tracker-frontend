@@ -6,6 +6,7 @@ import { useDispatchDialog } from '../../../components/common/DispatchDialog/use
 import Icon from '../../../components/common/Icon'
 import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
+import MultiSelect from '../../../components/common/MultiSelect'
 import Select from '../../../components/common/Select'
 import DataTable from '../../../components/data-display/DataTable'
 import StatCard from '../../../components/data-display/StatCard'
@@ -45,10 +46,18 @@ const Stats = styled('section')({
 
 const Filters = styled('div')({
   display: 'flex',
-  flexWrap: 'wrap',
+  flexWrap: 'nowrap',
   gap: 12,
-  alignItems: 'flex-end',
-  '& > *': { flex: '1 1 200px', minWidth: 180 },
+  alignItems: 'flex-start',
+  overflow: 'visible',
+  '& > *': { flex: '1 1 0', minWidth: 0 },
+  '@media (max-width: 900px)': {
+    flexWrap: 'wrap',
+    '& > *': { flex: '1 1 calc(50% - 12px)', minWidth: 140 },
+  },
+  '@media (max-width: 560px)': {
+    '& > *': { flex: '1 1 100%', minWidth: 0 },
+  },
 })
 
 const Toolbar = styled('div')({
@@ -133,7 +142,7 @@ export default function EmployeesPage() {
   const canManageSalary = hasPermission(user, 'salary.manage')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
-  const [departmentId, setDepartmentId] = useState('')
+  const [departmentIds, setDepartmentIds] = useState([])
   const [employmentStatus, setEmploymentStatus] = useState('')
   const [page, setPage] = useState(1)
   const [editing, setEditing] = useState(null)
@@ -147,7 +156,13 @@ export default function EmployeesPage() {
     return () => clearTimeout(timer)
   }, [searchInput])
 
-  const filters = { departmentId, employmentStatus, search, page, pageSize: PAGE_SIZE }
+  const filters = {
+    departmentIds: departmentIds.length > 0 ? departmentIds : undefined,
+    employmentStatus,
+    search,
+    page,
+    pageSize: PAGE_SIZE,
+  }
   const employeesQuery = useQuery({
     queryKey: queryKeys.employees(filters),
     queryFn: () => listEmployees(filters),
@@ -287,15 +302,19 @@ export default function EmployeesPage() {
           options={[{ value: '', label: 'All statuses' }, ...employmentStatuses.map((status) => ({ value: status, label: statusLabel(status) }))]}
         />
         {canReadDepartments ? (
-          <Select
+          <MultiSelect
             id="employee-department-filter"
-            label="Department"
-            value={departmentId}
+            label="Departments"
+            values={departmentIds}
             onChange={(next) => {
-              setDepartmentId(next)
+              setDepartmentIds(next)
               setPage(1)
             }}
-            options={[{ value: '', label: 'All departments' }, ...(departmentsQuery.data ?? []).map((department) => ({ value: department.id, label: department.name }))]}
+            emptyLabel="All departments"
+            options={(departmentsQuery.data ?? []).map((department) => ({
+              value: department.id,
+              label: department.name,
+            }))}
           />
         ) : null}
       </Filters>
