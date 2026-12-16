@@ -83,8 +83,10 @@ export default function InsightChart({ series = [], valueKey, kind = 'time' }) {
           <circle key={point.date} cx={point.x} cy={point.y} r="3.5" fill={tokens.brand} />
         ))}
         {points.map((point, index) => {
+          const step = points.length > 12 ? Math.ceil(points.length / 6) : 1
+          if (index % step !== 0 && index !== points.length - 1) return null
           const x = pad.left + (points.length <= 1 ? innerW / 2 : (index / (points.length - 1)) * innerW)
-          const label = point.date?.slice(5) ?? ''
+          const label = point.date?.length === 10 ? point.date.slice(5) : (point.date ?? '')
           return (
             <text key={`x-${point.date ?? index}`} x={x} y={height - 8} textAnchor="middle" fill={tokens.textMuted} fontSize="10">
               {label}

@@ -132,6 +132,9 @@ export default function Input({
             inputMode: props.inputMode,
             autoCapitalize: props.autoCapitalize,
             readOnly: props.readOnly,
+            min: props.min,
+            max: props.max,
+            step: props.step,
           }}
         />
         {trailing}

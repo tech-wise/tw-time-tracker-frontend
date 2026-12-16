@@ -52,23 +52,23 @@ export async function listAttendanceLog({ from, to, departmentIds, employeeIds, 
   return data ?? { from: from ?? '', to: to ?? '', items: [], page, pageSize, total: 0 }
 }
 
-export async function getDashboardSummary(period = 'today') {
-  const { data } = await apiClient(withQuery(endpoints.attendanceDashboardSummary, { period }))
-  return data ?? { period, from: '', to: '', asOf: '', cards: [] }
+export async function getDashboardSummary({ period = 'today', from, to } = {}) {
+  const { data } = await apiClient(withQuery(endpoints.attendanceDashboardSummary, { period, from, to }))
+  return data ?? { period, from: from ?? '', to: to ?? '', asOf: '', cards: [] }
 }
 
-export async function getDashboardCardEmployees(period, card) {
-  const { data } = await apiClient(withQuery(endpoints.attendanceDashboardEmployees, { period, card }))
-  return data ?? { period, card, from: '', to: '', asOf: '', items: [] }
+export async function getDashboardCardEmployees({ period, card, from, to }) {
+  const { data } = await apiClient(withQuery(endpoints.attendanceDashboardEmployees, { period, card, from, to }))
+  return data ?? { period, card, from: from ?? '', to: to ?? '', asOf: '', items: [] }
 }
 
-export async function getDashboardInsights(period = 'this_week') {
-  const { data } = await apiClient(withQuery(endpoints.attendanceDashboardInsights, { period }))
+export async function getDashboardInsights({ period = 'this_week', from, to } = {}) {
+  const { data } = await apiClient(withQuery(endpoints.attendanceDashboardInsights, { period, from, to }))
   return (
     data ?? {
       period,
-      from: '',
-      to: '',
+      from: from ?? '',
+      to: to ?? '',
       averageArrivalMinutes: null,
       averageDepartureMinutes: null,
       averageDurationMinutes: null,
@@ -77,9 +77,11 @@ export async function getDashboardInsights(period = 'this_week') {
   )
 }
 
-export async function getDashboardInsightEmployees(period, metric) {
-  const { data } = await apiClient(withQuery(endpoints.attendanceDashboardInsightEmployees, { period, metric }))
-  return data ?? { period, metric, from: '', to: '', items: [] }
+export async function getDashboardInsightEmployees({ period, metric, from, to }) {
+  const { data } = await apiClient(
+    withQuery(endpoints.attendanceDashboardInsightEmployees, { period, metric, from, to }),
+  )
+  return data ?? { period, metric, from: from ?? '', to: to ?? '', items: [] }
 }
 
 export async function listEmployeeAttendance(employeeId, { from, to } = {}) {
