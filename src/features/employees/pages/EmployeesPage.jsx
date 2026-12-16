@@ -7,6 +7,7 @@ import Icon from '../../../components/common/Icon'
 import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
+import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import Select from '../../../components/common/Select'
 import DataTable from '../../../components/data-display/DataTable'
 import StatCard from '../../../components/data-display/StatCard'
@@ -318,17 +319,20 @@ export default function EmployeesPage() {
 
       <Toolbar>
         <p>{employeesQuery.isSuccess ? `${total} ${total === 1 ? 'employee' : 'employees'}` : 'Employees'}</p>
-        {canManage ? (
-          <Button
-            type="button"
-            onClick={() => {
-              setFormError('')
-              setEditing({ id: null })
-            }}
-          >
-            Add employee
-          </Button>
-        ) : null}
+        <ToolbarActions>
+          <RefreshButton onClick={() => employeesQuery.refetch()} fetching={employeesQuery.isFetching} />
+          {canManage ? (
+            <Button
+              type="button"
+              onClick={() => {
+                setFormError('')
+                setEditing({ id: null })
+              }}
+            >
+              Add employee
+            </Button>
+          ) : null}
+        </ToolbarActions>
       </Toolbar>
 
       {employeesQuery.isPending ? <Status>Loading employees.</Status> : null}

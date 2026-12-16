@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Button from '../../../components/common/Button'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Modal from '../../../components/common/Modal'
+import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
@@ -142,7 +143,13 @@ export default function DepartmentsPage() {
             ? `${departments.length} ${departments.length === 1 ? 'department' : 'departments'}`
             : 'Departments'}
         </p>
-        {canManage ? <Button onClick={openCreate}>Add department</Button> : null}
+        <ToolbarActions>
+          <RefreshButton
+            onClick={() => departmentsQuery.refetch()}
+            fetching={departmentsQuery.isFetching}
+          />
+          {canManage ? <Button onClick={openCreate}>Add department</Button> : null}
+        </ToolbarActions>
       </Toolbar>
 
       {departmentsQuery.isPending ? <Status>Loading departments.</Status> : null}

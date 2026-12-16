@@ -5,6 +5,7 @@ import Button from '../../../components/common/Button'
 import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
+import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { hasPermission } from '../../auth/permissions'
@@ -223,6 +224,9 @@ export default function AttendancePage() {
             ? `${total} ${total === 1 ? 'employee' : 'employees'} on ${formatIsoDate(dailyQuery.data.date)}`
             : 'Attendance'}
         </p>
+        <ToolbarActions>
+          <RefreshButton onClick={() => dailyQuery.refetch()} fetching={dailyQuery.isFetching} />
+        </ToolbarActions>
       </Toolbar>
 
       {dailyQuery.isPending ? <Status>Loading attendance.</Status> : null}

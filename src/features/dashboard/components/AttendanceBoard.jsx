@@ -2,6 +2,7 @@ import { styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Modal from '../../../components/common/Modal'
+import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import DataTable from '../../../components/data-display/DataTable'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { avatarTones, tokens } from '../../../theme'
@@ -50,10 +51,11 @@ const Board = styled('section')({
 
 const Head = styled('div')({
   display: 'flex',
-  flexDirection: 'column',
-  gap: 4,
+  alignItems: 'flex-start',
+  justifyContent: 'space-between',
+  gap: 12,
   '& h2': { margin: 0, fontSize: 16, fontWeight: 650 },
-  '& p': { margin: 0, color: tokens.textSecondary, fontSize: 13 },
+  '& p': { margin: '4px 0 0', color: tokens.textSecondary, fontSize: 13 },
 })
 
 const Tabs = styled('div')({
@@ -214,8 +216,19 @@ export default function AttendanceBoard() {
   return (
     <Board aria-label="Today's attendance">
       <Head>
-        <h2>Today's attendance</h2>
-        <p>Employees by status for today.</p>
+        <div>
+          <h2>Today's attendance</h2>
+          <p>Employees by status for today.</p>
+        </div>
+        <ToolbarActions>
+          <RefreshButton
+            onClick={() => {
+              summaryQuery.refetch()
+              employeesQuery.refetch()
+            }}
+            fetching={summaryQuery.isFetching || employeesQuery.isFetching}
+          />
+        </ToolbarActions>
       </Head>
 
       <Tabs role="tablist" aria-label="Attendance status">

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '../../../components/common/Button'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Input from '../../../components/common/Input'
+import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import DataTable from '../../../components/data-display/DataTable'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
@@ -160,15 +161,24 @@ export default function PayrollPage() {
     <Page>
       <Toolbar>
         <Status>{periodsQuery.isSuccess ? `${periods.length} ${periods.length === 1 ? 'period' : 'periods'}` : 'Payroll'}</Status>
-        {canManage ? (
-          <Create onSubmit={handleCreate}>
-            <Input id="payroll-year" name="year" label="Year" value={year} onChange={(event) => setYear(event.target.value)} inputMode="numeric" />
-            <Input id="payroll-month" name="month" label="Month" value={month} onChange={(event) => setMonth(event.target.value)} inputMode="numeric" />
-            <Button type="submit" disabled={createMutation.isPending}>
-              {createMutation.isPending ? 'Creating' : 'Create period'}
-            </Button>
-          </Create>
-        ) : null}
+        <ToolbarActions>
+          <RefreshButton
+            onClick={() => {
+              periodsQuery.refetch()
+              if (selectedId) periodQuery.refetch()
+            }}
+            fetching={periodsQuery.isFetching || periodQuery.isFetching}
+          />
+          {canManage ? (
+            <Create onSubmit={handleCreate}>
+              <Input id="payroll-year" name="year" label="Year" value={year} onChange={(event) => setYear(event.target.value)} inputMode="numeric" />
+              <Input id="payroll-month" name="month" label="Month" value={month} onChange={(event) => setMonth(event.target.value)} inputMode="numeric" />
+              <Button type="submit" disabled={createMutation.isPending}>
+                {createMutation.isPending ? 'Creating' : 'Create period'}
+              </Button>
+            </Create>
+          ) : null}
+        </ToolbarActions>
       </Toolbar>
 
       {error ? <FormError>{error}</FormError> : null}

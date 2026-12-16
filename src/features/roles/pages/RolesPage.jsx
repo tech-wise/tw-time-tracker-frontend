@@ -5,6 +5,7 @@ import { useDispatchDialog } from '../../../components/common/DispatchDialog/use
 import Button from '../../../components/common/Button'
 import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
+import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
@@ -213,11 +214,14 @@ export default function RolesPage() {
             ? `${roles.length} ${roles.length === 1 ? 'role' : 'roles'}`
             : 'Roles'}
         </p>
-        {canManage ? (
-          <Button type="button" onClick={() => { setFormError(''); setCreating(true) }}>
-            Add role
-          </Button>
-        ) : null}
+        <ToolbarActions>
+          <RefreshButton onClick={() => rolesQuery.refetch()} fetching={rolesQuery.isFetching} />
+          {canManage ? (
+            <Button type="button" onClick={() => { setFormError(''); setCreating(true) }}>
+              Add role
+            </Button>
+          ) : null}
+        </ToolbarActions>
       </Toolbar>
 
       {rolesQuery.isPending ? <Status>Loading roles.</Status> : null}

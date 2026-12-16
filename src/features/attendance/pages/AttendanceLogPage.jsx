@@ -5,6 +5,7 @@ import Button from '../../../components/common/Button'
 import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
+import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import Select from '../../../components/common/Select'
 import DataTable from '../../../components/data-display/DataTable'
 import { queryKeys } from '../../../services/api/queryKeys'
@@ -322,6 +323,9 @@ export default function AttendanceLogPage() {
             ? `${total} ${total === 1 ? 'record' : 'records'} (${formatIsoDate(logQuery.data.from)} – ${formatIsoDate(logQuery.data.to)})`
             : 'Attendance log'}
         </p>
+        <ToolbarActions>
+          <RefreshButton onClick={() => logQuery.refetch()} fetching={logQuery.isFetching} />
+        </ToolbarActions>
       </Toolbar>
 
       {logQuery.isPending ? <Status>Loading attendance log.</Status> : null}

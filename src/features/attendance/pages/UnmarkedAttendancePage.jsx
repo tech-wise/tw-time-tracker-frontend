@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
+import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { hasPermission } from '../../auth/permissions'
@@ -181,6 +182,9 @@ export default function UnmarkedAttendancePage() {
             ? `${total} with unmarked weekdays (${formatIsoDate(unmarkedQuery.data.from)} – ${formatIsoDate(unmarkedQuery.data.to)})`
             : 'Unmarked weekdays'}
         </p>
+        <ToolbarActions>
+          <RefreshButton onClick={() => unmarkedQuery.refetch()} fetching={unmarkedQuery.isFetching} />
+        </ToolbarActions>
       </Toolbar>
 
       {unmarkedQuery.isPending ? <Status>Loading unmarked days.</Status> : null}
