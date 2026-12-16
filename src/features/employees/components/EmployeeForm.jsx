@@ -27,7 +27,8 @@ function validate(values, { creating, file }) {
   if (values.phoneNumber.trim() && !/^\+?[0-9]{7,15}$/.test(values.phoneNumber.trim())) {
     errors.phoneNumber = 'Use 7 to 15 digits, with an optional leading +'
   }
-  if (values.designation.trim().length > 100) errors.designation = 'Designation must be 100 characters or fewer'
+  if (!values.designation.trim()) errors.designation = 'Designation is required'
+  else if (values.designation.trim().length > 100) errors.designation = 'Designation must be 100 characters or fewer'
   const hasEmergency =
     values.emergencyFirstName.trim() ||
     values.emergencyLastName.trim() ||
@@ -215,9 +216,10 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
           value={values.designation}
           onChange={change}
           error={errors.designation}
-          placeholder="Optional"
+          placeholder="e.g. Software Engineer"
           maxLength={100}
           autoComplete="off"
+          required
         />
       </Grid>
       <p>Emergency contact (optional)</p>

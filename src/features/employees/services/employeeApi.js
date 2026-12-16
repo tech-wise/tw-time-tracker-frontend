@@ -67,7 +67,7 @@ function employeeBody(values, { creating }) {
     departmentId: values.departmentId,
     joiningDate: values.joiningDate,
     phoneNumber: values.phoneNumber.trim() ? values.phoneNumber.trim() : null,
-    designation: values.designation.trim() ? values.designation.trim() : null,
+    designation: values.designation.trim(),
     emergencyContact: emergencyContactBody(values),
   }
   if (creating) {

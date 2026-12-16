@@ -302,6 +302,8 @@ export default function AttendancePage() {
               resetPage()
             }}
             emptyLabel="All employees"
+            searchable
+            searchPlaceholder="Search employees"
             hint={departmentIds.length > 0 ? 'Filtered by selected departments' : undefined}
             options={employeeOptions.map((employee) => ({
               value: employee.id,

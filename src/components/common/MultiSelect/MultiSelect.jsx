@@ -50,9 +50,10 @@ const Panel = styled('div')({
   top: 'calc(100% + 4px)',
   left: 0,
   right: 0,
-  maxHeight: 240,
-  overflowY: 'auto',
-  overflowX: 'hidden',
+  maxHeight: 280,
+  display: 'flex',
+  flexDirection: 'column',
+  overflow: 'hidden',
   border: `1px solid ${tokens.border}`,
   borderRadius: 12,
   background: '#fff',
@@ -67,6 +68,36 @@ const PanelActions = styled('div')({
   padding: '4px 6px 8px',
   borderBottom: `1px solid ${tokens.border}`,
   marginBottom: 4,
+  flex: 'none',
+})
+
+const Search = styled('div')({
+  flex: 'none',
+  padding: '0 4px 8px',
+  borderBottom: `1px solid ${tokens.border}`,
+  marginBottom: 4,
+  '& input': {
+    width: '100%',
+    boxSizing: 'border-box',
+    height: 34,
+    margin: 0,
+    padding: '0 10px',
+    border: `1px solid ${tokens.border}`,
+    borderRadius: 8,
+    background: '#fff',
+    font: 'inherit',
+    fontSize: 13,
+    color: tokens.text,
+    outline: 'none',
+    '&:focus': { borderColor: tokens.brand },
+  },
+})
+
+const Options = styled('div')({
+  overflowY: 'auto',
+  overflowX: 'hidden',
+  maxHeight: 180,
+  minHeight: 0,
 })
 
 const TextButton = styled('button')({
@@ -129,15 +160,32 @@ export default function MultiSelect({
   hint,
   error,
   disabled = false,
+  searchable = false,
+  searchPlaceholder = 'Search…',
 }) {
   const generatedId = useId()
   const fieldId = id ?? generatedId
   const rootRef = useRef(null)
+  const searchRef = useRef(null)
   const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
   const selected = useMemo(() => new Set(values), [values])
 
+  const filteredOptions = useMemo(() => {
+    if (!searchable) return options
+    const needle = query.trim().toLowerCase()
+    if (!needle) return options
+    return options.filter((option) => String(option.label).toLowerCase().includes(needle))
+  }, [options, query, searchable])
+
   useEffect(() => {
-    if (!open) return undefined
+    if (!open) {
+      setQuery('')
+      return undefined
+    }
+    if (searchable) {
+      requestAnimationFrame(() => searchRef.current?.focus())
+    }
     function onPointerDown(event) {
       if (!rootRef.current?.contains(event.target)) setOpen(false)
     }
@@ -150,7 +198,7 @@ export default function MultiSelect({
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
     }
-  }, [open])
+  }, [open, searchable])
 
   function toggle(value) {
     const next = selected.has(value) ? values.filter((item) => item !== value) : [...values, value]
@@ -186,17 +234,36 @@ export default function MultiSelect({
                 Clear selection
               </TextButton>
             </PanelActions>
-            {options.length === 0 ? <Empty>No options</Empty> : null}
-            {options.map((option) => (
-              <Option key={option.value}>
+            {searchable ? (
+              <Search>
                 <input
-                  type="checkbox"
-                  checked={selected.has(option.value)}
-                  onChange={() => toggle(option.value)}
+                  ref={searchRef}
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={searchPlaceholder}
+                  aria-label={searchPlaceholder}
+                  autoComplete="off"
+                  onClick={(event) => event.stopPropagation()}
+                  onKeyDown={(event) => event.stopPropagation()}
                 />
-                <span>{option.label}</span>
-              </Option>
-            ))}
+              </Search>
+            ) : null}
+            <Options>
+              {filteredOptions.length === 0 ? (
+                <Empty>{options.length === 0 ? 'No options' : 'No matches'}</Empty>
+              ) : null}
+              {filteredOptions.map((option) => (
+                <Option key={option.value}>
+                  <input
+                    type="checkbox"
+                    checked={selected.has(option.value)}
+                    onChange={() => toggle(option.value)}
+                  />
+                  <span>{option.label}</span>
+                </Option>
+              ))}
+            </Options>
           </Panel>
         ) : null}
       </ControlWrap>

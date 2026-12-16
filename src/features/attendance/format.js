@@ -88,6 +88,78 @@ export function todayInZone(timeZone = COMPANY_TIME_ZONE) {
   return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 }
 
+function parseUtcDate(isoDate) {
+  return new Date(`${isoDate}T00:00:00.000Z`)
+}
+
+export function addDays(isoDate, days) {
+  const next = new Date(parseUtcDate(isoDate).getTime() + days * 24 * 60 * 60 * 1000)
+  return next.toISOString().slice(0, 10)
+}
+
+/** Monday = 0 … Sunday = 6 for a YYYY-MM-DD calendar date. */
+function mondayOffset(isoDate) {
+  return (parseUtcDate(isoDate).getUTCDay() + 6) % 7
+}
+
+export function weekRangeContaining(isoDate) {
+  const from = addDays(isoDate, -mondayOffset(isoDate))
+  return { from, to: addDays(from, 6) }
+}
+
+export function monthRangeContaining(isoDate) {
+  const year = Number(isoDate.slice(0, 4))
+  const month = Number(isoDate.slice(5, 7))
+  const first = `${year}-${String(month).padStart(2, '0')}-01`
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate()
+  return { from: first, to: `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}` }
+}
+
+export function previousMonthRange(isoDate) {
+  const year = Number(isoDate.slice(0, 4))
+  const month = Number(isoDate.slice(5, 7))
+  const prevMonth = month === 1 ? 12 : month - 1
+  const prevYear = month === 1 ? year - 1 : year
+  return monthRangeContaining(`${prevYear}-${String(prevMonth).padStart(2, '0')}-15`)
+}
+
+/** Duration presets for the attendance log (Mon–Sun weeks in the company calendar). */
+export function attendanceLogDurationOptions(today = todayInZone()) {
+  const thisWeek = weekRangeContaining(today)
+  const lastWeekStart = addDays(thisWeek.from, -7)
+  const lastWeek = { from: lastWeekStart, to: addDays(lastWeekStart, 6) }
+  const thisMonth = monthRangeContaining(today)
+  const lastMonth = previousMonthRange(today)
+  return [
+    { value: 'today', label: `Today (${formatIsoDate(today)})`, from: today, to: today },
+    {
+      value: 'this_week',
+      label: `This week (${formatIsoDate(thisWeek.from)} – ${formatIsoDate(thisWeek.to)})`,
+      from: thisWeek.from,
+      to: thisWeek.to,
+    },
+    {
+      value: 'last_week',
+      label: `Last week (${formatIsoDate(lastWeek.from)} – ${formatIsoDate(lastWeek.to)})`,
+      from: lastWeek.from,
+      to: lastWeek.to,
+    },
+    {
+      value: 'this_month',
+      label: `This month (${formatIsoDate(thisMonth.from)} – ${formatIsoDate(thisMonth.to)})`,
+      from: thisMonth.from,
+      to: thisMonth.to,
+    },
+    {
+      value: 'last_month',
+      label: `Last month (${formatIsoDate(lastMonth.from)} – ${formatIsoDate(lastMonth.to)})`,
+      from: lastMonth.from,
+      to: lastMonth.to,
+    },
+    { value: 'custom', label: 'Custom', from: '', to: '' },
+  ]
+}
+
 export function isAttendanceDateLocked(isoDate, today = todayInZone()) {
   const deadline = unmarkedEditDeadline(isoDate)
   return Boolean(deadline) && today > deadline

@@ -45,6 +45,13 @@ export async function listUnmarkedAttendance({ from, to, departmentIds, employee
   return data ?? { from: from ?? '', to: to ?? '', items: [], page, pageSize, total: 0 }
 }
 
+export async function listAttendanceLog({ from, to, departmentIds, employeeIds, search, page, pageSize } = {}) {
+  const { data } = await apiClient(
+    withQuery(endpoints.attendanceLog, { from, to, departmentIds, employeeIds, search, page, pageSize }),
+  )
+  return data ?? { from: from ?? '', to: to ?? '', items: [], page, pageSize, total: 0 }
+}
+
 export async function listEmployeeAttendance(employeeId, { from, to } = {}) {
   const { data } = await apiClient(withQuery(endpoints.employeeAttendance(employeeId), { from, to }))
   return data
