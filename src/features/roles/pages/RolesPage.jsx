@@ -69,7 +69,7 @@ const ConfirmActions = styled('div')({
 const CreateForm = styled('form')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 14,
+  gap: 8,
   '& > p': { margin: 0, color: tokens.textSecondary, fontSize: 13, lineHeight: 1.5 },
 })
 
@@ -305,9 +305,9 @@ function CreateRoleForm({ submitting, serverError, onSubmit, onCancel }) {
     <CreateForm onSubmit={handleSubmit} noValidate>
       <p>A new role starts with no permissions. Assign them after it is created.</p>
       {serverError ? <FormError>{serverError}</FormError> : null}
-      <Input id="role-slug" name="slug" label="Slug" value={slug} onChange={(event) => setSlug(event.target.value)} error={errors.slug} autoComplete="off" maxLength={50} />
-      <Input id="role-create-name" name="name" label="Name" value={name} onChange={(event) => setName(event.target.value)} error={errors.name} autoComplete="off" maxLength={100} />
-      <Input id="role-create-description" name="description" label="Description" value={description} onChange={(event) => setDescription(event.target.value)} error={errors.description} placeholder="Optional" autoComplete="off" maxLength={255} />
+      <Input id="role-slug" name="slug" label="Slug" value={slug} onChange={(event) => setSlug(event.target.value)} error={errors.slug} autoComplete="off" maxLength={50} compact />
+      <Input id="role-create-name" name="name" label="Name" value={name} onChange={(event) => setName(event.target.value)} error={errors.name} autoComplete="off" maxLength={100} compact />
+      <Input id="role-create-description" name="description" label="Description" value={description} onChange={(event) => setDescription(event.target.value)} error={errors.description} placeholder="Optional" autoComplete="off" maxLength={255} compact />
       <ConfirmActions>
         <Button type="button" variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancel

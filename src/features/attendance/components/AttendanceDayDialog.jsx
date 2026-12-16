@@ -1,6 +1,6 @@
 import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Input from '../../../components/common/Input'
@@ -373,45 +373,49 @@ function initialTimes(mark, allowEmptyTimes) {
 }
 
 function MarkForm({ employeeId, date, mark, statuses, canManage, onSaved, onClose }) {
-  const locked = isAttendanceDateLocked(date)
-  const editable = canManage && !locked
   const exceptionsQuery = useQuery({
     queryKey: queryKeys.employeeExceptions(employeeId),
     queryFn: () => listEmployeeExceptions(employeeId),
   })
-  const skipPayroll = (exceptionsQuery.data ?? []).some(
-    (item) => item.type === 'SKIP_PAYROLL' && exceptionIsActiveOn(item, date),
-  )
-  const leaveOnly = (exceptionsQuery.data ?? []).some(
-    (item) => item.type === 'NO_ATTENDANCE' && exceptionIsActiveOn(item, date),
-  )
-  const allowEmptyTimes =
-    leaveOnly ||
-    (exceptionsQuery.data ?? []).some(
-      (item) => item.type === 'ATTENDANCE_WITHOUT_TIMES' && exceptionIsActiveOn(item, date),
+
+  if (exceptionsQuery.isPending) {
+    return (
+      <Section>
+        <h3>{formatIsoDate(date)}</h3>
+        <Status>Loading attendance rules.</Status>
+      </Section>
     )
+  }
+
+  return (
+    <MarkFormFields
+      employeeId={employeeId}
+      date={date}
+      mark={mark}
+      statuses={statuses}
+      canManage={canManage}
+      exceptions={exceptionsQuery.data ?? []}
+      onSaved={onSaved}
+      onClose={onClose}
+    />
+  )
+}
+
+function MarkFormFields({ employeeId, date, mark, statuses, canManage, exceptions, onSaved, onClose }) {
+  const locked = isAttendanceDateLocked(date)
+  const editable = canManage && !locked
+  const skipPayroll = exceptions.some((item) => item.type === 'SKIP_PAYROLL' && exceptionIsActiveOn(item, date))
+  const leaveOnly = exceptions.some((item) => item.type === 'NO_ATTENDANCE' && exceptionIsActiveOn(item, date))
+  const allowEmptyTimes =
+    leaveOnly || exceptions.some((item) => item.type === 'ATTENDANCE_WITHOUT_TIMES' && exceptionIsActiveOn(item, date))
   const statusOptions = leaveOnly ? statuses.filter((item) => item.status === 'LEAVE') : statuses
-  const startingTimes = initialTimes(mark, allowEmptyTimes || leaveOnly)
-  const [status, setStatus] = useState(mark?.status ?? (leaveOnly ? 'LEAVE' : statuses[0]?.status) ?? '')
+  const startingTimes = leaveOnly ? { checkInTime: '', checkOutTime: '' } : initialTimes(mark, allowEmptyTimes)
+  const [status, setStatus] = useState(leaveOnly ? 'LEAVE' : (mark?.status ?? statuses[0]?.status ?? ''))
   const [note, setNote] = useState(mark?.note ?? '')
   const [checkInTime, setCheckInTime] = useState(startingTimes.checkInTime)
   const [checkOutTime, setCheckOutTime] = useState(startingTimes.checkOutTime)
   const [error, setError] = useState('')
   const [confirming, setConfirming] = useState(false)
-
-  useEffect(() => {
-    if (!exceptionsQuery.isSuccess) return
-    if (leaveOnly) {
-      setStatus('LEAVE')
-      setCheckInTime('')
-      setCheckOutTime('')
-      return
-    }
-    if (mark?.checkInAt || mark?.checkOutAt) return
-    const next = initialTimes(mark, allowEmptyTimes)
-    setCheckInTime(next.checkInTime)
-    setCheckOutTime(next.checkOutTime)
-  }, [allowEmptyTimes, exceptionsQuery.isSuccess, leaveOnly, mark])
 
   const saveMutation = useMutation({
     mutationFn: () =>

@@ -98,6 +98,7 @@ export default function Input({
   hint,
   icon = null,
   trailing = null,
+  compact = false,
   className = '',
   ...props
 }) {
@@ -135,7 +136,7 @@ export default function Input({
         />
         {trailing}
       </Control>
-      <Footer tone={error ? 'error' : 'hint'}>{error || hint || '\u00A0'}</Footer>
+      {compact && !error && !hint ? null : <Footer tone={error ? 'error' : 'hint'}>{error || hint || '\u00A0'}</Footer>}
     </Field>
   )
 }

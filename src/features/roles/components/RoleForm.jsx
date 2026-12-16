@@ -37,7 +37,7 @@ function validate(values) {
 const Form = styled('form')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 16,
+  gap: 8,
   '& > p': { color: tokens.textSecondary, fontSize: 13, lineHeight: 1.5 },
 })
 
@@ -211,6 +211,7 @@ export default function RoleForm({
         maxLength={100}
         autoComplete="off"
         disabled={!canEditDetails}
+        compact
       />
       <Field>
         <label htmlFor="role-description">Description</label>
