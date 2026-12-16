@@ -79,6 +79,7 @@ export async function apiClient(path, { method = 'GET', body, headers, skipRefre
 
   return {
     status: response.status,
+    message: typeof payload?.message === 'string' ? payload.message : '',
     data: payload?.data ?? null,
   }
 }

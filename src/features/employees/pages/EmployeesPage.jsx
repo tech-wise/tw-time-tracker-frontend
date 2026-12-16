@@ -1,10 +1,24 @@
+import { styled } from '@mui/material/styles'
 import { useMemo, useState } from 'react'
 import Modal from '../../../components/common/Modal'
 import StatCard from '../../../components/data-display/StatCard'
 import EmployeeDirectory from '../components/EmployeeDirectory'
 import EmployeeProfile from '../components/EmployeeProfile'
 import { filterEmployees, getEmployees, getEmployeeStats } from '../services/employeeService'
-import styles from './EmployeesPage.module.css'
+
+const Page = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 18,
+})
+
+const Stats = styled('section')({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+  gap: 14,
+  '@media (max-width: 1100px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+  '@media (max-width: 640px)': { gridTemplateColumns: '1fr' },
+})
 
 export default function EmployeesPage() {
   const [tab, setTab] = useState('all')
@@ -26,12 +40,12 @@ export default function EmployeesPage() {
   )
 
   return (
-    <div className={styles.page}>
-      <section className={styles.stats} aria-label="Employee summary">
+    <Page>
+      <Stats aria-label="Employee summary">
         {stats.map((stat) => (
           <StatCard key={stat.id} label={stat.label} value={stat.value} hint={stat.hint} tone={stat.tone} />
         ))}
-      </section>
+      </Stats>
 
       <EmployeeDirectory
         employees={visibleEmployees}
@@ -45,6 +59,6 @@ export default function EmployeesPage() {
       <Modal open={Boolean(selected)} title="Employee Detail" onClose={() => setSelected(null)}>
         {selected ? <EmployeeProfile employee={selected} /> : null}
       </Modal>
-    </div>
+    </Page>
   )
 }

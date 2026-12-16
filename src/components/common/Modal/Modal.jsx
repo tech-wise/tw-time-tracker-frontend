@@ -1,44 +1,80 @@
-import { useEffect } from 'react'
+import MuiModal from '@mui/material/Modal'
+import { styled } from '@mui/material/styles'
 import Icon from '../Icon'
-import styles from './Modal.module.css'
+import { tokens } from '../../../theme'
+
+const Overlay = styled('div')({
+  position: 'fixed',
+  inset: 0,
+  zIndex: 40,
+  display: 'flex',
+  alignItems: 'flex-start',
+  justifyContent: 'flex-end',
+  padding: 18,
+  background: 'rgba(17, 24, 39, 0.28)',
+  outline: 'none',
+  '@media (max-width: 720px)': { padding: 0 },
+})
+
+const Panel = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  width: 'min(760px, 100%)',
+  maxHeight: '100%',
+  minHeight: 0,
+  overflow: 'hidden',
+  background: '#fff',
+  borderRadius: 22,
+  boxShadow: tokens.shadowMd,
+  '@media (max-width: 720px)': { width: '100%', borderRadius: 0 },
+})
+
+const Header = styled('header')({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: '22px 24px 8px',
+  '& h2': { fontSize: 16, fontWeight: 650 },
+})
+
+const Close = styled('button')({
+  display: 'grid',
+  placeItems: 'center',
+  width: 32,
+  height: 32,
+  border: 0,
+  borderRadius: 8,
+  background: 'transparent',
+  color: '#6b7280',
+  '&:hover': { background: '#f3f4f6', color: tokens.text },
+})
+
+const Body = styled('div')({
+  flex: 1,
+  minHeight: 0,
+  overflow: 'auto',
+  padding: '8px 24px 28px',
+})
 
 export default function Modal({ open, title, onClose, children }) {
-  useEffect(() => {
-    if (!open) return undefined
-
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
-    }
-
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    document.addEventListener('keydown', onKeyDown)
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [open, onClose])
-
-  if (!open) return null
-
   return (
-    <div className={styles.overlay} onMouseDown={onClose}>
-      <div
-        className={styles.panel}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="dialog-title"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <header className={styles.header}>
-          <h2 id="dialog-title">{title}</h2>
-          <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
-            <Icon name="close" size={18} />
-          </button>
-        </header>
-        <div className={styles.body}>{children}</div>
-      </div>
-    </div>
+    <MuiModal open={open} onClose={onClose} hideBackdrop>
+      <Overlay onClick={onClose}>
+        <Panel
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="dialog-title"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <Header>
+            <h2 id="dialog-title">{title}</h2>
+            <Close type="button" onClick={onClose} aria-label="Close">
+              <Icon name="close" size={18} />
+            </Close>
+          </Header>
+          <Body>{children}</Body>
+        </Panel>
+      </Overlay>
+    </MuiModal>
   )
 }

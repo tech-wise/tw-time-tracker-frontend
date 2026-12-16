@@ -1,37 +1,123 @@
+import { styled } from '@mui/material/styles'
 import { useLocation } from 'react-router-dom'
 import logo from '../../../assets/images/tw_logo.svg'
-import Icon from '../../common/Icon'
 import { useAuth } from '../../../features/auth/hooks/useAuth'
-import { routes } from '../../../routes/routeConfig'
+import { tokens } from '../../../theme'
 import { formatDashboardStamp, greetingForHour } from '../../../utils/formatDate'
-import styles from './Header.module.css'
+import { routes } from '../../../routes/routeConfig'
+import Icon from '../../common/Icon'
+
+const Brand = styled('header')({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 16,
+  flex: 'none',
+  zIndex: 30,
+  height: 76,
+  padding: '0 24px',
+  background: tokens.brandBar,
+  color: '#fff',
+  '@media (max-width: 960px)': { height: 68, padding: '0 14px', gap: 12 },
+})
+
+const BrandStart = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 14,
+  minWidth: 0,
+})
+
+const Mark = styled('span')({
+  display: 'grid',
+  placeItems: 'center',
+  width: 42,
+  height: 42,
+  flex: 'none',
+  borderRadius: 12,
+  background: '#fff',
+  color: tokens.brand,
+  '@media (max-width: 960px)': { width: 36, height: 36 },
+})
+
+const Logo = styled('img')({
+  height: 46,
+  width: 'auto',
+  flex: 'none',
+  '@media (max-width: 960px)': { height: 34 },
+})
+
+const Product = styled('p')({
+  fontSize: 18,
+  fontWeight: 700,
+  letterSpacing: '-0.03em',
+  lineHeight: 1.15,
+  '@media (max-width: 960px)': { fontSize: 16 },
+})
+
+const Tagline = styled('p')({
+  marginTop: 2,
+  color: 'rgba(255, 255, 255, 0.78)',
+  fontSize: 12,
+  lineHeight: 1.3,
+  '@media (max-width: 960px)': { display: 'none' },
+})
+
+const Menu = styled('button')({
+  display: 'none',
+  placeItems: 'center',
+  width: 38,
+  height: 38,
+  flex: 'none',
+  border: '1px solid rgba(255, 255, 255, 0.28)',
+  borderRadius: 12,
+  background: 'rgba(255, 255, 255, 0.12)',
+  color: '#fff',
+  '@media (max-width: 960px)': { display: 'grid' },
+})
+
+const PageHeader = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: 4,
+  marginBottom: 22,
+  '& h1': {
+    fontSize: 28,
+    fontWeight: 650,
+    letterSpacing: '-0.04em',
+    lineHeight: 1.15,
+    '@media (max-width: 960px)': { fontSize: 24 },
+  },
+  '& p': { color: tokens.textSecondary, fontSize: 13 },
+})
 
 function TimeTrackerMark() {
   return (
-    <span className={styles.mark} aria-hidden="true">
+    <Mark aria-hidden="true">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
         <circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.8" />
         <path d="M12 8.2V12l2.8 1.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
-    </span>
+    </Mark>
   )
 }
 
 export function BrandBar({ onMenuClick }) {
   return (
-    <header className={styles.brand}>
-      <div className={styles.brandStart}>
-        <button type="button" className={styles.menu} onClick={onMenuClick} aria-label="Open navigation">
+    <Brand>
+      <BrandStart>
+        <Menu type="button" onClick={onMenuClick} aria-label="Open navigation">
           <Icon name="menu" />
-        </button>
+        </Menu>
         <TimeTrackerMark />
-        <div className={styles.brandCopy}>
-          <p className={styles.product}>Time Tracker</p>
-          <p className={styles.tagline}>Attendance and workforce hours</p>
+        <div>
+          <Product>Time Tracker</Product>
+          <Tagline>Attendance and workforce hours</Tagline>
         </div>
-      </div>
-      <img className={styles.logo} src={logo} alt="Technology Wisdom" />
-    </header>
+      </BrandStart>
+      <Logo src={logo} alt="Technology Wisdom" />
+    </Brand>
   )
 }
 
@@ -42,14 +128,15 @@ export default function Header() {
   const firstName = user?.name?.split(' ')[0] ?? 'there'
   const pageTitle = {
     [routes.account]: 'Account',
+    [routes.departments]: 'Departments',
     [routes.employees]: 'Employees',
     [routes.notifications]: 'Notifications',
   }[pathname]
 
   return (
-    <div className={styles.header}>
+    <PageHeader>
       <h1>{pageTitle ?? `${greetingForHour(now.getHours())}, ${firstName}`}</h1>
       <p>{formatDashboardStamp(now)}</p>
-    </div>
+    </PageHeader>
   )
 }

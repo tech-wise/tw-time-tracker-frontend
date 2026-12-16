@@ -6,6 +6,7 @@ import LoginPage from '../features/auth/pages/LoginPage'
 import OtpPage from '../features/auth/pages/OtpPage'
 import ResetPasswordPage from '../features/auth/pages/ResetPasswordPage'
 import DashboardPage from '../features/dashboard/pages/DashboardPage'
+import DepartmentsPage from '../features/departments/pages/DepartmentsPage'
 import EmployeesPage from '../features/employees/pages/EmployeesPage'
 import NotificationsPage from '../features/notifications/pages/NotificationsPage'
 import ProtectedRoute from './ProtectedRoute'
@@ -22,6 +23,7 @@ export default function AppRoutes() {
         <Route element={<DashboardLayout />}>
           <Route path={routes.account} element={<AccountPage />} />
           <Route path={routes.dashboard} element={<DashboardPage />} />
+          <Route path={routes.departments} element={<DepartmentsPage />} />
           <Route path={routes.employees} element={<EmployeesPage />} />
           <Route path={routes.notifications} element={<NotificationsPage />} />
         </Route>

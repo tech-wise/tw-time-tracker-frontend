@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import DispatchProvider from './components/common/DispatchDialog/DispatchProvider'
 import SplashScreen from './components/common/SplashScreen/SplashScreen'
 import { AuthProvider } from './contexts/AuthProvider'
 import AppRoutes from './routes/AppRoutes'
@@ -8,9 +9,11 @@ export default function App() {
   const finishSplash = useCallback(() => setSplashDone(true), [])
 
   return (
-    <AuthProvider>
-      <AppRoutes />
-      {splashDone ? null : <SplashScreen onDone={finishSplash} />}
-    </AuthProvider>
+    <DispatchProvider>
+      <AuthProvider>
+        <AppRoutes />
+        {splashDone ? null : <SplashScreen onDone={finishSplash} />}
+      </AuthProvider>
+    </DispatchProvider>
   )
 }

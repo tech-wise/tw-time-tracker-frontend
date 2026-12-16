@@ -4,18 +4,13 @@ export const primaryNav = [
 ]
 
 export const managementNav = [
-  { id: 'project', label: 'Project', icon: 'folder' },
+  { id: 'department', label: 'Department', to: '/departments', icon: 'building' },
   { id: 'employee', label: 'Employee', to: '/employees', icon: 'user' },
-  { id: 'clients', label: 'Clients', icon: 'users' },
   { id: 'attendance', label: 'Attendance', icon: 'calendar' },
-  { id: 'breaks', label: 'Break Times', icon: 'coffee' },
-  { id: 'timesheet', label: 'Timesheet', icon: 'file' },
 ]
 
 export const otherNav = [
   { id: 'settings', label: 'Settings', icon: 'settings' },
-  { id: 'help', label: 'Help Center', icon: 'help' },
-  { id: 'contact', label: 'Contact', icon: 'mail' },
 ]
 
 export const roleOptions = [

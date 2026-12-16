@@ -1,6 +1,93 @@
+import { styled } from '@mui/material/styles'
 import Button from '../../../components/common/Button'
+import { tokens } from '../../../theme'
 import { useOtp } from '../hooks/useOtp'
-import styles from './OtpForm.module.css'
+
+const Form = styled('form')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 16,
+})
+
+const Intro = styled('div')({
+  '& h2': { fontSize: 24, fontWeight: 650, letterSpacing: '-0.03em' },
+  '& p': { marginTop: 4, color: tokens.textSecondary },
+  '& strong': { color: tokens.text, fontWeight: 650 },
+})
+
+const Field = styled('div')({
+  '& > span': {
+    display: 'block',
+    marginBottom: 6,
+    fontSize: 13,
+    fontWeight: 600,
+    color: '#374151',
+  },
+})
+
+const Digits = styled('div')({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
+  gap: 8,
+  '& input': {
+    width: '100%',
+    height: 52,
+    border: '1px solid #e5e7eb',
+    borderRadius: 12,
+    background: '#fff',
+    color: tokens.text,
+    fontSize: 20,
+    fontWeight: 650,
+    textAlign: 'center',
+    '&:focus': { borderColor: tokens.brand, outline: 'none' },
+    '&:-webkit-autofill, &:-webkit-autofill:hover, &:-webkit-autofill:focus': {
+      WebkitTextFillColor: tokens.text,
+      boxShadow: '0 0 0 1000px #fff inset',
+    },
+  },
+})
+
+const ErrorText = styled('p')({
+  marginTop: 6,
+  fontSize: 12,
+  color: tokens.red,
+})
+
+const Trust = styled('label')({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 8,
+  color: tokens.text,
+  fontSize: 13,
+  '& input': { width: 16, height: 16, accentColor: tokens.brand },
+})
+
+const Actions = styled('div')({
+  display: 'flex',
+  justifyContent: 'space-between',
+  gap: 12,
+  '& button': {
+    border: 0,
+    background: 'transparent',
+    padding: 0,
+    color: tokens.brand,
+    fontSize: 13,
+    fontWeight: 600,
+    '&:disabled': { opacity: 0.6 },
+  },
+})
+
+const Sent = styled('p')({
+  color: tokens.brand,
+  fontSize: 12,
+  lineHeight: 1.5,
+})
+
+const Note = styled('p')({
+  color: tokens.textMuted,
+  fontSize: 12,
+  lineHeight: 1.5,
+})
 
 export default function OtpForm({ email, otpId, destination }) {
   const {
@@ -20,17 +107,17 @@ export default function OtpForm({ email, otpId, destination }) {
   } = useOtp({ email, otpId, destination })
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <div className={styles.intro}>
+    <Form onSubmit={handleSubmit} noValidate>
+      <Intro>
         <h2>Enter the code</h2>
         <p>
           We sent a 6-character code to <strong>{email}</strong>.
         </p>
-      </div>
+      </Intro>
 
-      <div className={styles.field}>
+      <Field>
         <span id="otp-label">Verification code</span>
-        <div className={styles.digits} role="group" aria-labelledby="otp-label">
+        <Digits role="group" aria-labelledby="otp-label">
           {digits.map((digit, index) => (
             <input
               key={index}
@@ -50,35 +137,35 @@ export default function OtpForm({ email, otpId, destination }) {
               onPaste={handlePaste}
             />
           ))}
-        </div>
-        {error ? <p className={styles.error}>{error}</p> : null}
-      </div>
+        </Digits>
+        {error ? <ErrorText>{error}</ErrorText> : null}
+      </Field>
 
-      <label className={styles.trust}>
+      <Trust>
         <input
           type="checkbox"
           checked={trustDevice}
           onChange={(event) => setTrustDevice(event.target.checked)}
         />
         <span>Trust this device for 30 days</span>
-      </label>
+      </Trust>
 
       <Button type="submit" fullWidth disabled={submitting}>
         {submitting ? 'Checking' : 'Verify'}
       </Button>
 
-      <div className={styles.actions}>
+      <Actions>
         <button type="button" onClick={handleBack} disabled={submitting}>
           Back to sign in
         </button>
         <button type="button" onClick={handleResend} disabled={submitting}>
           Resend code
         </button>
-      </div>
+      </Actions>
 
-      {resent ? <p className={styles.sent}>A new code was emailed.</p> : null}
+      {resent ? <Sent>A new code was emailed.</Sent> : null}
 
-      <p className={styles.note}>The code can include letters. A trusted device skips this step next time.</p>
-    </form>
+      <Note>The code can include letters. A trusted device skips this step next time.</Note>
+    </Form>
   )
 }

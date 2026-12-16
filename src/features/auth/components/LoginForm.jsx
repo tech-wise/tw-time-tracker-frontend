@@ -1,11 +1,51 @@
+import { styled } from '@mui/material/styles'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Button from '../../../components/common/Button'
 import Icon from '../../../components/common/Icon'
 import Input from '../../../components/common/Input'
 import { routes } from '../../../routes/routeConfig'
+import { tokens } from '../../../theme'
 import { useLogin } from '../hooks/useLogin'
-import styles from './LoginForm.module.css'
+
+const Form = styled('form')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 16,
+})
+
+const Intro = styled('div')({
+  '& h2': { fontSize: 24, fontWeight: 650, letterSpacing: '-0.03em' },
+  '& p': { marginTop: 4, color: tokens.textSecondary },
+})
+
+const Toggle = styled('button')({
+  border: 0,
+  background: 'transparent',
+  color: tokens.textSecondary,
+  fontSize: 12,
+  fontWeight: 600,
+  padding: 0,
+})
+
+const Notice = styled('p')({
+  color: tokens.brand,
+  fontSize: 13,
+  fontWeight: 600,
+  lineHeight: 1.5,
+})
+
+const FormError = styled('p')({
+  color: tokens.red,
+  fontSize: 13,
+  lineHeight: 1.5,
+})
+
+const Note = styled('p')({
+  color: tokens.textMuted,
+  fontSize: 12,
+  lineHeight: 1.5,
+})
 
 export default function LoginForm() {
   const location = useLocation()
@@ -15,14 +55,14 @@ export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false)
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <div className={styles.intro}>
+    <Form onSubmit={handleSubmit} noValidate>
+      <Intro>
         <h2>Sign in</h2>
         <p>Technology Wisdom staff access for attendance.</p>
-      </div>
+      </Intro>
 
-      {notice ? <p className={styles.notice}>{notice}</p> : null}
-      {errors.form ? <p className={styles.formError}>{errors.form}</p> : null}
+      {notice ? <Notice>{notice}</Notice> : null}
+      {errors.form ? <FormError>{errors.form}</FormError> : null}
 
       <Input
         id="email"
@@ -61,14 +101,13 @@ export default function LoginForm() {
           </Link>
         }
         trailing={
-          <button
+          <Toggle
             type="button"
-            className={styles.toggle}
             onClick={() => setShowPassword((current) => !current)}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? 'Hide' : 'Show'}
-          </button>
+          </Toggle>
         }
       />
 
@@ -76,9 +115,9 @@ export default function LoginForm() {
         {submitting ? 'Signing in' : 'Sign in'}
       </Button>
 
-      <p className={styles.note}>
+      <Note>
         A trusted device opens the dashboard. Every other sign-in emails a 6-character code.
-      </p>
-    </form>
+      </Note>
+    </Form>
   )
 }

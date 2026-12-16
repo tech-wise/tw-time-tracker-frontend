@@ -1,6 +1,13 @@
+import { styled } from '@mui/material/styles'
 import Icon from '../../../components/common/Icon'
+import { tokens } from '../../../theme'
 import { groupNotifications } from '../services/notificationService'
-import styles from './NotificationFeed.module.css'
+
+const iconTones = {
+  in: { background: tokens.brandSoft, color: tokens.brand },
+  out: { background: '#fde8e8', color: '#ef4444' },
+  project: { background: '#e8f1fe', color: '#3b82f6' },
+}
 
 const tabs = [
   { id: 'all', label: 'All' },
@@ -10,59 +17,181 @@ const tabs = [
   { id: 'project', label: 'Updates' },
 ]
 
+const Board = styled('section')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 16,
+})
+
+const Tabs = styled('div')({
+  display: 'flex',
+  gap: 22,
+  overflow: 'auto',
+  borderBottom: `1px solid ${tokens.line}`,
+})
+
+const Tab = styled('button', {
+  shouldForwardProp: (prop) => prop !== 'active',
+})(({ active }) => ({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 8,
+  height: 42,
+  padding: '0 2px',
+  border: 0,
+  borderBottom: '2px solid transparent',
+  background: 'transparent',
+  color: tokens.textMuted,
+  whiteSpace: 'nowrap',
+  ...(active
+    ? {
+        color: tokens.brand,
+        fontWeight: 650,
+        borderBottomColor: tokens.brand,
+        '& span': { background: tokens.brand, color: '#fff' },
+      }
+    : {}),
+}))
+
+const Count = styled('span')({
+  minWidth: 22,
+  height: 20,
+  padding: '0 7px',
+  borderRadius: 999,
+  background: '#eceff3',
+  color: '#6b7280',
+  fontSize: 11,
+  fontWeight: 650,
+  display: 'grid',
+  placeItems: 'center',
+})
+
+const Empty = styled('p')({
+  padding: '28px 16px',
+  background: '#fff',
+  border: `1px solid ${tokens.border}`,
+  borderRadius: 16,
+  color: tokens.textSecondary,
+  textAlign: 'center',
+})
+
+const Group = styled('div')({
+  padding: '16px 18px 8px',
+  background: '#fff',
+  border: `1px solid ${tokens.border}`,
+  borderRadius: 16,
+  '& h2': { marginBottom: 12, fontSize: 14, fontWeight: 650 },
+  '& ol': {
+    position: 'relative',
+    display: 'grid',
+    margin: 0,
+    padding: 0,
+    listStyle: 'none',
+    '&::before': {
+      content: '""',
+      position: 'absolute',
+      top: 16,
+      bottom: 16,
+      left: 21,
+      borderLeft: '1px dashed #e5e7eb',
+    },
+  },
+})
+
+const Item = styled('button', {
+  shouldForwardProp: (prop) => prop !== 'selected',
+})(({ selected }) => ({
+  position: 'relative',
+  display: 'grid',
+  gridTemplateColumns: '28px minmax(0, 1fr) auto',
+  gap: 12,
+  alignItems: 'center',
+  width: '100%',
+  padding: '10px 8px',
+  border: 0,
+  borderRadius: 12,
+  background: selected ? '#fafafa' : 'transparent',
+  textAlign: 'left',
+  '&:hover': { background: '#fafafa' },
+}))
+
+const Mark = styled('span', {
+  shouldForwardProp: (prop) => prop !== 'tone',
+})(({ tone }) => ({
+  display: 'grid',
+  placeItems: 'center',
+  width: 28,
+  height: 28,
+  borderRadius: 8,
+  zIndex: 1,
+  ...(iconTones[tone] || {}),
+}))
+
+const Copy = styled('span')({
+  '& .message': { display: 'block', color: tokens.text, fontSize: 14 },
+  '& .time': { display: 'block', color: tokens.textSecondary, fontSize: 12 },
+})
+
+const Unread = styled('span')({
+  height: 22,
+  padding: '0 8px',
+  borderRadius: 999,
+  background: tokens.brand,
+  color: '#fff',
+  fontSize: 11,
+  fontWeight: 650,
+  lineHeight: '22px',
+})
+
 export default function NotificationFeed({ notifications, counts, tab, onTabChange, onSelect, selectedId }) {
   const groups = groupNotifications(notifications)
 
   return (
-    <section className={styles.board}>
-      <div className={styles.tabs} role="tablist" aria-label="Notification views">
+    <Board>
+      <Tabs role="tablist" aria-label="Notification views">
         {tabs.map((item) => {
           const selected = tab === item.id
           return (
-            <button
+            <Tab
               key={item.id}
               type="button"
               role="tab"
               aria-selected={selected}
-              className={`${styles.tab} ${selected ? styles.tabActive : ''}`}
+              active={selected}
               onClick={() => onTabChange(item.id)}
             >
               {item.label}
-              <span className={styles.count}>{counts[item.id]}</span>
-            </button>
+              <Count>{counts[item.id]}</Count>
+            </Tab>
           )
         })}
-      </div>
+      </Tabs>
 
       {groups.length === 0 ? (
-        <p className={styles.empty}>No notifications match this view.</p>
+        <Empty>No notifications match this view.</Empty>
       ) : (
         groups.map((group) => (
-          <div key={group.day} className={styles.group}>
+          <Group key={group.day}>
             <h2>{group.day}</h2>
             <ol>
               {group.items.map((item) => (
                 <li key={item.id}>
-                  <button
-                    type="button"
-                    className={`${styles.item} ${selectedId === item.id ? styles.selected : ''}`}
-                    onClick={() => onSelect(item)}
-                  >
-                    <span className={`${styles.icon} ${styles[item.tone]}`}>
+                  <Item type="button" selected={selectedId === item.id} onClick={() => onSelect(item)}>
+                    <Mark tone={item.tone}>
                       <Icon name={item.icon} size={14} />
-                    </span>
-                    <span className={styles.copy}>
-                      <span className={styles.message}>{item.message}</span>
-                      <span className={styles.time}>{item.time}</span>
-                    </span>
-                    {item.unread ? <span className={styles.unread}>Unread</span> : null}
-                  </button>
+                    </Mark>
+                    <Copy>
+                      <span className="message">{item.message}</span>
+                      <span className="time">{item.time}</span>
+                    </Copy>
+                    {item.unread ? <Unread>Unread</Unread> : null}
+                  </Item>
                 </li>
               ))}
             </ol>
-          </div>
+          </Group>
         ))
       )}
-    </section>
+    </Board>
   )
 }

@@ -1,12 +1,26 @@
+import { styled } from '@mui/material/styles'
 import { useState } from 'react'
 import Modal from '../../../components/common/Modal'
 import StatCard from '../../../components/data-display/StatCard'
+import { dashboardStats, employees } from '../../../constants/dashboard'
 import AttendanceDetail from '../../attendance/components/AttendanceDetail'
 import { getAttendanceDetail } from '../../attendance/services/attendanceService'
-import { dashboardStats, employees } from '../../../constants/dashboard'
 import AiFeatureCard from '../components/AiFeatureCard'
 import AttendanceBoard from '../components/AttendanceBoard'
-import styles from './DashboardPage.module.css'
+
+const Page = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 18,
+})
+
+const Stats = styled('section')({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+  gap: 14,
+  '@media (max-width: 1100px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+  '@media (max-width: 640px)': { gridTemplateColumns: '1fr' },
+})
 
 export default function DashboardPage() {
   const [tab, setTab] = useState('attendance')
@@ -14,12 +28,12 @@ export default function DashboardPage() {
   const visibleEmployees = employees
 
   return (
-    <div className={styles.page}>
-      <section className={styles.stats} aria-label="Attendance summary">
+    <Page>
+      <Stats aria-label="Attendance summary">
         {dashboardStats.map((stat) => (
           <StatCard key={stat.id} label={stat.label} value={stat.value} hint={stat.hint} tone={stat.tone} />
         ))}
-      </section>
+      </Stats>
 
       <AiFeatureCard />
 
@@ -34,6 +48,6 @@ export default function DashboardPage() {
       <Modal open={Boolean(selected)} title="Attendance Detail" onClose={() => setSelected(null)}>
         {selected ? <AttendanceDetail detail={getAttendanceDetail(selected)} /> : null}
       </Modal>
-    </div>
+    </Page>
   )
 }
