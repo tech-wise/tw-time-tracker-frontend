@@ -1,14 +1,17 @@
 import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Button from '../../../components/common/Button'
+import FilePicker from '../../../components/common/FilePicker'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Icon from '../../../components/common/Icon'
 import Input from '../../../components/common/Input'
 import { ApiError } from '../../../services/api/api-client'
-import { fetchBlobUrl } from '../../../services/api/blob'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
+import { formatIsoDate } from '../../attendance/format'
+import { EmployeeAvatar } from '../../employees/components/EmployeeName'
+import { statusLabel } from '../../employees/labels'
 import { useAuth } from '../hooks/useAuth'
 import {
   deleteOwnAvatar,
@@ -30,22 +33,33 @@ function formatWhen(value) {
   }).format(new Date(value))
 }
 
-const Page = styled('section')({
+const Page = styled('section', {
+  shouldForwardProp: (prop) => prop !== 'single',
+})(({ single }) => ({
   display: 'grid',
+  gridTemplateColumns: single ? 'minmax(0, 640px)' : 'minmax(0, 1fr) minmax(0, 1fr)',
   gap: 18,
-  maxWidth: 640,
-})
+  alignItems: 'stretch',
+  '@media (max-width: 900px)': { gridTemplateColumns: 'minmax(0, 1fr)' },
+}))
 
 const Card = styled('section')({
   display: 'flex',
   flexDirection: 'column',
   gap: 14,
+  height: '100%',
   padding: 20,
   border: `1px solid ${tokens.border}`,
   borderRadius: 16,
   background: '#fff',
-  '& h2': { fontSize: 18, fontWeight: 650, letterSpacing: '-0.03em' },
-  '& > p': { color: tokens.textSecondary, fontSize: 13, lineHeight: 1.5 },
+  boxShadow: tokens.shadowSm,
+  '& h2': { margin: 0, fontSize: 18, fontWeight: 650, letterSpacing: '-0.03em' },
+  '& > p': { margin: 0, color: tokens.textSecondary, fontSize: 13, lineHeight: 1.5 },
+})
+
+const Wide = styled(Card)({
+  gridColumn: '1 / -1',
+  height: 'auto',
 })
 
 const Notice = styled('p')({
@@ -158,7 +172,7 @@ export default function AccountPage() {
   }
 
   return (
-    <Page>
+    <Page single={Boolean(user?.mustChangePassword)}>
       {user?.mustChangePassword ? null : <ProfileCard />}
       <Card as="form" onSubmit={handleSubmit} noValidate>
         <h2>{user?.mustChangePassword ? 'Choose a new password' : 'Update password'}</h2>
@@ -213,13 +227,15 @@ export default function AccountPage() {
           error={errors.confirmPassword}
           icon={<Icon name="lock" size={16} />}
         />
-        <Button type="submit" disabled={passwordMutation.isPending}>
-          {passwordMutation.isPending ? 'Updating' : 'Update password'}
-        </Button>
+        <Submit>
+          <Button type="submit" disabled={passwordMutation.isPending}>
+            {passwordMutation.isPending ? 'Updating' : 'Update password'}
+          </Button>
+        </Submit>
       </Card>
 
       {user?.mustChangePassword ? null : (
-        <Card>
+        <Wide>
           <h2>Trusted devices</h2>
           <p>These browsers can sign in with the password and skip the email code. Signing out keeps this trust.</p>
           {devicesError ? <FormError>{devicesError}</FormError> : null}
@@ -237,7 +253,7 @@ export default function AccountPage() {
               </li>
             ))}
           </Devices>
-        </Card>
+        </Wide>
       )}
     </Page>
   )
@@ -246,26 +262,38 @@ export default function AccountPage() {
 const Portrait = styled('div')({
   display: 'flex',
   alignItems: 'center',
-  gap: 14,
+  gap: 16,
 })
 
-const Photo = styled('img')({
-  width: 64,
-  height: 64,
-  borderRadius: 16,
-  objectFit: 'cover',
-  background: tokens.brandSoft,
+const Identity = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 3,
+  minWidth: 0,
+  '& strong': { color: tokens.text, fontSize: 18, fontWeight: 650, letterSpacing: '-0.02em' },
+  '& span': { color: tokens.textSecondary, fontSize: 13, lineHeight: 1.4 },
 })
 
-const Fallback = styled('span')({
+const Facts = styled('dl')({
   display: 'grid',
-  placeItems: 'center',
-  width: 64,
-  height: 64,
-  borderRadius: 16,
-  background: tokens.brandSoft,
-  color: tokens.brand,
-  fontWeight: 700,
+  gridTemplateColumns: '1fr 1fr',
+  gap: '14px 18px',
+  margin: '4px 0 0',
+  '& div': { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 },
+  '& dt': { color: tokens.textMuted, fontSize: 12 },
+  '& dd': {
+    margin: 0,
+    color: tokens.text,
+    fontSize: 14,
+    fontWeight: 600,
+    overflowWrap: 'anywhere',
+  },
+  '@media (max-width: 560px)': { gridTemplateColumns: '1fr' },
+})
+
+const Submit = styled('div')({
+  marginTop: 'auto',
+  paddingTop: 4,
 })
 
 const FileRow = styled('div')({
@@ -273,7 +301,9 @@ const FileRow = styled('div')({
   flexWrap: 'wrap',
   alignItems: 'center',
   gap: 10,
-  '& input': { font: 'inherit', fontSize: 13 },
+  marginTop: 'auto',
+  paddingTop: 4,
+  '& p': { margin: 0, width: '100%', color: tokens.textMuted, fontSize: 12 },
 })
 
 function ProfileCard() {
@@ -281,28 +311,9 @@ function ProfileCard() {
   const queryClient = useQueryClient()
   const profileQuery = useQuery({ queryKey: queryKeys.profile, queryFn: getProfile })
   const profile = profileQuery.data
-  const [avatar, setAvatar] = useState(null)
   const [error, setError] = useState('')
   const uploadMutation = useMutation({ mutationFn: uploadOwnAvatar })
   const deleteMutation = useMutation({ mutationFn: deleteOwnAvatar })
-
-  useEffect(() => {
-    if (!profile?.avatarUrl) return undefined
-    let active = true
-    let url = null
-    fetchBlobUrl(profile.avatarUrl).then((next) => {
-      if (!active) {
-        if (next) URL.revokeObjectURL(next)
-        return
-      }
-      url = next
-      setAvatar(next)
-    })
-    return () => {
-      active = false
-      if (url) URL.revokeObjectURL(url)
-    }
-  }, [profile?.avatarUrl, profile?.updatedAt])
 
   async function refresh(message) {
     await queryClient.invalidateQueries({ queryKey: queryKeys.profile })
@@ -337,8 +348,6 @@ function ProfileCard() {
     }
   }
 
-  const initials = `${profile?.firstName?.[0] ?? ''}${profile?.lastName?.[0] ?? ''}`.toUpperCase() || 'TW'
-
   return (
     <Card>
       <h2>Profile</h2>
@@ -347,22 +356,45 @@ function ProfileCard() {
       {profile ? (
         <>
           <Portrait>
-            {profile.avatarUrl && avatar ? <Photo src={avatar} alt="" /> : <Fallback>{initials}</Fallback>}
-            <div>
+            <EmployeeAvatar employee={profile} size={72} />
+            <Identity>
               <strong>
                 {profile.firstName} {profile.lastName}
               </strong>
-              <Empty>
+              <span>
                 {profile.employeeId}
                 {profile.designation ? ` · ${profile.designation}` : ''}
-                {profile.department?.name ? ` · ${profile.department.name}` : ''}
-              </Empty>
-              <Empty>{profile.email}</Empty>
-            </div>
+              </span>
+              <span>{profile.email}</span>
+            </Identity>
           </Portrait>
+          <Facts>
+            <div>
+              <dt>Department</dt>
+              <dd>{profile.department?.name || '—'}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{statusLabel(profile.employmentStatus) || '—'}</dd>
+            </div>
+            <div>
+              <dt>Phone</dt>
+              <dd>{profile.phoneNumber || '—'}</dd>
+            </div>
+            <div>
+              <dt>Joined</dt>
+              <dd>{formatIsoDate(profile.joiningDate) || '—'}</dd>
+            </div>
+          </Facts>
           {error ? <FormError>{error}</FormError> : null}
           <FileRow>
-            <input id="own-avatar" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFile} />
+            <p>JPEG, PNG, or WebP, up to 2MB.</p>
+            <FilePicker
+              id="own-avatar"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleFile}
+              disabled={uploadMutation.isPending}
+            />
             {profile.avatarUrl ? (
               <Button type="button" variant="secondary" onClick={handleRemove} disabled={deleteMutation.isPending}>
                 {deleteMutation.isPending ? 'Removing' : 'Remove photo'}

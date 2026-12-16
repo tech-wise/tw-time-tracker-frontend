@@ -1,12 +1,8 @@
 import { styled } from '@mui/material/styles'
 import DataTable from '../../../components/data-display/DataTable'
 import { tokens } from '../../../theme'
-import { employeeName, formatClock, formatIsoDate, sourceLabel, statusTone } from '../format'
-
-const Name = styled('span')({
-  color: tokens.text,
-  fontWeight: 600,
-})
+import EmployeeName from '../../employees/components/EmployeeName'
+import { formatClock, formatIsoDate, sourceLabel, statusTone } from '../format'
 
 const Muted = styled('span')({
   color: tokens.textSecondary,
@@ -48,7 +44,7 @@ export default function AttendanceTable({ rows, onSelect, showDate = false, empt
     {
       key: 'name',
       header: 'Name',
-      render: (row) => <Name>{employeeName(row.employee)}</Name>,
+      render: (row) => <EmployeeName employee={row.employee} />,
     },
     {
       key: 'department',

@@ -18,6 +18,7 @@ import { hasPermission } from '../../auth/permissions'
 import { listDepartments } from '../../departments/services/departmentService'
 import EmployeeDetail from '../components/EmployeeDetail'
 import EmployeeForm from '../components/EmployeeForm'
+import EmployeeName from '../components/EmployeeName'
 import { employeeName, employmentStatuses, statusLabel } from '../labels'
 import {
   createEmployee,
@@ -86,11 +87,6 @@ const Pager = styled('div')({
   justifyContent: 'flex-end',
   gap: 10,
   '& span': { color: tokens.textSecondary, fontSize: 13 },
-})
-
-const Name = styled('span')({
-  color: tokens.text,
-  fontWeight: 600,
 })
 
 const Actions = styled('span')({
@@ -241,7 +237,7 @@ export default function EmployeesPage() {
 
   const columns = [
     { key: 'employeeId', header: 'Employee ID', width: '140px', render: (employee) => employee.employeeId },
-    { key: 'name', header: 'Name', render: (employee) => <Name>{employeeName(employee)}</Name> },
+    { key: 'name', header: 'Name', render: (employee) => <EmployeeName employee={employee} /> },
     { key: 'department', header: 'Department', render: (employee) => employee.department?.name || '—' },
     { key: 'designation', header: 'Designation', render: (employee) => employee.designation || '—' },
     { key: 'status', header: 'Status', width: '140px', render: (employee) => statusLabel(employee.employmentStatus) },

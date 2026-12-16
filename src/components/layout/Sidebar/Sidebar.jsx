@@ -1,10 +1,14 @@
 import { styled } from '@mui/material/styles'
+import { useQuery } from '@tanstack/react-query'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { managementNav, otherNav, primaryNav } from '../../../constants/navigation'
 import { useAuth } from '../../../features/auth/hooks/useAuth'
 import { hasPermission } from '../../../features/auth/permissions'
+import { getProfile } from '../../../features/auth/services/authService'
+import { EmployeeAvatar } from '../../../features/employees/components/EmployeeName'
 import { getUnreadCount } from '../../../features/notifications/services/notificationService'
 import { routes } from '../../../routes/routeConfig'
+import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import Button from '../../common/Button'
 import Icon from '../../common/Icon'
@@ -63,18 +67,12 @@ const Profile = styled(NavLink)({
   '&:hover': { background: 'rgba(255, 255, 255, 0.1)' },
 })
 
-const Avatar = styled('span')({
+const AvatarSlot = styled('span')({
   display: 'grid',
   placeItems: 'center',
-  width: 40,
-  height: 40,
   flex: 'none',
-  overflow: 'hidden',
   borderRadius: '50%',
-  background: '#fff',
-  color: tokens.brand,
   boxShadow: '0 0 0 2px rgba(255, 255, 255, 0.28)',
-  '& svg': { display: 'block', fill: 'currentColor' },
 })
 
 const Name = styled('span')({
@@ -178,6 +176,16 @@ function NavItem({ item, onNavigate }) {
   )
 }
 
+function personFromSession(user) {
+  const parts = (user?.name ?? '').trim().split(/\s+/).filter(Boolean)
+  if (!parts.length) return null
+  return {
+    id: user.id,
+    firstName: parts[0],
+    lastName: parts.slice(1).join(' '),
+  }
+}
+
 function visibleItems(items, user) {
   return items.filter((item) => !item.permission || hasPermission(user, item.permission))
 }
@@ -198,6 +206,12 @@ function NavGroup({ label, items, onNavigate }) {
 export default function Sidebar({ open, onClose }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const profileQuery = useQuery({
+    queryKey: queryKeys.profile,
+    queryFn: getProfile,
+    enabled: Boolean(user) && !user.mustChangePassword,
+  })
+  const person = profileQuery.data ?? personFromSession(user)
 
   async function handleLogout() {
     await logout()
@@ -209,13 +223,9 @@ export default function Sidebar({ open, onClose }) {
       {open ? <Backdrop type="button" aria-label="Close navigation" onClick={onClose} /> : null}
       <Aside open={open}>
         <Profile to={routes.account} onClick={onClose}>
-          <Avatar aria-hidden="true">
-            <svg viewBox="0 0 40 40" width="40" height="40">
-              <circle cx="20" cy="20" r="20" fill="#fff" />
-              <circle cx="20" cy="16" r="6" />
-              <path d="M8 33.5c1.4-6.4 5.6-9.6 12-9.6s10.6 3.2 12 9.6A20 20 0 0 1 20 38a20 20 0 0 1-12-4.5Z" />
-            </svg>
-          </Avatar>
+          <AvatarSlot aria-hidden="true">
+            <EmployeeAvatar employee={person} size={40} />
+          </AvatarSlot>
           <span>
             <Name>{user?.name}</Name>
             <Role>{user?.role}</Role>

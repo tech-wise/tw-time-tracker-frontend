@@ -1,6 +1,7 @@
 import { styled } from '@mui/material/styles'
 import { useState } from 'react'
 import Button from '../../../components/common/Button'
+import FilePicker from '../../../components/common/FilePicker'
 import Input from '../../../components/common/Input'
 import Select from '../../../components/common/Select'
 import { tokens } from '../../../theme'
@@ -87,7 +88,6 @@ const FileField = styled('div')({
   flexDirection: 'column',
   gap: 6,
   '& label': { fontSize: 13, fontWeight: 600, color: '#374151' },
-  '& input': { font: 'inherit', fontSize: 13, color: tokens.textSecondary },
 })
 
 const ErrorText = styled('p')({
@@ -268,9 +268,8 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
       </Grid>
       <FileField>
         <label htmlFor="employee-avatar">Avatar</label>
-        <input
+        <FilePicker
           id="employee-avatar"
-          type="file"
           accept="image/jpeg,image/png,image/webp"
           onChange={(event) => {
             setFile(event.target.files?.[0] ?? null)

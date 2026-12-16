@@ -12,6 +12,7 @@ import { tokens } from '../../../theme'
 import { hasPermission } from '../../auth/permissions'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { listDepartments } from '../../departments/services/departmentService'
+import EmployeeName from '../../employees/components/EmployeeName'
 import { listEmployees } from '../../employees/services/employeeApi'
 import AttendanceDayDialog from '../components/AttendanceDayDialog'
 import {
@@ -77,11 +78,6 @@ const Pager = styled('div')({
   justifyContent: 'flex-end',
   gap: 10,
   '& span': { color: tokens.textSecondary, fontSize: 13 },
-})
-
-const Name = styled('span')({
-  color: tokens.text,
-  fontWeight: 600,
 })
 
 const Muted = styled('span')({
@@ -200,7 +196,7 @@ export default function AttendanceLogPage() {
     {
       key: 'name',
       header: 'Name',
-      render: (row) => <Name>{employeeName(row.employee)}</Name>,
+      render: (row) => <EmployeeName employee={row.employee} />,
     },
     {
       key: 'department',
