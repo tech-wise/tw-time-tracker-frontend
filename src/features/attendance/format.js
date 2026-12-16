@@ -56,12 +56,12 @@ export function employeeName(employee) {
 }
 
 const tones = {
-  PRESENT: { background: '#dcfce7', color: '#15803d' },
-  WORK_FROM_HOME: { background: '#e8f3fb', color: '#1460ac' },
+  FULL_ONSITE: { background: '#dcfce7', color: '#15803d' },
+  HALF_ONSITE: { background: '#fef3c7', color: '#b45309' },
+  HALF_WFH: { background: '#e0f2fe', color: '#0369a1' },
+  FULL_WFH: { background: '#e8f3fb', color: '#1460ac' },
   LEAVE: { background: '#fde8ec', color: '#e11d48' },
-  HALF_DAY: { background: '#ffedd5', color: '#c2410c' },
-  HALF_DAY_WORK_FROM_HOME: { background: '#e0f2fe', color: '#0369a1' },
-  HALF_DAY_ON_SITE: { background: '#fef3c7', color: '#b45309' },
+  HALF_ONSITE_HALF_WFH: { background: '#ffedd5', color: '#c2410c' },
 }
 
 export function statusTone(status) {

@@ -28,6 +28,25 @@ function validate(values, { creating, file }) {
     errors.phoneNumber = 'Use 7 to 15 digits, with an optional leading +'
   }
   if (values.designation.trim().length > 100) errors.designation = 'Designation must be 100 characters or fewer'
+  const hasEmergency =
+    values.emergencyFirstName.trim() ||
+    values.emergencyLastName.trim() ||
+    values.emergencyPhoneNumber.trim() ||
+    values.emergencyContactEmployeeCode.trim()
+  if (hasEmergency) {
+    if (!values.emergencyFirstName.trim()) errors.emergencyFirstName = 'First name is required'
+    if (!values.emergencyLastName.trim()) errors.emergencyLastName = 'Last name is required'
+    if (!values.emergencyPhoneNumber.trim()) errors.emergencyPhoneNumber = 'Phone is required'
+    else if (!/^\+?[0-9]{7,15}$/.test(values.emergencyPhoneNumber.trim())) {
+      errors.emergencyPhoneNumber = 'Use 7 to 15 digits, with an optional leading +'
+    }
+    if (
+      values.emergencyContactEmployeeCode.trim() &&
+      !/^[A-Z0-9]{3,20}$/i.test(values.emergencyContactEmployeeCode.trim())
+    ) {
+      errors.emergencyContactEmployeeCode = 'Use 3 to 20 letters or digits'
+    }
+  }
   if (file) {
     if (!AVATAR_TYPES.includes(file.type)) errors.avatar = 'Use a JPEG, PNG, or WebP image'
     else if (file.size > MAX_AVATAR_BYTES) errors.avatar = 'Image must be 2MB or smaller'
@@ -101,6 +120,10 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
     phoneNumber: employee?.phoneNumber ?? '',
     designation: employee?.designation ?? '',
     isAdmin: false,
+    emergencyFirstName: employee?.emergencyContact?.firstName ?? '',
+    emergencyLastName: employee?.emergencyContact?.lastName ?? '',
+    emergencyPhoneNumber: employee?.emergencyContact?.phoneNumber ?? '',
+    emergencyContactEmployeeCode: employee?.emergencyContact?.contactEmployeeCode ?? '',
   })
   const [file, setFile] = useState(null)
   const [errors, setErrors] = useState({})
@@ -194,6 +217,50 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
           error={errors.designation}
           placeholder="Optional"
           maxLength={100}
+          autoComplete="off"
+        />
+      </Grid>
+      <p>Emergency contact (optional)</p>
+      <Grid>
+        <Input
+          id="employee-emergency-first"
+          name="emergencyFirstName"
+          label="Contact first name"
+          value={values.emergencyFirstName}
+          onChange={change}
+          error={errors.emergencyFirstName}
+          maxLength={100}
+          autoComplete="off"
+        />
+        <Input
+          id="employee-emergency-last"
+          name="emergencyLastName"
+          label="Contact last name"
+          value={values.emergencyLastName}
+          onChange={change}
+          error={errors.emergencyLastName}
+          maxLength={100}
+          autoComplete="off"
+        />
+        <Input
+          id="employee-emergency-phone"
+          name="emergencyPhoneNumber"
+          label="Contact phone"
+          value={values.emergencyPhoneNumber}
+          onChange={change}
+          error={errors.emergencyPhoneNumber}
+          maxLength={16}
+          autoComplete="off"
+        />
+        <Input
+          id="employee-emergency-code"
+          name="emergencyContactEmployeeCode"
+          label="Contact employee ID"
+          value={values.emergencyContactEmployeeCode}
+          onChange={change}
+          error={errors.emergencyContactEmployeeCode}
+          placeholder="Optional"
+          maxLength={20}
           autoComplete="off"
         />
       </Grid>

@@ -13,6 +13,13 @@ function withQuery(path, params) {
   const search = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
     if (value === undefined || value === null || value === '') continue
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item === undefined || item === null || item === '') continue
+        search.append(key, String(item))
+      }
+      continue
+    }
     search.set(key, String(value))
   }
   const query = search.toString()
@@ -24,9 +31,18 @@ export async function listAttendanceStatuses() {
   return Array.isArray(data) ? data : []
 }
 
-export async function listDailyAttendance({ date, departmentId, search, page, pageSize }) {
-  const { data } = await apiClient(withQuery(endpoints.attendance, { date, departmentId, search, page, pageSize }))
+export async function listDailyAttendance({ date, departmentIds, employeeIds, statuses, search, page, pageSize }) {
+  const { data } = await apiClient(
+    withQuery(endpoints.attendance, { date, departmentIds, employeeIds, statuses, search, page, pageSize }),
+  )
   return data ?? { date: date ?? '', items: [], page, pageSize, total: 0 }
+}
+
+export async function listUnmarkedAttendance({ from, to, departmentIds, employeeIds, page, pageSize } = {}) {
+  const { data } = await apiClient(
+    withQuery(endpoints.attendanceUnmarked, { from, to, departmentIds, employeeIds, page, pageSize }),
+  )
+  return data ?? { from: from ?? '', to: to ?? '', items: [], page, pageSize, total: 0 }
 }
 
 export async function listEmployeeAttendance(employeeId, { from, to } = {}) {

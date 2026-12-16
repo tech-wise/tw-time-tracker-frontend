@@ -7,6 +7,7 @@ export const queryKeys = {
   permissions: ['permissions'],
   attendanceStatuses: ['attendance', 'statuses'],
   attendanceDay: (filters) => ['attendance', 'day', filters],
+  attendanceUnmarked: (filters) => ['attendance', 'unmarked', filters],
   employeeAttendance: (id, range) => ['attendance', 'employee', id, range],
   attendanceComments: (id, date) => ['attendance', 'comments', id, date],
   employees: (filters) => ['employees', filters],

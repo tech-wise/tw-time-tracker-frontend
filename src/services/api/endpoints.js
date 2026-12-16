@@ -15,6 +15,7 @@ export const endpoints = {
   rolePermissions: (id) => `/api/v1/roles/${id}/permissions`,
   permissions: '/api/v1/permissions',
   attendance: '/api/v1/attendance',
+  attendanceUnmarked: '/api/v1/attendance/unmarked',
   attendanceStatuses: '/api/v1/attendance/statuses',
   employeeAttendance: (id) => `/api/v1/employees/${id}/attendance`,
   employeeAttendanceDay: (id, date) => `/api/v1/employees/${id}/attendance/${date}`,

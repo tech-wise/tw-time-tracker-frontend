@@ -13,14 +13,23 @@ function withQuery(path, params) {
   const search = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
     if (value === undefined || value === null || value === '') continue
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item === undefined || item === null || item === '') continue
+        search.append(key, String(item))
+      }
+      continue
+    }
     search.set(key, String(value))
   }
   const query = search.toString()
   return query ? `${path}?${query}` : path
 }
 
-export async function listEmployees({ page, pageSize, departmentId, employmentStatus, search } = {}) {
-  const { data } = await apiClient(withQuery(endpoints.employees, { page, pageSize, departmentId, employmentStatus, search }))
+export async function listEmployees({ page, pageSize, departmentId, departmentIds, employmentStatus, search } = {}) {
+  const { data } = await apiClient(
+    withQuery(endpoints.employees, { page, pageSize, departmentId, departmentIds, employmentStatus, search }),
+  )
   return data ?? { items: [], page, pageSize, total: 0 }
 }
 
@@ -34,6 +43,22 @@ export async function listStatusHistory(id) {
   return Array.isArray(data?.items) ? data.items : []
 }
 
+function emergencyContactBody(values) {
+  const firstName = values.emergencyFirstName?.trim() ?? ''
+  const lastName = values.emergencyLastName?.trim() ?? ''
+  const phoneNumber = values.emergencyPhoneNumber?.trim() ?? ''
+  const contactEmployeeCode = values.emergencyContactEmployeeCode?.trim() ?? ''
+  if (!firstName && !lastName && !phoneNumber && !contactEmployeeCode) {
+    return null
+  }
+  return {
+    firstName,
+    lastName,
+    phoneNumber,
+    contactEmployeeCode: contactEmployeeCode ? contactEmployeeCode.toUpperCase() : null,
+  }
+}
+
 function employeeBody(values, { creating }) {
   const body = {
     firstName: values.firstName.trim(),
@@ -43,29 +68,30 @@ function employeeBody(values, { creating }) {
     joiningDate: values.joiningDate,
     phoneNumber: values.phoneNumber.trim() ? values.phoneNumber.trim() : null,
     designation: values.designation.trim() ? values.designation.trim() : null,
+    emergencyContact: emergencyContactBody(values),
   }
   if (creating) {
     body.employeeId = values.employeeId.trim().toUpperCase()
     body.employmentStatus = values.employmentStatus
     body.isAdmin = Boolean(values.isAdmin)
+    if (body.emergencyContact === null) delete body.emergencyContact
   }
   return body
 }
 
-function withAvatar(path, method, values, file, creating) {
+async function uploadAvatar(path, file) {
   const data = new FormData()
-  const fields = employeeBody(values, { creating })
-  for (const [key, value] of Object.entries(fields)) {
-    if (value === undefined || value === null || value === '') continue
-    data.append(key, typeof value === 'boolean' ? String(value) : String(value))
-  }
-  if (file) data.append('avatar', file)
-  return apiClient(path, { method, formData: data })
+  data.append('avatar', file)
+  return apiClient(path, { method: 'PATCH', formData: data })
 }
 
-export function createEmployee(values, file) {
-  if (file) return withAvatar(endpoints.employees, 'POST', values, file, true)
-  return apiClient(endpoints.employees, { method: 'POST', body: employeeBody(values, { creating: true }) })
+export async function createEmployee(values, file) {
+  const result = await apiClient(endpoints.employees, { method: 'POST', body: employeeBody(values, { creating: true }) })
+  if (!file) return result
+  const id = result?.data?.id
+  if (!id) return result
+  const avatar = await uploadAvatar(endpoints.employee(id), file)
+  return avatar.message ? avatar : result
 }
 
 export async function updateEmployee(id, values, file) {
@@ -74,11 +100,7 @@ export async function updateEmployee(id, values, file) {
     body: employeeBody(values, { creating: false }),
   })
   if (!file) return result
-  const avatar = await apiClient(endpoints.employee(id), { method: 'PATCH', formData: (() => {
-    const data = new FormData()
-    data.append('avatar', file)
-    return data
-  })() })
+  const avatar = await uploadAvatar(endpoints.employee(id), file)
   return avatar.message ? avatar : result
 }
 

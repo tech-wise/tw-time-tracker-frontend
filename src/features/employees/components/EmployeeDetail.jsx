@@ -169,6 +169,14 @@ export default function EmployeeDetail({ employee, canManage, canReadSalary, can
         <dd>{statusLabel(employee.employmentStatus)}</dd>
         <dt>Login</dt>
         <dd>{employee.userId ? 'Administrator account' : 'No login'}</dd>
+        <dt>Emergency contact</dt>
+        <dd>
+          {employee.emergencyContact
+            ? `${employee.emergencyContact.firstName} ${employee.emergencyContact.lastName} · ${employee.emergencyContact.phoneNumber}${
+                employee.emergencyContact.contactEmployeeCode ? ` · ${employee.emergencyContact.contactEmployeeCode}` : ''
+              }`
+            : '—'}
+        </dd>
       </Facts>
       {canManage ? (
         <Actions>
