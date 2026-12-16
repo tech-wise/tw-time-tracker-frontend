@@ -35,9 +35,10 @@ const Aside = styled('aside', {
   height: '100%',
   margin: 0,
   padding: '20px 12px 16px',
-  background: tokens.hero,
+  background: 'transparent',
   color: '#fff',
   border: 0,
+  borderRight: '1px solid rgba(255, 255, 255, 0.18)',
   borderRadius: 0,
   minHeight: 0,
   overflow: 'auto',
@@ -49,6 +50,8 @@ const Aside = styled('aside', {
     display: open ? 'flex' : 'none',
     height: 'auto',
     maxHeight: 'none',
+    // Drawer sits over content, so it needs its own chrome wash.
+    background: tokens.chrome,
   },
 }))
 

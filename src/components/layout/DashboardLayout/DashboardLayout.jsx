@@ -7,6 +7,7 @@ import Sidebar from '../Sidebar'
 
 const Shell = styled('div')({
   '--topbar-height': '76px',
+  position: 'relative',
   display: 'flex',
   flexDirection: 'column',
   height: '100vh',
@@ -16,7 +17,17 @@ const Shell = styled('div')({
   '@media (max-width: 960px)': { '--topbar-height': '68px' },
 })
 
+const Chrome = styled('div')({
+  position: 'absolute',
+  inset: 0,
+  zIndex: 0,
+  pointerEvents: 'none',
+  background: tokens.chrome,
+})
+
 const Body = styled('div')({
+  position: 'relative',
+  zIndex: 1,
   display: 'flex',
   flex: 1,
   minHeight: 0,
@@ -31,6 +42,7 @@ const Main = styled('div')({
   minHeight: 0,
   overflow: 'auto',
   padding: '22px 28px 32px 24px',
+  background: tokens.bg,
   '@media (max-width: 960px)': { padding: 16 },
 })
 
@@ -40,12 +52,21 @@ const Content = styled('div')({
   gap: 18,
 })
 
+const Top = styled('div')({
+  position: 'relative',
+  zIndex: 1,
+  flex: 'none',
+})
+
 export default function DashboardLayout() {
   const [navOpen, setNavOpen] = useState(false)
 
   return (
     <Shell>
-      <BrandBar onMenuClick={() => setNavOpen(true)} />
+      <Chrome aria-hidden="true" />
+      <Top>
+        <BrandBar onMenuClick={() => setNavOpen(true)} />
+      </Top>
       <Body>
         <Sidebar open={navOpen} onClose={() => setNavOpen(false)} />
         <Main>

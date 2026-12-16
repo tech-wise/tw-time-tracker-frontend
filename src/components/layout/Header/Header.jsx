@@ -16,8 +16,9 @@ const Brand = styled('header')({
   zIndex: 30,
   height: 76,
   padding: '0 24px',
-  background: tokens.brandBar,
+  background: 'transparent',
   color: '#fff',
+  borderBottom: '1px solid rgba(255, 255, 255, 0.18)',
   '@media (max-width: 960px)': { height: 68, padding: '0 14px', gap: 12 },
 })
 
