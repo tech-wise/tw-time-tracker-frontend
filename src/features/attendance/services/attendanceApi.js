@@ -52,6 +52,36 @@ export async function listAttendanceLog({ from, to, departmentIds, employeeIds, 
   return data ?? { from: from ?? '', to: to ?? '', items: [], page, pageSize, total: 0 }
 }
 
+export async function getDashboardSummary(period = 'today') {
+  const { data } = await apiClient(withQuery(endpoints.attendanceDashboardSummary, { period }))
+  return data ?? { period, from: '', to: '', asOf: '', cards: [] }
+}
+
+export async function getDashboardCardEmployees(period, card) {
+  const { data } = await apiClient(withQuery(endpoints.attendanceDashboardEmployees, { period, card }))
+  return data ?? { period, card, from: '', to: '', asOf: '', items: [] }
+}
+
+export async function getDashboardInsights(period = 'this_week') {
+  const { data } = await apiClient(withQuery(endpoints.attendanceDashboardInsights, { period }))
+  return (
+    data ?? {
+      period,
+      from: '',
+      to: '',
+      averageArrivalMinutes: null,
+      averageDepartureMinutes: null,
+      averageDurationMinutes: null,
+      series: [],
+    }
+  )
+}
+
+export async function getDashboardInsightEmployees(period, metric) {
+  const { data } = await apiClient(withQuery(endpoints.attendanceDashboardInsightEmployees, { period, metric }))
+  return data ?? { period, metric, from: '', to: '', items: [] }
+}
+
 export async function listEmployeeAttendance(employeeId, { from, to } = {}) {
   const { data } = await apiClient(withQuery(endpoints.employeeAttendance(employeeId), { from, to }))
   return data
