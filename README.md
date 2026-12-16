@@ -1,16 +1,26 @@
-# React + Vite
+# TW Time Tracker — frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite UI for TW Time Tracker. Talks to the Nest API under `/api` (proxied in development).
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+See the developer runbook:
 
-## React Compiler
+- Full stack (API + web): [`../tw-time-tracker-nest/RUNBOOK.md`](../tw-time-tracker-nest/RUNBOOK.md)
+- Frontend-only notes: [RUNBOOK.md](./RUNBOOK.md)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```sh
+# With the API Compose stack already running:
+docker compose up --build
+```
 
-## Expanding the ESLint configuration
+App: [http://localhost:5173](http://localhost:5173)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Scripts
+
+```sh
+npm run dev      # Vite dev server
+npm run build    # production build
+npm run preview  # preview production build
+npm run lint     # ESLint
+```
