@@ -4,9 +4,10 @@ export const primaryNav = [
 ]
 
 export const managementNav = [
-  { id: 'department', label: 'Department', to: '/departments', icon: 'building' },
-  { id: 'employee', label: 'Employee', to: '/employees', icon: 'user' },
-  { id: 'attendance', label: 'Attendance', icon: 'calendar' },
+  { id: 'department', label: 'Department', to: '/departments', icon: 'building', permission: 'departments.read' },
+  { id: 'roles', label: 'Roles', to: '/roles', icon: 'shield', permission: 'roles.read' },
+  { id: 'employee', label: 'Employee', to: '/employees', icon: 'user', permission: 'employees.read' },
+  { id: 'attendance', label: 'Attendance', icon: 'calendar', permission: 'attendance.read' },
 ]
 
 export const otherNav = [

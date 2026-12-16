@@ -1,8 +1,8 @@
 import { styled } from '@mui/material/styles'
-import { useEffect, useRef, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
-import { managementNav, otherNav, primaryNav, roleOptions } from '../../../constants/navigation'
+import { managementNav, otherNav, primaryNav } from '../../../constants/navigation'
 import { useAuth } from '../../../features/auth/hooks/useAuth'
+import { hasPermission } from '../../../features/auth/permissions'
 import { getUnreadCount } from '../../../features/notifications/services/notificationService'
 import { routes } from '../../../routes/routeConfig'
 import { tokens } from '../../../theme'
@@ -48,9 +48,7 @@ const Aside = styled('aside', {
   },
 }))
 
-const ProfileWrap = styled('div')({ position: 'relative' })
-
-const Profile = styled('button')({
+const Profile = styled(NavLink)({
   display: 'flex',
   gap: 10,
   alignItems: 'center',
@@ -61,7 +59,8 @@ const Profile = styled('button')({
   background: 'transparent',
   color: 'inherit',
   textAlign: 'left',
-  '&:hover, &[aria-expanded="true"]': { background: 'rgba(255, 255, 255, 0.1)' },
+  textDecoration: 'none',
+  '&:hover': { background: 'rgba(255, 255, 255, 0.1)' },
 })
 
 const Avatar = styled('span')({
@@ -91,36 +90,6 @@ const Role = styled('span')({
   marginTop: 2,
   color: 'rgba(255, 255, 255, 0.72)',
   fontSize: 12,
-})
-
-const Menu = styled('div')({
-  position: 'absolute',
-  top: 'calc(100% + 8px)',
-  left: 0,
-  right: 0,
-  zIndex: 5,
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 2,
-  padding: 6,
-  borderRadius: 14,
-  background: '#fff',
-  boxShadow: '0 16px 40px rgba(10, 58, 114, 0.18)',
-  '& button': {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    width: '100%',
-    minHeight: 40,
-    padding: '0 10px',
-    border: 0,
-    borderRadius: 10,
-    background: 'transparent',
-    color: '#122033',
-    textAlign: 'left',
-    fontSize: 14,
-  },
-  '& button:hover, & button[aria-checked="true"]': { background: tokens.brandSoft },
 })
 
 const Nav = styled('nav')({
@@ -209,7 +178,13 @@ function NavItem({ item, onNavigate }) {
   )
 }
 
+function visibleItems(items, user) {
+  return items.filter((item) => !item.permission || hasPermission(user, item.permission))
+}
+
 function NavGroup({ label, items, onNavigate }) {
+  if (!items.length) return null
+
   return (
     <Group>
       <GroupLabel>{label}</GroupLabel>
@@ -220,40 +195,9 @@ function NavGroup({ label, items, onNavigate }) {
   )
 }
 
-const roleLabels = Object.fromEntries(roleOptions.map((option) => [option.value, option.label.replace(' View', '')]))
-
 export default function Sidebar({ open, onClose }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-  const profileRef = useRef(null)
-  const [role, setRole] = useState(null)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [switchingRole, setSwitchingRole] = useState(false)
-
-  useEffect(() => {
-    if (!menuOpen) return undefined
-
-    function handlePointerDown(event) {
-      if (!profileRef.current?.contains(event.target)) {
-        setMenuOpen(false)
-        setSwitchingRole(false)
-      }
-    }
-
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') {
-        setMenuOpen(false)
-        setSwitchingRole(false)
-      }
-    }
-
-    document.addEventListener('pointerdown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [menuOpen])
 
   async function handleLogout() {
     await logout()
@@ -264,77 +208,26 @@ export default function Sidebar({ open, onClose }) {
     <>
       {open ? <Backdrop type="button" aria-label="Close navigation" onClick={onClose} /> : null}
       <Aside open={open}>
-        <ProfileWrap ref={profileRef}>
-          <Profile
-            type="button"
-            aria-expanded={menuOpen}
-            aria-haspopup="menu"
-            onClick={() => {
-              setMenuOpen((current) => !current)
-              setSwitchingRole(false)
-            }}
-          >
-            <Avatar aria-hidden="true">
-              <svg viewBox="0 0 40 40" width="40" height="40">
-                <circle cx="20" cy="20" r="20" fill="#fff" />
-                <circle cx="20" cy="16" r="6" />
-                <path d="M8 33.5c1.4-6.4 5.6-9.6 12-9.6s10.6 3.2 12 9.6A20 20 0 0 1 20 38a20 20 0 0 1-12-4.5Z" />
-              </svg>
-            </Avatar>
-            <span>
-              <Name>{user?.name}</Name>
-              <Role>{role ? roleLabels[role] : user?.role}</Role>
-            </span>
-          </Profile>
-          {menuOpen ? (
-            <Menu role="menu">
-              {switchingRole ? (
-                roleOptions.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={role === option.value}
-                    onClick={() => {
-                      setRole(option.value)
-                      setMenuOpen(false)
-                      setSwitchingRole(false)
-                    }}
-                  >
-                    <Icon name="user" size={16} />
-                    <span>{roleLabels[option.value]}</span>
-                  </button>
-                ))
-              ) : (
-                <>
-                  <button type="button" role="menuitem" onClick={() => setSwitchingRole(true)}>
-                    <Icon name="users" size={16} />
-                    <span>Switch roles</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenuOpen(false)
-                      setSwitchingRole(false)
-                      navigate(routes.account)
-                    }}
-                  >
-                    <Icon name="settings" size={16} />
-                    <span>Update profile</span>
-                  </button>
-                </>
-              )}
-            </Menu>
-          ) : null}
-        </ProfileWrap>
+        <Profile to={routes.account} onClick={onClose}>
+          <Avatar aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="40" height="40">
+              <circle cx="20" cy="20" r="20" fill="#fff" />
+              <circle cx="20" cy="16" r="6" />
+              <path d="M8 33.5c1.4-6.4 5.6-9.6 12-9.6s10.6 3.2 12 9.6A20 20 0 0 1 20 38a20 20 0 0 1-12-4.5Z" />
+            </svg>
+          </Avatar>
+          <span>
+            <Name>{user?.name}</Name>
+            <Role>{user?.role}</Role>
+          </span>
+        </Profile>
 
         <Nav aria-label="Main">
-          {primaryNav.map((item) => (
+          {visibleItems(primaryNav, user).map((item) => (
             <NavItem key={item.id} item={item} onNavigate={onClose} />
           ))}
-          <NavGroup label="Management" items={managementNav} onNavigate={onClose} />
-          <NavGroup label="Others" items={otherNav} onNavigate={onClose} />
+          <NavGroup label="Management" items={visibleItems(managementNav, user)} onNavigate={onClose} />
+          <NavGroup label="Others" items={visibleItems(otherNav, user)} onNavigate={onClose} />
         </Nav>
 
         <Bottom>

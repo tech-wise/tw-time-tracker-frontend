@@ -27,17 +27,17 @@ const LabelRow = styled('div')({
 })
 
 const Control = styled('div', {
-  shouldForwardProp: (prop) => prop !== 'invalid',
-})(({ invalid }) => ({
+  shouldForwardProp: (prop) => prop !== 'invalid' && prop !== 'disabled',
+})(({ invalid, disabled }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: 8,
   minHeight: 42,
   padding: '0 12px',
-  background: '#fff',
+  background: disabled ? '#f8fafc' : '#fff',
   border: `1px solid ${invalid ? tokens.red : '#e5e7eb'}`,
   borderRadius: 12,
-  '&:focus-within': { borderColor: invalid ? tokens.red : tokens.brand },
+  '&:focus-within': disabled ? undefined : { borderColor: invalid ? tokens.red : tokens.brand },
 }))
 
 const IconSlot = styled('span')({
@@ -65,6 +65,11 @@ const FieldInput = styled(InputBase)({
     },
     '&:autofill': { background: '#fff', boxShadow: '0 0 0 1000px #fff inset' },
   },
+  '&.Mui-disabled .MuiInputBase-input': {
+    color: tokens.textMuted,
+    WebkitTextFillColor: tokens.textMuted,
+    background: 'transparent',
+  },
 })
 
 const ErrorText = styled('p')({
@@ -90,7 +95,7 @@ export default function Input({
           {labelAction}
         </LabelRow>
       ) : null}
-      <Control invalid={Boolean(error)}>
+      <Control invalid={Boolean(error)} disabled={Boolean(props.disabled)}>
         {icon ? <IconSlot>{icon}</IconSlot> : null}
         <FieldInput
           id={id}

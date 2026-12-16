@@ -1,3 +1,4 @@
+import Portal from '@mui/material/Portal'
 import { keyframes, styled } from '@mui/material/styles'
 import Icon from '../Icon'
 import { tokens } from '../../../theme'
@@ -18,7 +19,7 @@ const Viewport = styled('div')({
   position: 'fixed',
   top: 16,
   left: '50%',
-  zIndex: 80,
+  zIndex: 1600,
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
@@ -74,6 +75,7 @@ export default function DispatchDialog({ items, onDismiss }) {
   if (items.length === 0) return null
 
   return (
+    <Portal>
     <Viewport aria-live="polite">
       {items.map((item) => {
         const tone = tones[item.type] ?? tones.info
@@ -94,5 +96,6 @@ export default function DispatchDialog({ items, onDismiss }) {
         )
       })}
     </Viewport>
+    </Portal>
   )
 }
