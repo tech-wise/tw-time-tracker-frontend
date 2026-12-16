@@ -6,5 +6,6 @@ export const routes = {
   account: '/account',
   dashboard: '/dashboard',
   employees: '/employees',
+  departments: '/departments',
   notifications: '/notifications',
 }

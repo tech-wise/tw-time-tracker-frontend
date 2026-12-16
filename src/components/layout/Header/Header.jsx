@@ -42,6 +42,7 @@ export default function Header() {
   const firstName = user?.name?.split(' ')[0] ?? 'there'
   const pageTitle = {
     [routes.account]: 'Account',
+    [routes.departments]: 'Departments',
     [routes.employees]: 'Employees',
     [routes.notifications]: 'Notifications',
   }[pathname]

@@ -8,4 +8,6 @@ export const endpoints = {
   currentPassword: '/api/v1/users/current/password',
   trustedDevices: '/api/v1/trusted-devices',
   trustedDevice: (id) => `/api/v1/trusted-devices/${id}`,
+  departments: '/api/v1/departments',
+  department: (id) => `/api/v1/departments/${id}`,
 }
