@@ -1,6 +1,6 @@
 import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Input from '../../../components/common/Input'
@@ -9,16 +9,17 @@ import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import {
+  attendanceLogDurationOptions,
   clockInputValue,
   formatClock,
   formatIsoDate,
   formatStamp,
   isAttendanceDateLocked,
-  monthStart,
   OFFICE_END,
   OFFICE_START,
   sourceLabel,
   statusTone,
+  todayInZone,
   unmarkedEditDeadline,
 } from '../format'
 import {
@@ -43,6 +44,13 @@ const Intro = styled('p')({
   color: tokens.textSecondary,
   fontSize: 13,
   lineHeight: 1.5,
+})
+
+const RangeFilters = styled('div')({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+  gap: 12,
+  alignItems: 'start',
 })
 
 const Status = styled('p')({
@@ -183,15 +191,49 @@ const CommentActions = styled('div')({
   gap: 8,
 })
 
+const MAX_RANGE_DAYS = 366
+
+function inclusiveDays(from, to) {
+  const start = Date.UTC(Number(from.slice(0, 4)), Number(from.slice(5, 7)) - 1, Number(from.slice(8, 10)))
+  const end = Date.UTC(Number(to.slice(0, 4)), Number(to.slice(5, 7)) - 1, Number(to.slice(8, 10)))
+  return Math.round((end - start) / 86400000) + 1
+}
+
 export default function AttendanceDayDialog({ employee, date, statuses, canManage, onClose }) {
   const dispatch = useDispatchDialog()
   const queryClient = useQueryClient()
-  const monthFrom = monthStart(date)
+  const durationOptions = useMemo(() => attendanceLogDurationOptions(todayInZone()), [])
+  const defaultDuration = durationOptions.find((option) => option.value === 'this_month') ?? durationOptions[0]
+  const [duration, setDuration] = useState(defaultDuration.value)
+  const [from, setFrom] = useState(defaultDuration.from)
+  const [to, setTo] = useState(defaultDuration.to)
+  const isCustom = duration === 'custom'
+  const rangeReady = Boolean(from && to)
+  const rangeOrderError = rangeReady && from > to ? 'From must be on or before To.' : ''
+  const rangeSpanError =
+    rangeReady && !rangeOrderError && inclusiveDays(from, to) > MAX_RANGE_DAYS
+      ? `Choose a range of at most ${MAX_RANGE_DAYS} days.`
+      : ''
+  const rangeError = rangeOrderError || rangeSpanError
   const historyQuery = useQuery({
-    queryKey: queryKeys.employeeAttendance(employee.id, { from: monthFrom, to: date }),
-    queryFn: () => listEmployeeAttendance(employee.id, { from: monthFrom, to: date }),
+    queryKey: queryKeys.employeeAttendance(employee.id, { from, to }),
+    queryFn: () => listEmployeeAttendance(employee.id, { from, to }),
+    enabled: rangeReady && !rangeError,
   })
-  const mark = (historyQuery.data?.items ?? []).find((item) => item.date === date) ?? null
+  const dayQuery = useQuery({
+    queryKey: queryKeys.employeeAttendance(employee.id, { from: date, to: date }),
+    queryFn: () => listEmployeeAttendance(employee.id, { from: date, to: date }),
+    enabled: Boolean(date),
+  })
+
+  function changeDuration(next) {
+    setDuration(next)
+    const preset = durationOptions.find((option) => option.value === next)
+    if (!preset || next === 'custom') return
+    setFrom(preset.from)
+    setTo(preset.to)
+  }
+  const mark = (dayQuery.data?.items ?? []).find((item) => item.date === date) ?? null
   const commentsQuery = useQuery({
     queryKey: queryKeys.attendanceComments(employee.id, date),
     queryFn: () => listAttendanceComments(employee.id, date),
@@ -210,7 +252,38 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
         {employee.department?.name ? ` · ${employee.department.name}` : ''}
       </Intro>
 
-      {historyQuery.isPending ? <Status>Loading attendance.</Status> : null}
+      <RangeFilters>
+        <Select
+          id="attendance-history-duration"
+          label="Duration"
+          value={duration}
+          onChange={changeDuration}
+          options={durationOptions.map((option) => ({ value: option.value, label: option.label }))}
+        />
+        {isCustom ? (
+          <>
+            <Input
+              id="attendance-history-from"
+              name="from"
+              label="From"
+              type="date"
+              value={from}
+              onChange={(event) => setFrom(event.target.value)}
+            />
+            <Input
+              id="attendance-history-to"
+              name="to"
+              label="To"
+              type="date"
+              value={to}
+              onChange={(event) => setTo(event.target.value)}
+            />
+          </>
+        ) : null}
+      </RangeFilters>
+      {rangeError ? <ErrorText>{rangeError}</ErrorText> : null}
+
+      {historyQuery.isLoading ? <Status>Loading attendance.</Status> : null}
       {historyQuery.isError ? <ErrorText>{historyQuery.error.message || 'Could not load attendance'}</ErrorText> : null}
 
       {historyQuery.data ? (
