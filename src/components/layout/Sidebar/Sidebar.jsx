@@ -1,3 +1,4 @@
+import useMediaQuery from '@mui/material/useMediaQuery'
 import { styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
 import { NavLink, useNavigate } from 'react-router-dom'
@@ -13,15 +14,20 @@ import { tokens } from '../../../theme'
 import Button from '../../common/Button'
 import Icon from '../../common/Icon'
 
-const Backdrop = styled('button')({
+const Backdrop = styled('button', {
+  shouldForwardProp: (prop) => prop !== 'open',
+})(({ open }) => ({
   position: 'fixed',
   inset: 0,
+  top: 'var(--topbar-height, 0)',
   zIndex: 20,
   border: 0,
   background: 'rgba(17, 24, 39, 0.28)',
-  '@media (max-width: 960px)': { display: 'block', top: 'var(--topbar-height, 0)' },
+  opacity: open ? 1 : 0,
+  pointerEvents: open ? 'auto' : 'none',
+  transition: 'opacity 200ms ease',
   '@media (min-width: 961px)': { display: 'none' },
-})
+}))
 
 const Aside = styled('aside', {
   shouldForwardProp: (prop) => prop !== 'open',
@@ -47,11 +53,15 @@ const Aside = styled('aside', {
     top: 'var(--topbar-height, 0)',
     bottom: 0,
     left: 0,
-    display: open ? 'flex' : 'none',
+    display: 'flex',
     height: 'auto',
     maxHeight: 'none',
     // Drawer sits over content, so it needs its own chrome wash.
     background: tokens.chrome,
+    transform: open ? 'translateX(0)' : 'translateX(-100%)',
+    transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+    pointerEvents: open ? 'auto' : 'none',
+    willChange: 'transform',
   },
 }))
 
@@ -209,6 +219,8 @@ function NavGroup({ label, items, onNavigate }) {
 export default function Sidebar({ open, onClose }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const isMobileNav = useMediaQuery('(max-width: 960px)')
+  const drawerClosed = isMobileNav && !open
   const profileQuery = useQuery({
     queryKey: queryKeys.profile,
     queryFn: getProfile,
@@ -223,8 +235,14 @@ export default function Sidebar({ open, onClose }) {
 
   return (
     <>
-      {open ? <Backdrop type="button" aria-label="Close navigation" onClick={onClose} /> : null}
-      <Aside open={open}>
+      <Backdrop
+        type="button"
+        open={open}
+        aria-label="Close navigation"
+        tabIndex={open ? 0 : -1}
+        onClick={onClose}
+      />
+      <Aside open={open} aria-hidden={drawerClosed} inert={drawerClosed}>
         <Profile to={routes.account} onClick={onClose}>
           <AvatarSlot aria-hidden="true">
             <EmployeeAvatar employee={person} size={40} />

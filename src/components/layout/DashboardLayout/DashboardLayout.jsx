@@ -65,7 +65,7 @@ export default function DashboardLayout() {
     <Shell>
       <Chrome aria-hidden="true" />
       <Top>
-        <BrandBar onMenuClick={() => setNavOpen(true)} />
+        <BrandBar navOpen={navOpen} onMenuClick={() => setNavOpen((open) => !open)} />
       </Top>
       <Body>
         <Sidebar open={navOpen} onClose={() => setNavOpen(false)} />

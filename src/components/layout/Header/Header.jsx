@@ -104,11 +104,16 @@ function TimeTrackerMark() {
   )
 }
 
-export function BrandBar({ onMenuClick }) {
+export function BrandBar({ navOpen = false, onMenuClick }) {
   return (
     <Brand>
       <BrandStart>
-        <Menu type="button" onClick={onMenuClick} aria-label="Open navigation">
+        <Menu
+          type="button"
+          onClick={onMenuClick}
+          aria-label={navOpen ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={navOpen}
+        >
           <Icon name="menu" />
         </Menu>
         <TimeTrackerMark />
