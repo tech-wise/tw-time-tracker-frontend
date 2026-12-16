@@ -51,6 +51,7 @@ const System = styled('span', {
 const Actions = styled('span')({
   display: 'flex',
   alignItems: 'center',
+  gap: 4,
   '& button': {
     display: 'grid',
     placeItems: 'center',
@@ -65,7 +66,7 @@ const Actions = styled('span')({
   },
 })
 
-export default function RoleTable({ roles, onEdit, showActions = true }) {
+export default function RoleTable({ roles, onEdit, onDelete, canDelete = false, showActions = true }) {
   const columns = [
     {
       key: 'slug',
@@ -101,12 +102,17 @@ export default function RoleTable({ roles, onEdit, showActions = true }) {
     columns.push({
       key: 'actions',
       header: 'Action',
-      width: '80px',
+      width: '110px',
       render: (role) => (
         <Actions>
           <button type="button" aria-label={`Edit ${role.name}`} onClick={() => onEdit(role)}>
             <Icon name="edit" size={20} />
           </button>
+          {canDelete && !role.isSystem ? (
+            <button type="button" aria-label={`Delete ${role.name}`} onClick={() => onDelete(role)}>
+              <Icon name="trash" size={18} />
+            </button>
+          ) : null}
         </Actions>
       ),
     })

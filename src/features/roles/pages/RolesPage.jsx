@@ -2,6 +2,8 @@ import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
+import Button from '../../../components/common/Button'
+import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
@@ -17,6 +19,8 @@ import {
   listRoles,
   replaceRolePermissions,
   updateRole,
+  createRole,
+  deleteRole,
 } from '../services/roleService'
 
 function samePermissions(left, right) {
@@ -49,12 +53,35 @@ const FormError = styled('p')({
   fontSize: 13,
 })
 
+const Confirm = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 14,
+  '& p': { margin: 0, color: tokens.textSecondary, fontSize: 14, lineHeight: 1.5 },
+})
+
+const ConfirmActions = styled('div')({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  gap: 10,
+})
+
+const CreateForm = styled('form')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 14,
+  '& > p': { margin: 0, color: tokens.textSecondary, fontSize: 13, lineHeight: 1.5 },
+})
+
 export default function RolesPage() {
   const { user, refreshUser } = useAuth()
   const dispatch = useDispatchDialog()
   const queryClient = useQueryClient()
   const [editingId, setEditingId] = useState(null)
+  const [creating, setCreating] = useState(false)
+  const [removing, setRemoving] = useState(null)
   const [formError, setFormError] = useState('')
+  const [deleteError, setDeleteError] = useState('')
   const canManage = hasPermission(user, 'roles.manage')
   const canReadPermissions = hasPermission(user, 'permissions.read')
   const canAssign = hasPermission(user, 'permissions.assign')
@@ -104,6 +131,26 @@ export default function RolesPage() {
     },
   })
 
+  const createMutation = useMutation({
+    mutationFn: createRole,
+    onSuccess: async (result) => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.roles })
+      setCreating(false)
+      setFormError('')
+      dispatch.success(result.message || 'Creation successful.')
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteRole,
+    onSuccess: async (result) => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.roles })
+      setRemoving(null)
+      setDeleteError('')
+      dispatch.success(result.message || 'Deletion successful.')
+    },
+  })
+
   const roles = rolesQuery.data ?? []
 
   function openEdit(role) {
@@ -115,6 +162,28 @@ export default function RolesPage() {
     if (saveMutation.isPending) return
     setEditingId(null)
     setFormError('')
+  }
+
+  async function handleCreate(payload) {
+    setFormError('')
+    try {
+      await createMutation.mutateAsync(payload)
+    } catch (error) {
+      const fields = error instanceof ApiError ? fieldErrors(error) : {}
+      const message = fields.slug || fields.name || fields.description || error.message || 'Could not create the role'
+      setFormError(message)
+      dispatch.error(error.message || 'Could not create the role')
+    }
+  }
+
+  async function handleDelete() {
+    setDeleteError('')
+    try {
+      await deleteMutation.mutateAsync(removing.id)
+    } catch (error) {
+      setDeleteError(error.message || 'Could not delete the role')
+      dispatch.error(error.message || 'Could not delete the role')
+    }
   }
 
   async function handleSave(payload) {
@@ -144,13 +213,20 @@ export default function RolesPage() {
             ? `${roles.length} ${roles.length === 1 ? 'role' : 'roles'}`
             : 'Roles'}
         </p>
+        {canManage ? (
+          <Button type="button" onClick={() => { setFormError(''); setCreating(true) }}>
+            Add role
+          </Button>
+        ) : null}
       </Toolbar>
 
       {rolesQuery.isPending ? <Status>Loading roles.</Status> : null}
       {rolesQuery.isError ? (
         <FormError>{rolesQuery.error.message || 'Could not load roles'}</FormError>
       ) : null}
-      {rolesQuery.isSuccess ? <RoleTable roles={roles} onEdit={openEdit} showActions={showActions} /> : null}
+      {rolesQuery.isSuccess ? (
+        <RoleTable roles={roles} onEdit={openEdit} onDelete={(role) => { setDeleteError(''); setRemoving(role) }} canDelete={canManage} showActions={showActions} />
+      ) : null}
 
       <Modal open={Boolean(editingId)} title="Edit role" onClose={closeEdit}>
         {roleQuery.isPending || (canReadPermissions && !permissionsQuery.isFetched) ? <Status>Loading role.</Status> : null}
@@ -173,6 +249,73 @@ export default function RolesPage() {
           />
         ) : null}
       </Modal>
+
+      <Modal open={creating} title="Add role" onClose={() => !createMutation.isPending && setCreating(false)}>
+        {creating ? (
+          <CreateRoleForm
+            submitting={createMutation.isPending}
+            serverError={formError}
+            onSubmit={handleCreate}
+            onCancel={() => setCreating(false)}
+          />
+        ) : null}
+      </Modal>
+
+      <Modal open={Boolean(removing)} title="Delete role" onClose={() => !deleteMutation.isPending && setRemoving(null)}>
+        {removing ? (
+          <Confirm>
+            <p>
+              Delete {removing.name}? System roles cannot be deleted, and a role still assigned to someone stays in place.
+            </p>
+            {deleteError ? <FormError>{deleteError}</FormError> : null}
+            <ConfirmActions>
+              <Button type="button" variant="secondary" onClick={() => setRemoving(null)} disabled={deleteMutation.isPending}>
+                Cancel
+              </Button>
+              <Button type="button" variant="danger" onClick={handleDelete} disabled={deleteMutation.isPending}>
+                {deleteMutation.isPending ? 'Deleting' : 'Delete'}
+              </Button>
+            </ConfirmActions>
+          </Confirm>
+        ) : null}
+      </Modal>
     </Page>
+  )
+}
+
+function CreateRoleForm({ submitting, serverError, onSubmit, onCancel }) {
+  const [slug, setSlug] = useState('')
+  const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+  const [errors, setErrors] = useState({})
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    const next = {}
+    const nextSlug = slug.trim().toUpperCase()
+    if (!/^[A-Z][A-Z0-9_]{1,49}$/.test(nextSlug)) next.slug = 'Use 2 to 50 upper-case letters, digits, or underscores, starting with a letter'
+    if (!name.trim()) next.name = 'Name is required'
+    if (description.trim().length > 255) next.description = 'Description must be 255 characters or fewer'
+    setErrors(next)
+    if (Object.keys(next).length > 0) return
+    onSubmit({ slug: nextSlug, name: name.trim(), description: description.trim() ? description.trim() : null })
+  }
+
+  return (
+    <CreateForm onSubmit={handleSubmit} noValidate>
+      <p>A new role starts with no permissions. Assign them after it is created.</p>
+      {serverError ? <FormError>{serverError}</FormError> : null}
+      <Input id="role-slug" name="slug" label="Slug" value={slug} onChange={(event) => setSlug(event.target.value)} error={errors.slug} autoComplete="off" maxLength={50} />
+      <Input id="role-create-name" name="name" label="Name" value={name} onChange={(event) => setName(event.target.value)} error={errors.name} autoComplete="off" maxLength={100} />
+      <Input id="role-create-description" name="description" label="Description" value={description} onChange={(event) => setDescription(event.target.value)} error={errors.description} placeholder="Optional" autoComplete="off" maxLength={255} />
+      <ConfirmActions>
+        <Button type="button" variant="secondary" onClick={onCancel} disabled={submitting}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={submitting}>
+          {submitting ? 'Saving' : 'Add role'}
+        </Button>
+      </ConfirmActions>
+    </CreateForm>
   )
 }

@@ -15,8 +15,14 @@ const groupLabels = {
   permissions: 'Permissions',
 }
 
+const CEO_LOCKED = new Set(['roles.read', 'roles.manage', 'permissions.read', 'permissions.assign'])
+
 function groupOf(slug) {
   return slug.split('.')[0]
+}
+
+function lockedFor(role, slug) {
+  return role?.slug === 'CEO' && CEO_LOCKED.has(slug)
 }
 
 function validate(values) {
@@ -153,7 +159,7 @@ export default function RoleForm({
   }, [catalog])
 
   function toggle(slug) {
-    if (!canEditPermissions) return
+    if (!canEditPermissions || lockedFor(role, slug)) return
     setSelected((current) => {
       const next = new Set(current)
       if (next.has(slug)) next.delete(slug)
@@ -168,10 +174,14 @@ export default function RoleForm({
     const nextErrors = canEditDetails ? validate({ name, description }) : {}
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
+    const permissions = new Set(canEditPermissions ? selected : role.permissions.map((permission) => permission.slug))
+    if (role.slug === 'CEO') {
+      for (const slug of CEO_LOCKED) permissions.add(slug)
+    }
     onSubmit({
       name: canEditDetails ? name.trim() : role.name,
       description: canEditDetails ? description.trim() : (role.description ?? ''),
-      permissions: canEditPermissions ? [...selected] : role.permissions.map((permission) => permission.slug),
+      permissions: [...permissions],
     })
   }
 
@@ -227,12 +237,12 @@ export default function RoleForm({
                 <Row key={permission.slug}>
                   <Copy>
                     <strong>{permission.description}</strong>
-                    <span>{permission.slug}</span>
+                    <span>{permission.slug}{lockedFor(role, permission.slug) ? ' · required for CEO' : ''}</span>
                   </Copy>
                   <Switch
                     checked={selected.has(permission.slug)}
                     onChange={() => toggle(permission.slug)}
-                    disabled={!canEditPermissions}
+                    disabled={!canEditPermissions || lockedFor(role, permission.slug)}
                     disableRipple
                     slotProps={{ input: { 'aria-label': permission.description } }}
                     sx={{

@@ -1,0 +1,94 @@
+import { styled } from '@mui/material/styles'
+import DataTable from '../../../components/data-display/DataTable'
+import { tokens } from '../../../theme'
+import { employeeName, formatClock, sourceLabel, statusTone } from '../format'
+
+const Name = styled('span')({
+  color: tokens.text,
+  fontWeight: 600,
+})
+
+const Muted = styled('span')({
+  color: tokens.textSecondary,
+})
+
+const Pill = styled('span', {
+  shouldForwardProp: (prop) => prop !== 'tone',
+})(({ tone }) => ({
+  display: 'inline-flex',
+  alignItems: 'center',
+  height: 24,
+  padding: '0 8px',
+  borderRadius: 999,
+  background: tone.background,
+  color: tone.color,
+  fontSize: 12,
+  fontWeight: 650,
+  whiteSpace: 'nowrap',
+}))
+
+export default function AttendanceTable({ rows, onSelect }) {
+  const columns = [
+    {
+      key: 'employeeId',
+      header: 'Employee ID',
+      width: '140px',
+      render: (row) => row.employee.employeeId,
+    },
+    {
+      key: 'name',
+      header: 'Name',
+      render: (row) => <Name>{employeeName(row.employee)}</Name>,
+    },
+    {
+      key: 'department',
+      header: 'Department',
+      render: (row) => row.employee.department?.name ?? <Muted>—</Muted>,
+    },
+    {
+      key: 'designation',
+      header: 'Designation',
+      render: (row) => row.employee.designation || <Muted>—</Muted>,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: '200px',
+      render: (row) =>
+        row.attendance ? (
+          <Pill tone={statusTone(row.attendance.status)}>{row.attendance.label}</Pill>
+        ) : (
+          <Muted>Not marked</Muted>
+        ),
+    },
+    {
+      key: 'checkIn',
+      header: 'Check in',
+      width: '100px',
+      render: (row) => formatClock(row.attendance?.checkInAt),
+    },
+    {
+      key: 'checkOut',
+      header: 'Check out',
+      width: '110px',
+      render: (row) => formatClock(row.attendance?.checkOutAt),
+    },
+    {
+      key: 'source',
+      header: 'Source',
+      width: '100px',
+      render: (row) => sourceLabel(row.attendance?.source) || <Muted>—</Muted>,
+    },
+  ]
+
+  return (
+    <DataTable
+      columns={columns}
+      rows={rows}
+      getRowKey={(row) => row.employee.id}
+      onRowClick={onSelect}
+      emptyLabel="No employees match this day."
+      minWidth="980px"
+    />
+  )
+}

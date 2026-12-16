@@ -132,6 +132,8 @@ export default function Header() {
     [routes.roles]: 'Roles',
     [routes.employees]: 'Employees',
     [routes.notifications]: 'Notifications',
+    [routes.attendance]: 'Attendance',
+    [routes.payroll]: 'Payroll',
   }[pathname]
 
   return (

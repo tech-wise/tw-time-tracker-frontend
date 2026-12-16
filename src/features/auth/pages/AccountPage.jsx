@@ -1,18 +1,23 @@
 import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Button from '../../../components/common/Button'
+import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Icon from '../../../components/common/Icon'
 import Input from '../../../components/common/Input'
 import { ApiError } from '../../../services/api/api-client'
+import { fetchBlobUrl } from '../../../services/api/blob'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { useAuth } from '../hooks/useAuth'
 import {
+  deleteOwnAvatar,
   fieldErrors,
+  getProfile,
   listTrustedDevices,
   replacePassword,
   revokeTrustedDevice,
+  uploadOwnAvatar,
 } from '../services/authService'
 import { validateNewPassword } from '../validations/resetPasswordSchema'
 
@@ -98,6 +103,7 @@ const Devices = styled('ul')({
 
 export default function AccountPage() {
   const { user, refreshUser } = useAuth()
+  const dispatch = useDispatchDialog()
   const queryClient = useQueryClient()
   const [values, setValues] = useState({ currentPassword: '', password: '', confirmPassword: '' })
   const [errors, setErrors] = useState({})
@@ -131,10 +137,11 @@ export default function AccountPage() {
     if (Object.keys(nextErrors).length > 0) return
 
     try {
-      await passwordMutation.mutateAsync({ currentPassword: values.currentPassword, password: values.password })
+      const result = await passwordMutation.mutateAsync({ currentPassword: values.currentPassword, password: values.password })
       await refreshUser()
       setValues({ currentPassword: '', password: '', confirmPassword: '' })
-      setNotice('Password updated.')
+      setNotice(result.message || 'Password updated.')
+      dispatch.success(result.message || 'Password updated.')
     } catch (error) {
       const fields = error instanceof ApiError ? fieldErrors(error) : {}
       setErrors({
@@ -152,6 +159,7 @@ export default function AccountPage() {
 
   return (
     <Page>
+      {user?.mustChangePassword ? null : <ProfileCard />}
       <Card as="form" onSubmit={handleSubmit} noValidate>
         <h2>{user?.mustChangePassword ? 'Choose a new password' : 'Update password'}</h2>
         <p>
@@ -232,5 +240,137 @@ export default function AccountPage() {
         </Card>
       )}
     </Page>
+  )
+}
+
+const Portrait = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 14,
+})
+
+const Photo = styled('img')({
+  width: 64,
+  height: 64,
+  borderRadius: 16,
+  objectFit: 'cover',
+  background: tokens.brandSoft,
+})
+
+const Fallback = styled('span')({
+  display: 'grid',
+  placeItems: 'center',
+  width: 64,
+  height: 64,
+  borderRadius: 16,
+  background: tokens.brandSoft,
+  color: tokens.brand,
+  fontWeight: 700,
+})
+
+const FileRow = styled('div')({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: 10,
+  '& input': { font: 'inherit', fontSize: 13 },
+})
+
+function ProfileCard() {
+  const dispatch = useDispatchDialog()
+  const queryClient = useQueryClient()
+  const profileQuery = useQuery({ queryKey: queryKeys.profile, queryFn: getProfile })
+  const profile = profileQuery.data
+  const [avatar, setAvatar] = useState(null)
+  const [error, setError] = useState('')
+  const uploadMutation = useMutation({ mutationFn: uploadOwnAvatar })
+  const deleteMutation = useMutation({ mutationFn: deleteOwnAvatar })
+
+  useEffect(() => {
+    if (!profile?.avatarUrl) return undefined
+    let active = true
+    let url = null
+    fetchBlobUrl(profile.avatarUrl).then((next) => {
+      if (!active) {
+        if (next) URL.revokeObjectURL(next)
+        return
+      }
+      url = next
+      setAvatar(next)
+    })
+    return () => {
+      active = false
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [profile?.avatarUrl, profile?.updatedAt])
+
+  async function refresh(message) {
+    await queryClient.invalidateQueries({ queryKey: queryKeys.profile })
+    if (message) dispatch.success(message)
+  }
+
+  async function handleFile(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setError('')
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+      setError('Use a JPEG, PNG, or WebP image up to 2MB')
+      return
+    }
+    try {
+      const result = await uploadMutation.mutateAsync(file)
+      await refresh(result.message || 'Updated successfully.')
+    } catch (caught) {
+      const fields = caught instanceof ApiError ? fieldErrors(caught) : {}
+      setError(fields.avatar || caught.message || 'Could not update the avatar')
+    }
+  }
+
+  async function handleRemove() {
+    setError('')
+    try {
+      const result = await deleteMutation.mutateAsync()
+      await refresh(result.message || 'Deletion successful.')
+    } catch (caught) {
+      setError(caught.message || 'Could not remove the avatar')
+    }
+  }
+
+  const initials = `${profile?.firstName?.[0] ?? ''}${profile?.lastName?.[0] ?? ''}`.toUpperCase() || 'TW'
+
+  return (
+    <Card>
+      <h2>Profile</h2>
+      {profileQuery.isPending ? <Empty>Loading profile.</Empty> : null}
+      {profileQuery.isError ? <FormError>{profileQuery.error.message || 'Could not load the profile'}</FormError> : null}
+      {profile ? (
+        <>
+          <Portrait>
+            {profile.avatarUrl && avatar ? <Photo src={avatar} alt="" /> : <Fallback>{initials}</Fallback>}
+            <div>
+              <strong>
+                {profile.firstName} {profile.lastName}
+              </strong>
+              <Empty>
+                {profile.employeeId}
+                {profile.designation ? ` · ${profile.designation}` : ''}
+                {profile.department?.name ? ` · ${profile.department.name}` : ''}
+              </Empty>
+              <Empty>{profile.email}</Empty>
+            </div>
+          </Portrait>
+          {error ? <FormError>{error}</FormError> : null}
+          <FileRow>
+            <input id="own-avatar" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFile} />
+            {profile.avatarUrl ? (
+              <Button type="button" variant="secondary" onClick={handleRemove} disabled={deleteMutation.isPending}>
+                {deleteMutation.isPending ? 'Removing' : 'Remove photo'}
+              </Button>
+            ) : null}
+          </FileRow>
+        </>
+      ) : null}
+    </Card>
   )
 }

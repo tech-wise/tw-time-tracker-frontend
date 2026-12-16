@@ -55,22 +55,22 @@ export function refreshSession() {
   return refreshPromise
 }
 
-export async function apiClient(path, { method = 'GET', body, headers, skipRefresh = false } = {}) {
+export async function apiClient(path, { method = 'GET', body, formData, headers, skipRefresh = false } = {}) {
   const response = await fetch(`${appConfig.apiBaseUrl}${path}`, {
     method,
     credentials: 'include',
     headers: {
       Accept: 'application/json',
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
+      ...(body && !formData ? { 'Content-Type': 'application/json' } : {}),
       ...headers,
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: formData ?? (body ? JSON.stringify(body) : undefined),
   })
 
   if (response.status === 401 && !skipRefresh) {
     const refreshed = await refreshSession()
     if (refreshed.ok) {
-      return apiClient(path, { method, body, headers, skipRefresh: true })
+      return apiClient(path, { method, body, formData, headers, skipRefresh: true })
     }
   }
 

@@ -161,13 +161,16 @@ export async function endSession() {
 
 export async function requestPasswordReset({ email }) {
   const nextEmail = email.trim().toLowerCase()
-  const { data } = await apiClient(endpoints.passwordResets, {
+  const result = await apiClient(endpoints.passwordResets, {
     method: 'POST',
     body: { email: nextEmail },
     skipRefresh: true,
   })
   sessionStorage.setItem(RESET_KEY, nextEmail)
-  return { email: nextEmail, message: data?.message ?? '' }
+  return {
+    email: nextEmail,
+    message: result.message || 'If an account exists for that email, a reset code has been sent.',
+  }
 }
 
 export async function confirmPasswordReset({ email, code, password, confirmPassword }) {
@@ -180,10 +183,25 @@ export async function confirmPasswordReset({ email, code, password, confirmPassw
 }
 
 export async function replacePassword({ currentPassword, password }) {
-  await apiClient(endpoints.currentPassword, {
+  return apiClient(endpoints.currentPassword, {
     method: 'PUT',
     body: { currentPassword, password },
   })
+}
+
+export async function getProfile() {
+  const { data } = await apiClient(endpoints.profile)
+  return data
+}
+
+export function uploadOwnAvatar(file) {
+  const data = new FormData()
+  data.append('avatar', file)
+  return apiClient(endpoints.ownAvatar, { method: 'PUT', formData: data })
+}
+
+export function deleteOwnAvatar() {
+  return apiClient(endpoints.ownAvatar, { method: 'DELETE' })
 }
 
 export async function listTrustedDevices() {

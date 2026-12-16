@@ -37,3 +37,14 @@ export function replaceRolePermissions({ id, permissions }) {
     body: { permissions },
   })
 }
+
+export function createRole({ slug, name, description }) {
+  return apiClient(endpoints.roles, {
+    method: 'POST',
+    body: { slug, name, description },
+  })
+}
+
+export function deleteRole(id) {
+  return apiClient(endpoints.role(id), { method: 'DELETE' })
+}

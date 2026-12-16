@@ -10,6 +10,8 @@ import DepartmentsPage from '../features/departments/pages/DepartmentsPage'
 import RolesPage from '../features/roles/pages/RolesPage'
 import EmployeesPage from '../features/employees/pages/EmployeesPage'
 import NotificationsPage from '../features/notifications/pages/NotificationsPage'
+import AttendancePage from '../features/attendance/pages/AttendancePage'
+import PayrollPage from '../features/salary/pages/PayrollPage'
 import { managementNav } from '../constants/navigation'
 import ProtectedRoute from './ProtectedRoute'
 import RequirePermission from './RequirePermission'
@@ -38,6 +40,12 @@ export default function AppRoutes() {
           </Route>
           <Route element={<RequirePermission permission={viewPermission('employee')} />}>
             <Route path={routes.employees} element={<EmployeesPage />} />
+          </Route>
+          <Route element={<RequirePermission permission={viewPermission('attendance')} />}>
+            <Route path={routes.attendance} element={<AttendancePage />} />
+          </Route>
+          <Route element={<RequirePermission permission={viewPermission('payroll')} />}>
+            <Route path={routes.payroll} element={<PayrollPage />} />
           </Route>
           <Route path={routes.notifications} element={<NotificationsPage />} />
         </Route>
