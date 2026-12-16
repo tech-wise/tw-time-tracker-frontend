@@ -1,4 +1,56 @@
-import styles from './DataTable.module.css'
+import { styled } from '@mui/material/styles'
+import { tokens } from '../../../theme'
+
+const Wrap = styled('div')({
+  overflow: 'auto',
+  background: '#fff',
+  border: `1px solid ${tokens.border}`,
+  borderRadius: 10,
+})
+
+const Table = styled('table', {
+  shouldForwardProp: (prop) => prop !== 'dense' && prop !== 'minWidth',
+})(({ dense, minWidth }) => ({
+  width: '100%',
+  borderCollapse: 'collapse',
+  minWidth: minWidth || (dense ? 560 : 640),
+  '& th': {
+    padding: '12px 16px',
+    color: tokens.textMuted,
+    fontSize: 12,
+    fontWeight: 500,
+    textAlign: 'left',
+    whiteSpace: 'nowrap',
+    borderBottom: `1px solid ${tokens.line}`,
+  },
+  '& td': {
+    padding: '13px 16px',
+    fontSize: 13,
+    color: '#374151',
+    borderBottom: `1px solid ${tokens.line}`,
+    verticalAlign: 'middle',
+  },
+  '& tbody tr:last-child td': { borderBottom: 0 },
+}))
+
+const Row = styled('tr', {
+  shouldForwardProp: (prop) => prop !== 'clickable' && prop !== 'selected',
+})(({ clickable, selected }) => ({
+  ...(clickable ? { cursor: 'pointer' } : {}),
+  ...(clickable || selected
+    ? {
+        '&:hover, &[data-selected="true"]': { background: '#fafafa' },
+      }
+    : {}),
+  ...(selected ? { background: '#fafafa' } : {}),
+  '&:focus-visible': { outline: `2px solid ${tokens.brand}`, outlineOffset: -2 },
+}))
+
+const Empty = styled('td')({
+  padding: '28px 16px',
+  color: tokens.textSecondary,
+  textAlign: 'center',
+})
 
 export default function DataTable({
   columns,
@@ -11,11 +63,8 @@ export default function DataTable({
   minWidth,
 }) {
   return (
-    <div className={styles.wrap}>
-      <table
-        className={`${styles.table} ${dense ? styles.dense : ''}`}
-        style={minWidth ? { minWidth } : undefined}
-      >
+    <Wrap>
+      <Table dense={dense} minWidth={minWidth}>
         <thead>
           <tr>
             {columns.map((column) => (
@@ -28,20 +77,20 @@ export default function DataTable({
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td className={styles.empty} colSpan={columns.length}>
-                {emptyLabel}
-              </td>
+              <Empty colSpan={columns.length}>{emptyLabel}</Empty>
             </tr>
           ) : (
             rows.map((row) => {
               const key = getRowKey(row)
               const clickable = Boolean(onRowClick)
-
               return (
-                <tr
+                <Row
                   key={key}
-                  className={`${clickable ? styles.clickable : ''} ${selectedKey === key ? styles.selected : ''}`}
+                  clickable={clickable}
+                  selected={selectedKey === key}
+                  data-selected={selectedKey === key ? 'true' : undefined}
                   role={clickable ? 'button' : undefined}
+                  tabIndex={clickable ? 0 : undefined}
                   onClick={clickable ? () => onRowClick(row) : undefined}
                   onKeyDown={
                     clickable
@@ -53,17 +102,16 @@ export default function DataTable({
                         }
                       : undefined
                   }
-                  tabIndex={clickable ? 0 : undefined}
                 >
                   {columns.map((column) => (
                     <td key={column.key}>{column.render ? column.render(row) : row[column.key]}</td>
                   ))}
-                </tr>
+                </Row>
               )
             })
           )}
         </tbody>
-      </table>
-    </div>
+      </Table>
+    </Wrap>
   )
 }

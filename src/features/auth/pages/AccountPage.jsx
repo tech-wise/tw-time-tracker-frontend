@@ -1,3 +1,4 @@
+import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import Button from '../../../components/common/Button'
@@ -5,6 +6,7 @@ import Icon from '../../../components/common/Icon'
 import Input from '../../../components/common/Input'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
+import { tokens } from '../../../theme'
 import { useAuth } from '../hooks/useAuth'
 import {
   fieldErrors,
@@ -13,7 +15,6 @@ import {
   revokeTrustedDevice,
 } from '../services/authService'
 import { validateNewPassword } from '../validations/resetPasswordSchema'
-import styles from './AccountPage.module.css'
 
 function formatWhen(value) {
   if (!value) return ''
@@ -23,6 +24,77 @@ function formatWhen(value) {
     year: 'numeric',
   }).format(new Date(value))
 }
+
+const Page = styled('section')({
+  display: 'grid',
+  gap: 18,
+  maxWidth: 640,
+})
+
+const Card = styled('section')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 14,
+  padding: 20,
+  border: `1px solid ${tokens.border}`,
+  borderRadius: 16,
+  background: '#fff',
+  '& h2': { fontSize: 18, fontWeight: 650, letterSpacing: '-0.03em' },
+  '& > p': { color: tokens.textSecondary, fontSize: 13, lineHeight: 1.5 },
+})
+
+const Notice = styled('p')({
+  color: tokens.brand,
+  fontSize: 13,
+  fontWeight: 600,
+})
+
+const FormError = styled('p')({
+  color: tokens.red,
+  fontSize: 13,
+})
+
+const Empty = styled('p')({
+  color: tokens.textSecondary,
+  fontSize: 13,
+  lineHeight: 1.5,
+})
+
+const Toggle = styled('button')({
+  border: 0,
+  background: 'transparent',
+  color: tokens.textSecondary,
+  fontSize: 12,
+  fontWeight: 600,
+  padding: 0,
+})
+
+const Devices = styled('ul')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 8,
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+  '& li': {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    padding: 12,
+    borderRadius: 12,
+    background: tokens.brandSoft,
+  },
+  '& strong, & span': { display: 'block' },
+  '& span': { marginTop: 2, color: tokens.textSecondary, fontSize: 12 },
+  '& button': {
+    border: 0,
+    background: 'transparent',
+    color: tokens.red,
+    fontSize: 13,
+    fontWeight: 650,
+  },
+})
 
 export default function AccountPage() {
   const { user, refreshUser } = useAuth()
@@ -79,16 +151,16 @@ export default function AccountPage() {
   }
 
   return (
-    <section className={styles.page}>
-      <form className={styles.card} onSubmit={handleSubmit} noValidate>
+    <Page>
+      <Card as="form" onSubmit={handleSubmit} noValidate>
         <h2>{user?.mustChangePassword ? 'Choose a new password' : 'Update password'}</h2>
         <p>
           {user?.mustChangePassword
             ? 'This account needs a new password before the rest of Time Tracker opens.'
             : 'Replace the password for this signed-in account.'}
         </p>
-        {notice ? <p className={styles.notice}>{notice}</p> : null}
-        {errors.form ? <p className={styles.formError}>{errors.form}</p> : null}
+        {notice ? <Notice>{notice}</Notice> : null}
+        {errors.form ? <FormError>{errors.form}</FormError> : null}
         <Input
           id="current-password"
           name="currentPassword"
@@ -100,9 +172,9 @@ export default function AccountPage() {
           error={errors.currentPassword}
           icon={<Icon name="lock" size={16} />}
           trailing={
-            <button type="button" className={styles.toggle} onClick={() => setVisible((current) => ({ ...current, currentPassword: !current.currentPassword }))}>
+            <Toggle type="button" onClick={() => setVisible((current) => ({ ...current, currentPassword: !current.currentPassword }))}>
               {visible.currentPassword ? 'Hide' : 'Show'}
-            </button>
+            </Toggle>
           }
         />
         <Input
@@ -117,9 +189,9 @@ export default function AccountPage() {
           error={errors.password}
           icon={<Icon name="lock" size={16} />}
           trailing={
-            <button type="button" className={styles.toggle} onClick={() => setVisible((current) => ({ ...current, password: !current.password }))}>
+            <Toggle type="button" onClick={() => setVisible((current) => ({ ...current, password: !current.password }))}>
               {visible.password ? 'Hide' : 'Show'}
-            </button>
+            </Toggle>
           }
         />
         <Input
@@ -136,15 +208,15 @@ export default function AccountPage() {
         <Button type="submit" disabled={passwordMutation.isPending}>
           {passwordMutation.isPending ? 'Updating' : 'Update password'}
         </Button>
-      </form>
+      </Card>
 
       {user?.mustChangePassword ? null : (
-        <section className={styles.card}>
+        <Card>
           <h2>Trusted devices</h2>
           <p>These browsers can sign in with the password and skip the email code. Signing out keeps this trust.</p>
-          {devicesError ? <p className={styles.formError}>{devicesError}</p> : null}
-          {devicesQuery.isSuccess && devices.length === 0 ? <p className={styles.empty}>No trusted devices yet.</p> : null}
-          <ul className={styles.devices}>
+          {devicesError ? <FormError>{devicesError}</FormError> : null}
+          {devicesQuery.isSuccess && devices.length === 0 ? <Empty>No trusted devices yet.</Empty> : null}
+          <Devices>
             {devices.map((device) => (
               <li key={device.id}>
                 <div>
@@ -156,9 +228,9 @@ export default function AccountPage() {
                 </button>
               </li>
             ))}
-          </ul>
-        </section>
+          </Devices>
+        </Card>
       )}
-    </section>
+    </Page>
   )
 }

@@ -1,6 +1,7 @@
+import { styled } from '@mui/material/styles'
 import Icon from '../../../components/common/Icon'
 import DataTable from '../../../components/data-display/DataTable'
-import styles from './DepartmentTable.module.css'
+import { tokens } from '../../../theme'
 
 function formatWhen(value) {
   if (!value) return ''
@@ -11,18 +12,59 @@ function formatWhen(value) {
   }).format(new Date(value))
 }
 
+const Code = styled('span')({
+  display: 'inline-flex',
+  alignItems: 'center',
+  height: 24,
+  padding: '0 8px',
+  borderRadius: 999,
+  background: tokens.brandSoft,
+  color: tokens.brand,
+  fontSize: 12,
+  fontWeight: 700,
+  letterSpacing: '0.04em',
+})
+
+const Name = styled('span')({
+  color: tokens.text,
+  fontWeight: 600,
+})
+
+const Actions = styled('span')({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 4,
+  '& button': {
+    display: 'grid',
+    placeItems: 'center',
+    width: 32,
+    height: 32,
+    border: 0,
+    borderRadius: 8,
+    background: 'transparent',
+    padding: 0,
+    color: tokens.brand,
+    '&:hover': { background: tokens.brandSoft },
+  },
+})
+
+const Delete = styled('button')({
+  color: `${tokens.red} !important`,
+  '&:hover': { background: `${tokens.redSoft} !important` },
+})
+
 export default function DepartmentTable({ departments, canManage, onEdit, onDelete }) {
   const columns = [
     {
       key: 'code',
       header: 'Code',
       width: '140px',
-      render: (department) => <span className={styles.code}>{department.code}</span>,
+      render: (department) => <Code>{department.code}</Code>,
     },
     {
       key: 'name',
       header: 'Name',
-      render: (department) => <span className={styles.name}>{department.name}</span>,
+      render: (department) => <Name>{department.name}</Name>,
     },
     {
       key: 'updatedAt',
@@ -38,19 +80,14 @@ export default function DepartmentTable({ departments, canManage, onEdit, onDele
       header: 'Action',
       width: '110px',
       render: (department) => (
-        <span className={styles.actions}>
+        <Actions>
           <button type="button" aria-label={`Edit ${department.name}`} onClick={() => onEdit(department)}>
             <Icon name="edit" size={20} />
           </button>
-          <button
-            type="button"
-            className={styles.delete}
-            aria-label={`Delete ${department.name}`}
-            onClick={() => onDelete(department)}
-          >
+          <Delete type="button" aria-label={`Delete ${department.name}`} onClick={() => onDelete(department)}>
             <Icon name="trash" size={20} />
-          </button>
-        </span>
+          </Delete>
+        </Actions>
       ),
     })
   }

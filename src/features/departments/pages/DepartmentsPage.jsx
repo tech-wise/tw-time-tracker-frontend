@@ -1,3 +1,4 @@
+import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import Button from '../../../components/common/Button'
@@ -5,6 +6,7 @@ import { useDispatchDialog } from '../../../components/common/DispatchDialog/use
 import Modal from '../../../components/common/Modal'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
+import { tokens } from '../../../theme'
 import { useAuth } from '../../auth/hooks/useAuth'
 import DepartmentForm from '../components/DepartmentForm'
 import DepartmentTable from '../components/DepartmentTable'
@@ -16,7 +18,45 @@ import {
   listDepartments,
   updateDepartment,
 } from '../services/departmentService'
-import styles from './DepartmentsPage.module.css'
+
+const Page = styled('section')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 14,
+})
+
+const Toolbar = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 12,
+  '& p': { color: tokens.textSecondary, fontSize: 13 },
+})
+
+const Status = styled('p')({
+  color: tokens.textSecondary,
+  fontSize: 13,
+})
+
+const FormError = styled('p')({
+  color: tokens.red,
+  fontSize: 13,
+})
+
+const Confirm = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 14,
+  maxWidth: 460,
+  '& p': { color: tokens.textSecondary, fontSize: 14, lineHeight: 1.5 },
+  '& strong': { color: tokens.text },
+})
+
+const ConfirmActions = styled('div')({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  gap: 10,
+})
 
 export default function DepartmentsPage() {
   const { user } = useAuth()
@@ -95,19 +135,19 @@ export default function DepartmentsPage() {
   }
 
   return (
-    <section className={styles.page}>
-      <div className={styles.toolbar}>
+    <Page>
+      <Toolbar>
         <p>
           {departmentsQuery.isSuccess
             ? `${departments.length} ${departments.length === 1 ? 'department' : 'departments'}`
             : 'Departments'}
         </p>
         {canManage ? <Button onClick={openCreate}>Add department</Button> : null}
-      </div>
+      </Toolbar>
 
-      {departmentsQuery.isPending ? <p className={styles.status}>Loading departments.</p> : null}
+      {departmentsQuery.isPending ? <Status>Loading departments.</Status> : null}
       {departmentsQuery.isError ? (
-        <p className={styles.formError}>{departmentsQuery.error.message || 'Could not load departments'}</p>
+        <FormError>{departmentsQuery.error.message || 'Could not load departments'}</FormError>
       ) : null}
       {departmentsQuery.isSuccess ? (
         <DepartmentTable
@@ -152,13 +192,13 @@ export default function DepartmentsPage() {
         }}
       >
         {removing ? (
-          <div className={styles.confirm}>
+          <Confirm>
             <p>
               Delete <strong>{removing.name}</strong> ({removing.code})? A department that still has employees stays
               in the list.
             </p>
-            {deleteError ? <p className={styles.formError}>{deleteError}</p> : null}
-            <div className={styles.confirmActions}>
+            {deleteError ? <FormError>{deleteError}</FormError> : null}
+            <ConfirmActions>
               <Button
                 variant="secondary"
                 onClick={() => {
@@ -172,10 +212,10 @@ export default function DepartmentsPage() {
               <Button variant="danger" onClick={handleDelete} disabled={deleteMutation.isPending}>
                 {deleteMutation.isPending ? 'Deleting' : 'Delete'}
               </Button>
-            </div>
-          </div>
+            </ConfirmActions>
+          </Confirm>
         ) : null}
       </Modal>
-    </section>
+    </Page>
   )
 }
