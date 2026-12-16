@@ -11,6 +11,7 @@ import RolesPage from '../features/roles/pages/RolesPage'
 import EmployeesPage from '../features/employees/pages/EmployeesPage'
 import NotificationsPage from '../features/notifications/pages/NotificationsPage'
 import AttendancePage from '../features/attendance/pages/AttendancePage'
+import UnmarkedAttendancePage from '../features/attendance/pages/UnmarkedAttendancePage'
 import AttendanceLogPage from '../features/attendance/pages/AttendanceLogPage'
 import PayrollPage from '../features/salary/pages/PayrollPage'
 import { managementNav } from '../constants/navigation'
@@ -44,6 +45,9 @@ export default function AppRoutes() {
           </Route>
           <Route element={<RequirePermission permission={viewPermission('attendance')} />}>
             <Route path={routes.attendance} element={<AttendancePage />} />
+          </Route>
+          <Route element={<RequirePermission permission={viewPermission('unmarked-attendance')} />}>
+            <Route path={routes.unmarkedAttendance} element={<UnmarkedAttendancePage />} />
           </Route>
           <Route element={<RequirePermission permission={viewPermission('attendance-log')} />}>
             <Route path={routes.attendanceLog} element={<AttendanceLogPage />} />

@@ -9,6 +9,7 @@ export const routes = {
   departments: '/departments',
   roles: '/roles',
   attendance: '/attendance',
+  unmarkedAttendance: '/unmarked-attendance',
   attendanceLog: '/attendance-log',
   payroll: '/payroll',
   notifications: '/notifications',

@@ -1,7 +1,7 @@
 import { styled } from '@mui/material/styles'
 import DataTable from '../../../components/data-display/DataTable'
 import { tokens } from '../../../theme'
-import { employeeName, formatClock, sourceLabel, statusTone } from '../format'
+import { employeeName, formatClock, formatIsoDate, sourceLabel, statusTone } from '../format'
 
 const Name = styled('span')({
   color: tokens.text,
@@ -27,8 +27,18 @@ const Pill = styled('span', {
   whiteSpace: 'nowrap',
 }))
 
-export default function AttendanceTable({ rows, onSelect }) {
+export default function AttendanceTable({ rows, onSelect, showDate = false, emptyLabel = 'No employees match this day.' }) {
   const columns = [
+    ...(showDate
+      ? [
+          {
+            key: 'date',
+            header: 'Date',
+            width: '130px',
+            render: (row) => formatIsoDate(row.date),
+          },
+        ]
+      : []),
     {
       key: 'employeeId',
       header: 'Employee ID',
@@ -85,9 +95,9 @@ export default function AttendanceTable({ rows, onSelect }) {
     <DataTable
       columns={columns}
       rows={rows}
-      getRowKey={(row) => row.employee.id}
+      getRowKey={(row) => (row.date ? `${row.employee.id}-${row.date}` : row.employee.id)}
       onRowClick={onSelect}
-      emptyLabel="No employees match this day."
+      emptyLabel={emptyLabel}
       minWidth="980px"
     />
   )
