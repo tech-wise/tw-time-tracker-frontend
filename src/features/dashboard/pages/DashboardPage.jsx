@@ -277,10 +277,14 @@ export default function DashboardPage() {
     enabled: Boolean(insightDialog?.period && insightDialog?.metric),
   })
 
-  const cards = summaryQuery.data?.cards ?? []
+  const allCards = summaryQuery.data?.cards ?? []
+  const totalEmployees = allCards.find((card) => card.key === 'total')?.count ?? 0
+  const cards = allCards.filter((card) => card.key !== 'total')
   const insights = insightsQuery.data
   const rangeHint = periodHint(summaryQuery.data?.from, summaryQuery.data?.to)
   const insightHint = periodHint(insights?.from, insights?.to)
+  const totalFooter =
+    totalEmployees === 1 ? 'of 1 employee' : `of ${totalEmployees} employees`
 
   const cardColumns = useMemo(
     () => [
@@ -376,7 +380,7 @@ export default function DashboardPage() {
                 key={card.key}
                 label={card.label}
                 value={card.count}
-                hint="Click to view employees"
+                hint={totalFooter}
                 tone={CARD_TONES[card.key] ?? 'default'}
                 onClick={() =>
                   setCardDialog({

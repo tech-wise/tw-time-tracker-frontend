@@ -1,9 +1,32 @@
 import { styled } from '@mui/material/styles'
+import { useId, useState } from 'react'
 import { tokens } from '../../../theme'
 
 const Wrap = styled('div')({
+  position: 'relative',
   width: '100%',
-  height: 160,
+  height: 168,
+})
+
+const Tip = styled('div')({
+  position: 'absolute',
+  zIndex: 2,
+  pointerEvents: 'none',
+  transform: 'translate(-50%, calc(-100% - 10px))',
+  padding: '5px 8px',
+  borderRadius: 8,
+  background: tokens.text,
+  color: '#fff',
+  fontSize: 11,
+  fontWeight: 650,
+  lineHeight: 1.3,
+  whiteSpace: 'nowrap',
+  boxShadow: tokens.shadowSm,
+  '& span': {
+    display: 'block',
+    fontWeight: 500,
+    color: 'rgba(255,255,255,0.78)',
+  },
 })
 
 function niceDomain(values) {
@@ -33,10 +56,21 @@ function formatAxis(minutes, kind) {
   return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
 }
 
+function formatDateLabel(date) {
+  if (!date) return ''
+  if (date.length === 10) {
+    const [year, month, day] = date.split('-').map(Number)
+    return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(year, month - 1, day))
+  }
+  return date
+}
+
 export default function InsightChart({ series = [], valueKey, kind = 'time' }) {
+  const tipId = useId()
+  const [active, setActive] = useState(null)
   const width = 480
-  const height = 160
-  const pad = { top: 12, right: 12, bottom: 28, left: 44 }
+  const height = 168
+  const pad = { top: 22, right: 12, bottom: 28, left: 44 }
   const innerW = width - pad.left - pad.right
   const innerH = height - pad.top - pad.bottom
   const points = series.map((row) => ({
@@ -50,7 +84,7 @@ export default function InsightChart({ series = [], valueKey, kind = 'time' }) {
       if (point.value == null || Number.isNaN(point.value)) return null
       const x = pad.left + (points.length <= 1 ? innerW / 2 : (index / (points.length - 1)) * innerW)
       const y = pad.top + innerH - ((point.value - min) / span) * innerH
-      return { ...point, x, y }
+      return { ...point, x, y, label: formatAxis(point.value, kind) }
     })
     .filter(Boolean)
 
@@ -61,9 +95,22 @@ export default function InsightChart({ series = [], valueKey, kind = 'time' }) {
       : ''
 
   const yTicks = [min, (min + max) / 2, max]
+  const showValueLabels = plotted.length > 0 && plotted.length <= 8
+  const tipPoint = active ? plotted.find((point) => point.date === active) : null
+  const tipLeft = tipPoint ? `${(tipPoint.x / width) * 100}%` : '0%'
+  const tipTop = tipPoint ? `${(tipPoint.y / height) * 100}%` : '0%'
 
   return (
-    <Wrap>
+    <Wrap
+      onMouseLeave={() => setActive(null)}
+      onBlur={() => setActive(null)}
+    >
+      {tipPoint ? (
+        <Tip id={tipId} style={{ left: tipLeft, top: tipTop }} role="tooltip">
+          <span>{formatDateLabel(tipPoint.date)}</span>
+          {tipPoint.label}
+        </Tip>
+      ) : null}
       <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="100%" role="img" aria-label="Insight chart">
         <rect x="0" y="0" width={width} height={height} fill="transparent" />
         {yTicks.map((tick) => {
@@ -79,9 +126,43 @@ export default function InsightChart({ series = [], valueKey, kind = 'time' }) {
         })}
         {area ? <path d={area} fill="rgba(20, 96, 172, 0.10)" /> : null}
         {path ? <path d={path} fill="none" stroke={tokens.brand} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" /> : null}
-        {plotted.map((point) => (
-          <circle key={point.date} cx={point.x} cy={point.y} r="3.5" fill={tokens.brand} />
-        ))}
+        {plotted.map((point) => {
+          const isActive = active === point.date
+          return (
+            <g key={point.date}>
+              {showValueLabels ? (
+                <text
+                  x={point.x}
+                  y={point.y - 10}
+                  textAnchor="middle"
+                  fill={isActive ? tokens.brandDeep : tokens.textSecondary}
+                  fontSize="10"
+                  fontWeight="650"
+                >
+                  {point.label}
+                </text>
+              ) : null}
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r={isActive ? 5 : 3.5}
+                fill={tokens.brand}
+                stroke="#fff"
+                strokeWidth={isActive ? 2 : 0}
+              />
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r="12"
+                fill="transparent"
+                onMouseEnter={() => setActive(point.date)}
+                aria-describedby={isActive ? tipId : undefined}
+              >
+                <title>{`${formatDateLabel(point.date)}: ${point.label}`}</title>
+              </circle>
+            </g>
+          )
+        })}
         {points.map((point, index) => {
           const step = points.length > 12 ? Math.ceil(points.length / 6) : 1
           if (index % step !== 0 && index !== points.length - 1) return null
@@ -95,7 +176,7 @@ export default function InsightChart({ series = [], valueKey, kind = 'time' }) {
         })}
         {plotted.length === 0 ? (
           <text x={width / 2} y={height / 2} textAnchor="middle" fill={tokens.textMuted} fontSize="12">
-            No timed attendance yet
+            No check-in times in this period
           </text>
         ) : null}
       </svg>
