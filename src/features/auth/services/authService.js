@@ -4,6 +4,8 @@ import { queryKeys } from '../../../services/api/queryKeys'
 
 const PENDING_KEY = 'tw.auth.pending'
 const RESET_KEY = 'tw.auth.reset'
+/** Match the API login-code TTL (AUTH_RULES.otpTtlMs). */
+const PENDING_TTL_MS = 10 * 60 * 1000
 let pendingPassword = ''
 
 export function fieldErrors(error) {
@@ -28,16 +30,44 @@ export function toAppUser(session) {
   }
 }
 
-function readPending() {
-  const raw = sessionStorage.getItem(PENDING_KEY)
+function isPendingAlive(pending) {
+  if (!pending?.email || !pending?.otpId) return false
+  const expiresAt = Date.parse(pending.expiresAt)
+  if (!Number.isFinite(expiresAt)) return false
+  return expiresAt > Date.now()
+}
+
+function parsePending(raw) {
   if (!raw) return null
   try {
     const parsed = JSON.parse(raw)
-    if (parsed?.email && parsed?.otpId) return parsed
+    if (!isPendingAlive(parsed)) return null
+    return parsed
   } catch {
     return null
   }
+}
+
+// localStorage so /verify works after refresh or when the email link opens another tab.
+// Cleared automatically after 10 minutes (or when the API expiry is sooner).
+function readPending() {
+  const fromLocal = parsePending(localStorage.getItem(PENDING_KEY))
+  if (fromLocal) return fromLocal
+
+  const fromSession = parsePending(sessionStorage.getItem(PENDING_KEY))
+  if (fromSession) {
+    writePending(fromSession)
+    return fromSession
+  }
+
+  localStorage.removeItem(PENDING_KEY)
+  sessionStorage.removeItem(PENDING_KEY)
   return null
+}
+
+function writePending(pending) {
+  localStorage.setItem(PENDING_KEY, JSON.stringify(pending))
+  sessionStorage.removeItem(PENDING_KEY)
 }
 
 export function getPendingSignIn() {
@@ -49,6 +79,7 @@ export function getPendingEmail() {
 }
 
 export function clearPendingEmail() {
+  localStorage.removeItem(PENDING_KEY)
   sessionStorage.removeItem(PENDING_KEY)
   pendingPassword = ''
 }
@@ -77,7 +108,12 @@ export async function signIn({ email, password }) {
   const otpId = data?.oneTimePassword?.id
   if (!otpId) throw new Error('Sign in did not return a verification code')
 
-  sessionStorage.setItem(PENDING_KEY, JSON.stringify({ email: nextEmail, otpId }))
+  const apiExpiry = Date.parse(data?.oneTimePassword?.expiresAt)
+  const expiresAt = Number.isFinite(apiExpiry)
+    ? new Date(apiExpiry).toISOString()
+    : new Date(Date.now() + PENDING_TTL_MS).toISOString()
+
+  writePending({ email: nextEmail, otpId, expiresAt })
   pendingPassword = password
   return { kind: 'otp', email: nextEmail, otpId }
 }
