@@ -14,11 +14,5 @@ export const managementNav = [
 ]
 
 export const otherNav = [
-  { id: 'settings', label: 'Settings', icon: 'settings' },
-]
-
-export const roleOptions = [
-  { value: 'admin', label: 'Admin View' },
-  { value: 'manager', label: 'Manager View' },
-  { value: 'employee', label: 'Employee View' },
+  { id: 'settings', label: 'Settings', to: '/account', icon: 'settings' },
 ]

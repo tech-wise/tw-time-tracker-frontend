@@ -1,6 +1,7 @@
 import { styled } from '@mui/material/styles'
 import { useLocation } from 'react-router-dom'
-import logo from '../../../assets/images/tw_logo.svg'
+import appLogo from '../../../assets/images/logo.svg'
+import companyLogo from '../../../assets/images/tw_logo.svg'
 import { useAuth } from '../../../features/auth/hooks/useAuth'
 import { tokens } from '../../../theme'
 import { formatDashboardStamp, greetingForHour } from '../../../utils/formatDate'
@@ -29,16 +30,16 @@ const BrandStart = styled('div')({
   minWidth: 0,
 })
 
-const Mark = styled('span')({
-  display: 'grid',
-  placeItems: 'center',
+const AppMark = styled('img')({
+  display: 'block',
   width: 42,
   height: 42,
   flex: 'none',
   borderRadius: 12,
+  objectFit: 'cover',
   background: '#fff',
-  color: tokens.brand,
-  '@media (max-width: 960px)': { width: 36, height: 36 },
+  boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.28)',
+  '@media (max-width: 960px)': { width: 36, height: 36, borderRadius: 10 },
 })
 
 const Logo = styled('img')({
@@ -93,17 +94,6 @@ const PageHeader = styled('div')({
   '& p': { color: tokens.textSecondary, fontSize: 13 },
 })
 
-function TimeTrackerMark() {
-  return (
-    <Mark aria-hidden="true">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.8" />
-        <path d="M12 8.2V12l2.8 1.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    </Mark>
-  )
-}
-
 export function BrandBar({ navOpen = false, onMenuClick }) {
   return (
     <Brand>
@@ -116,13 +106,13 @@ export function BrandBar({ navOpen = false, onMenuClick }) {
         >
           <Icon name="menu" />
         </Menu>
-        <TimeTrackerMark />
+        <AppMark src={appLogo} alt="" />
         <div>
           <Product>Time Tracker</Product>
           <Tagline>Attendance and workforce hours</Tagline>
         </div>
       </BrandStart>
-      <Logo src={logo} alt="Technology Wisdom" />
+      <Logo src={companyLogo} alt="Technology Wisdom" />
     </Brand>
   )
 }
