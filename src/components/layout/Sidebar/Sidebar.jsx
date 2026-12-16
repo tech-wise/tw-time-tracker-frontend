@@ -171,16 +171,6 @@ export default function Sidebar({ open, onClose }) {
         </nav>
 
         <div className={styles.bottom}>
-          <section className={styles.promo}>
-            <div className={styles.promoTitle}>
-              <Icon name="sparkles" size={16} />
-              <span>AI Features</span>
-            </div>
-            <p>Your work will be easier with attendance insights in one place.</p>
-            <Button size="sm" variant="primary">
-              Try Now
-            </Button>
-          </section>
           <Button variant="danger" className={styles.logout} icon={<Icon name="logout" size={16} />} onClick={handleLogout}>
             Logout
           </Button>
