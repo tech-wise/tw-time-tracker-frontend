@@ -7,9 +7,10 @@ import Icon from '../../../components/common/Icon'
 import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
-import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
+import RefreshButton from '../../../components/common/RefreshButton'
 import Select from '../../../components/common/Select'
 import DataTable from '../../../components/data-display/DataTable'
+import ListPanel, { ListTopBar } from '../../../components/data-display/ListPanel'
 import StatCard from '../../../components/data-display/StatCard'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
@@ -60,14 +61,6 @@ const Filters = styled('div')({
   '@media (max-width: 560px)': {
     '& > *': { flex: '1 1 100%', minWidth: 0 },
   },
-})
-
-const Toolbar = styled('div')({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 12,
-  '& p': { margin: 0, color: tokens.textSecondary, fontSize: 13 },
 })
 
 const Status = styled('p')({
@@ -317,43 +310,44 @@ export default function EmployeesPage() {
         ) : null}
       </Filters>
 
-      <Toolbar>
-        <p>{employeesQuery.isSuccess ? `${total} ${total === 1 ? 'employee' : 'employees'}` : 'Employees'}</p>
-        <ToolbarActions>
-          <RefreshButton onClick={() => employeesQuery.refetch()} fetching={employeesQuery.isFetching} />
-          {canManage ? (
-            <Button
-              type="button"
-              onClick={() => {
-                setFormError('')
-                setEditing({ id: null })
-              }}
-            >
-              Add employee
-            </Button>
-          ) : null}
-        </ToolbarActions>
-      </Toolbar>
+      {canManage ? (
+        <ListTopBar>
+          <Button
+            type="button"
+            onClick={() => {
+              setFormError('')
+              setEditing({ id: null })
+            }}
+          >
+            Add employee
+          </Button>
+        </ListTopBar>
+      ) : null}
 
-      {employeesQuery.isPending ? <Status>Loading employees.</Status> : null}
       {employeesQuery.isError ? <FormError>{employeesQuery.error.message || 'Could not load employees'}</FormError> : null}
-      {employeesQuery.isSuccess ? (
-        <DataTable columns={columns} rows={rows} getRowKey={(employee) => employee.id} onRowClick={(employee) => setSelectedId(employee.id)} emptyLabel="No employees match." minWidth="860px" />
-      ) : null}
 
-      {employeesQuery.isSuccess && total > PAGE_SIZE ? (
-        <Pager>
-          <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current - 1)} disabled={page <= 1}>
-            Previous
-          </Button>
-          <span>
-            Page {page} of {pageCount}
-          </span>
-          <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current + 1)} disabled={page >= pageCount}>
-            Next
-          </Button>
-        </Pager>
-      ) : null}
+      <ListPanel
+        title={employeesQuery.isSuccess ? `${total} ${total === 1 ? 'employee' : 'employees'}` : 'Employees'}
+        actions={<RefreshButton onClick={() => employeesQuery.refetch()} fetching={employeesQuery.isFetching} />}
+      >
+        {employeesQuery.isPending ? <Status>Loading employees.</Status> : null}
+        {employeesQuery.isSuccess ? (
+          <DataTable columns={columns} rows={rows} getRowKey={(employee) => employee.id} onRowClick={(employee) => setSelectedId(employee.id)} emptyLabel="No employees match." minWidth="860px" />
+        ) : null}
+        {employeesQuery.isSuccess && total > PAGE_SIZE ? (
+          <Pager>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current - 1)} disabled={page <= 1}>
+              Previous
+            </Button>
+            <span>
+              Page {page} of {pageCount}
+            </span>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current + 1)} disabled={page >= pageCount}>
+              Next
+            </Button>
+          </Pager>
+        ) : null}
+      </ListPanel>
 
       <Modal open={Boolean(editing)} title={editing?.id ? 'Edit employee' : 'Add employee'} onClose={() => !saveMutation.isPending && setEditing(null)}>
         {editing ? (

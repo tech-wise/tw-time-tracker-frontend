@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
-import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
+import RefreshButton from '../../../components/common/RefreshButton'
+import ListPanel from '../../../components/data-display/ListPanel'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { hasPermission } from '../../auth/permissions'
@@ -38,15 +39,6 @@ const Filters = styled('div')({
   '@media (max-width: 560px)': {
     '& > *': { flex: '1 1 100%', minWidth: 0 },
   },
-})
-
-const Toolbar = styled('div')({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 12,
-  width: '100%',
-  '& p': { margin: 0, color: tokens.textSecondary, fontSize: 13 },
 })
 
 const Status = styled('p')({
@@ -176,40 +168,37 @@ export default function UnmarkedAttendancePage() {
 
       {unmarkedQuery.isError ? <FormError>{unmarkedQuery.error?.message || 'Request failed'}</FormError> : null}
 
-      <Toolbar>
-        <p>
-          {unmarkedQuery.isSuccess
+      <ListPanel
+        title={
+          unmarkedQuery.isSuccess
             ? `${total} with unmarked weekdays (${formatIsoDate(unmarkedQuery.data.from)} – ${formatIsoDate(unmarkedQuery.data.to)})`
-            : 'Unmarked weekdays'}
-        </p>
-        <ToolbarActions>
-          <RefreshButton onClick={() => unmarkedQuery.refetch()} fetching={unmarkedQuery.isFetching} />
-        </ToolbarActions>
-      </Toolbar>
-
-      {unmarkedQuery.isPending ? <Status>Loading unmarked days.</Status> : null}
-      {unmarkedQuery.isSuccess ? (
-        <AttendanceTable
-          rows={rows}
-          showDate
-          onSelect={setSelected}
-          emptyLabel="No unmarked weekdays in this range."
-        />
-      ) : null}
-
-      {total > PAGE_SIZE ? (
-        <Pager>
-          <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current - 1)} disabled={page <= 1}>
-            Previous
-          </Button>
-          <span>
-            Page {page} of {pageCount}
-          </span>
-          <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current + 1)} disabled={page >= pageCount}>
-            Next
-          </Button>
-        </Pager>
-      ) : null}
+            : 'Unmarked weekdays'
+        }
+        actions={<RefreshButton onClick={() => unmarkedQuery.refetch()} fetching={unmarkedQuery.isFetching} />}
+      >
+        {unmarkedQuery.isPending ? <Status>Loading unmarked days.</Status> : null}
+        {unmarkedQuery.isSuccess ? (
+          <AttendanceTable
+            rows={rows}
+            showDate
+            onSelect={setSelected}
+            emptyLabel="No unmarked weekdays in this range."
+          />
+        ) : null}
+        {total > PAGE_SIZE ? (
+          <Pager>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current - 1)} disabled={page <= 1}>
+              Previous
+            </Button>
+            <span>
+              Page {page} of {pageCount}
+            </span>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current + 1)} disabled={page >= pageCount}>
+              Next
+            </Button>
+          </Pager>
+        ) : null}
+      </ListPanel>
 
       <Modal
         open={Boolean(selected)}

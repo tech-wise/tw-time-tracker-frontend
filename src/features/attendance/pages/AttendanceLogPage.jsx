@@ -5,9 +5,10 @@ import Button from '../../../components/common/Button'
 import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
-import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
+import RefreshButton from '../../../components/common/RefreshButton'
 import Select from '../../../components/common/Select'
 import DataTable from '../../../components/data-display/DataTable'
+import ListPanel from '../../../components/data-display/ListPanel'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { hasPermission } from '../../auth/permissions'
@@ -49,15 +50,6 @@ const Filters = styled('div')({
   '@media (max-width: 560px)': {
     '& > *': { flex: '1 1 100%', minWidth: 0 },
   },
-})
-
-const Toolbar = styled('div')({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 12,
-  width: '100%',
-  '& p': { margin: 0, color: tokens.textSecondary, fontSize: 13 },
 })
 
 const Status = styled('p')({
@@ -317,42 +309,39 @@ export default function AttendanceLogPage() {
         <FormError>{logQuery.error?.message || 'Request failed'}</FormError>
       ) : null}
 
-      <Toolbar>
-        <p>
-          {logQuery.isSuccess
+      <ListPanel
+        title={
+          logQuery.isSuccess
             ? `${total} ${total === 1 ? 'record' : 'records'} (${formatIsoDate(logQuery.data.from)} – ${formatIsoDate(logQuery.data.to)})`
-            : 'Attendance log'}
-        </p>
-        <ToolbarActions>
-          <RefreshButton onClick={() => logQuery.refetch()} fetching={logQuery.isFetching} />
-        </ToolbarActions>
-      </Toolbar>
-
-      {logQuery.isPending ? <Status>Loading attendance log.</Status> : null}
-      {logQuery.isSuccess ? (
-        <DataTable
-          columns={columns}
-          rows={rows}
-          getRowKey={(row) => `${row.employee.id}-${row.attendance?.date ?? ''}`}
-          onRowClick={(row) => setSelected({ employee: row.employee, date: row.attendance.date })}
-          emptyLabel="No attendance records match these filters."
-          minWidth="1040px"
-        />
-      ) : null}
-
-      {total > PAGE_SIZE ? (
-        <Pager>
-          <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current - 1)} disabled={page <= 1}>
-            Previous
-          </Button>
-          <span>
-            Page {page} of {pageCount}
-          </span>
-          <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current + 1)} disabled={page >= pageCount}>
-            Next
-          </Button>
-        </Pager>
-      ) : null}
+            : 'Attendance log'
+        }
+        actions={<RefreshButton onClick={() => logQuery.refetch()} fetching={logQuery.isFetching} />}
+      >
+        {logQuery.isPending ? <Status>Loading attendance log.</Status> : null}
+        {logQuery.isSuccess ? (
+          <DataTable
+            columns={columns}
+            rows={rows}
+            getRowKey={(row) => `${row.employee.id}-${row.attendance?.date ?? ''}`}
+            onRowClick={(row) => setSelected({ employee: row.employee, date: row.attendance.date })}
+            emptyLabel="No attendance records match these filters."
+            minWidth="1040px"
+          />
+        ) : null}
+        {total > PAGE_SIZE ? (
+          <Pager>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current - 1)} disabled={page <= 1}>
+              Previous
+            </Button>
+            <span>
+              Page {page} of {pageCount}
+            </span>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current + 1)} disabled={page >= pageCount}>
+              Next
+            </Button>
+          </Pager>
+        ) : null}
+      </ListPanel>
 
       <Modal
         open={Boolean(selected)}
