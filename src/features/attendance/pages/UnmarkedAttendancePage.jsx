@@ -2,9 +2,11 @@ import { styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
+import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
 import RefreshButton from '../../../components/common/RefreshButton'
+import Select from '../../../components/common/Select'
 import ListPanel from '../../../components/data-display/ListPanel'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
@@ -14,7 +16,7 @@ import { listDepartments } from '../../departments/services/departmentService'
 import { listEmployees } from '../../employees/services/employeeApi'
 import AttendanceDayDialog from '../components/AttendanceDayDialog'
 import AttendanceTable from '../components/AttendanceTable'
-import { employeeName, formatIsoDate } from '../format'
+import { attendanceLogDurationOptions, employeeName, formatIsoDate, todayInZone } from '../format'
 import { listAttendanceStatuses, listUnmarkedAttendance } from '../services/attendanceApi'
 
 const PAGE_SIZE = 20
@@ -67,10 +69,18 @@ export default function UnmarkedAttendancePage() {
   const canManage = hasPermission(user, 'attendance.manage')
   const canFilterDepartments = hasPermission(user, 'departments.read')
   const canReadEmployees = hasPermission(user, 'employees.read')
+  const durationOptions = useMemo(() => attendanceLogDurationOptions(todayInZone()), [])
+  const defaultDuration = durationOptions.find((option) => option.value === 'this_month') ?? durationOptions[0]
+
+  const [duration, setDuration] = useState(defaultDuration.value)
+  const [from, setFrom] = useState(defaultDuration.from)
+  const [to, setTo] = useState(defaultDuration.to)
   const [departmentIds, setDepartmentIds] = useState([])
   const [employeeIds, setEmployeeIds] = useState([])
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState(null)
+
+  const isCustom = duration === 'custom'
 
   const statusesQuery = useQuery({
     queryKey: queryKeys.attendanceStatuses,
@@ -93,12 +103,13 @@ export default function UnmarkedAttendancePage() {
   })
 
   const filters = useMemo(
-    () => ({ departmentIds, employeeIds, page, pageSize: PAGE_SIZE }),
-    [departmentIds, employeeIds, page],
+    () => ({ from, to, departmentIds, employeeIds, page, pageSize: PAGE_SIZE }),
+    [from, to, departmentIds, employeeIds, page],
   )
   const unmarkedQuery = useQuery({
     queryKey: queryKeys.attendanceUnmarked(filters),
     queryFn: () => listUnmarkedAttendance(filters),
+    enabled: Boolean(from && to),
   })
 
   const rows = useMemo(
@@ -122,14 +133,60 @@ export default function UnmarkedAttendancePage() {
     resetPage()
   }
 
+  function changeDuration(next) {
+    setDuration(next)
+    const preset = durationOptions.find((option) => option.value === next)
+    if (!preset || next === 'custom') {
+      resetPage()
+      return
+    }
+    setFrom(preset.from)
+    setTo(preset.to)
+    resetPage()
+  }
+
   return (
     <Page>
       <Status>
         Previous month stays listed through the 2nd of this month (e.g. December through 2 January). After that, those days are locked and cannot be marked.
       </Status>
 
-      {canFilterDepartments || canReadEmployees ? (
       <Filters>
+        <Select
+          id="unmarked-attendance-duration"
+          label="Duration"
+          value={duration}
+          onChange={changeDuration}
+          options={durationOptions.map((option) => ({ value: option.value, label: option.label }))}
+        />
+
+        {isCustom ? (
+          <>
+            <Input
+              id="unmarked-attendance-from"
+              name="from"
+              label="From"
+              type="date"
+              value={from}
+              onChange={(event) => {
+                setFrom(event.target.value)
+                resetPage()
+              }}
+            />
+            <Input
+              id="unmarked-attendance-to"
+              name="to"
+              label="To"
+              type="date"
+              value={to}
+              onChange={(event) => {
+                setTo(event.target.value)
+                resetPage()
+              }}
+            />
+          </>
+        ) : null}
+
         {canFilterDepartments ? (
           <MultiSelect
             id="unmarked-attendance-departments"
@@ -164,7 +221,6 @@ export default function UnmarkedAttendancePage() {
           />
         ) : null}
       </Filters>
-      ) : null}
 
       {unmarkedQuery.isError ? <FormError>{unmarkedQuery.error?.message || 'Request failed'}</FormError> : null}
 

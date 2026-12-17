@@ -7,9 +7,8 @@ export const managementNav = [
   { id: 'department', label: 'Department', to: '/departments', icon: 'building', permission: 'departments.read' },
   { id: 'roles', label: 'Roles', to: '/roles', icon: 'shield', permission: 'roles.read' },
   { id: 'employee', label: 'Employee', to: '/employees', icon: 'user', permission: 'employees.read' },
-  { id: 'attendance', label: 'Attendance', to: '/attendance', icon: 'calendar', permission: 'attendance.read' },
   { id: 'unmarked-attendance', label: 'Unmarked Attendance', to: '/unmarked-attendance', icon: 'calendar', permission: 'attendance.manage' },
-  { id: 'attendance-log', label: 'Attendance log', to: '/attendance-log', icon: 'folder', permission: 'attendance.read' },
+  { id: 'attendance-log', label: 'Marked Attendance logs', to: '/attendance-log', icon: 'folder', permission: 'attendance.read' },
   { id: 'holidays', label: 'Holidays', to: '/holidays', icon: 'calendar', permission: 'attendance.manage' },
   { id: 'payroll', label: 'Payroll', to: '/payroll', icon: 'file', permission: 'salary.read' },
 ]

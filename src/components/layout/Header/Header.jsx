@@ -129,9 +129,8 @@ export default function Header() {
     [routes.roles]: 'Roles',
     [routes.employees]: 'Employees',
     [routes.notifications]: 'Notifications',
-    [routes.attendance]: 'Attendance',
     [routes.unmarkedAttendance]: 'Unmarked Attendance',
-    [routes.attendanceLog]: 'Attendance log',
+    [routes.attendanceLog]: 'Marked Attendance logs',
     [routes.holidays]: 'Holidays',
     [routes.payroll]: 'Payroll',
   }[pathname]

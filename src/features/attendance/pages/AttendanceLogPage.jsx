@@ -1,11 +1,12 @@
 import { styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
+import Icon from '../../../components/common/Icon'
 import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
-import RefreshButton from '../../../components/common/RefreshButton'
+import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import Select from '../../../components/common/Select'
 import DataTable from '../../../components/data-display/DataTable'
 import ListPanel from '../../../components/data-display/ListPanel'
@@ -49,6 +50,23 @@ const Filters = styled('div')({
   },
   '@media (max-width: 560px)': {
     '& > *': { flex: '1 1 100%', minWidth: 0 },
+  },
+})
+
+const PanelSearch = styled(Input)({
+  width: 280,
+  maxWidth: '42vw',
+  gap: 0,
+  '& > div:first-of-type': { display: 'none' },
+  '& > div:nth-of-type(2)': {
+    height: 34,
+    minHeight: 34,
+    borderRadius: 10,
+  },
+  '& .MuiInputBase-input': {
+    height: 32,
+    lineHeight: '32px',
+    fontSize: 13,
   },
 })
 
@@ -105,20 +123,34 @@ export default function AttendanceLogPage() {
   const [to, setTo] = useState(defaultDuration.to)
   const [departmentIds, setDepartmentIds] = useState([])
   const [employeeIds, setEmployeeIds] = useState([])
+  const [statuses, setStatuses] = useState([])
+  const [searchInput, setSearchInput] = useState('')
+  const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState(null)
 
   const isCustom = duration === 'custom'
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(searchInput.trim())
+      setPage(1)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchInput])
+
   const filters = useMemo(
     () => ({
       from,
       to,
       departmentIds,
       employeeIds,
+      statuses,
+      search,
       page,
       pageSize: PAGE_SIZE,
     }),
-    [from, to, departmentIds, employeeIds, page],
+    [from, to, departmentIds, employeeIds, statuses, search, page],
   )
 
   const statusesQuery = useQuery({
@@ -303,21 +335,51 @@ export default function AttendanceLogPage() {
             }))}
           />
         ) : null}
+
+        <MultiSelect
+          id="attendance-log-statuses"
+          label="Statuses"
+          values={statuses}
+          onChange={(next) => {
+            setStatuses(next)
+            resetPage()
+          }}
+          emptyLabel="All statuses"
+          options={(statusesQuery.data ?? []).map((item) => ({
+            value: item.status,
+            label: item.label,
+          }))}
+        />
       </Filters>
 
-      {logQuery.isError ? (
-        <FormError>{logQuery.error?.message || 'Request failed'}</FormError>
+      {statusesQuery.isError || logQuery.isError ? (
+        <FormError>{statusesQuery.error?.message || logQuery.error?.message || 'Request failed'}</FormError>
       ) : null}
 
       <ListPanel
         title={
           logQuery.isSuccess
             ? `${total} ${total === 1 ? 'record' : 'records'} (${formatIsoDate(logQuery.data.from)} – ${formatIsoDate(logQuery.data.to)})`
-            : 'Attendance log'
+            : 'Marked Attendance logs'
         }
-        actions={<RefreshButton onClick={() => logQuery.refetch()} fetching={logQuery.isFetching} />}
+        actions={
+          <ToolbarActions>
+            <PanelSearch
+              id="attendance-log-search"
+              name="search"
+              compact
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Name, email, or employee ID"
+              maxLength={100}
+              autoComplete="off"
+              icon={<Icon name="search" size={15} />}
+            />
+            <RefreshButton onClick={() => logQuery.refetch()} fetching={logQuery.isFetching} />
+          </ToolbarActions>
+        }
       >
-        {logQuery.isPending ? <Status>Loading attendance log.</Status> : null}
+        {logQuery.isPending ? <Status>Loading marked attendance logs.</Status> : null}
         {logQuery.isSuccess ? (
           <DataTable
             columns={columns}

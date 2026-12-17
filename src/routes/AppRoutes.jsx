@@ -10,7 +10,6 @@ import DepartmentsPage from '../features/departments/pages/DepartmentsPage'
 import RolesPage from '../features/roles/pages/RolesPage'
 import EmployeesPage from '../features/employees/pages/EmployeesPage'
 import NotificationsPage from '../features/notifications/pages/NotificationsPage'
-import AttendancePage from '../features/attendance/pages/AttendancePage'
 import UnmarkedAttendancePage from '../features/attendance/pages/UnmarkedAttendancePage'
 import AttendanceLogPage from '../features/attendance/pages/AttendanceLogPage'
 import HolidaysPage from '../features/holidays/pages/HolidaysPage'
@@ -44,9 +43,7 @@ export default function AppRoutes() {
           <Route element={<RequirePermission permission={viewPermission('employee')} />}>
             <Route path={routes.employees} element={<EmployeesPage />} />
           </Route>
-          <Route element={<RequirePermission permission={viewPermission('attendance')} />}>
-            <Route path={routes.attendance} element={<AttendancePage />} />
-          </Route>
+          <Route path={routes.attendance} element={<Navigate to={routes.attendanceLog} replace />} />
           <Route element={<RequirePermission permission={viewPermission('unmarked-attendance')} />}>
             <Route path={routes.unmarkedAttendance} element={<UnmarkedAttendancePage />} />
           </Route>
