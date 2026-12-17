@@ -216,11 +216,13 @@ export default function RolesPage() {
         </p>
         <ToolbarActions>
           <RefreshButton onClick={() => rolesQuery.refetch()} fetching={rolesQuery.isFetching} />
+          {/* Temporarily hidden
           {canManage ? (
             <Button type="button" onClick={() => { setFormError(''); setCreating(true) }}>
               Add role
             </Button>
           ) : null}
+          */}
         </ToolbarActions>
       </Toolbar>
 
