@@ -1,4 +1,5 @@
 import { styled } from '@mui/material/styles'
+import { useEffect, useId, useRef, useState } from 'react'
 import Icon from '../Icon'
 import { tokens } from '../../../theme'
 
@@ -7,8 +8,91 @@ const Field = styled('div')({
   flexDirection: 'column',
   gap: 6,
   minWidth: 0,
-  '& label': { fontSize: 13, fontWeight: 600, color: '#374151', minHeight: 20 },
+  '& > label': { fontSize: 13, fontWeight: 600, color: '#374151', minHeight: 20 },
 })
+
+const ControlWrap = styled('div')({
+  position: 'relative',
+})
+
+const Trigger = styled('button', {
+  shouldForwardProp: (prop) => prop !== 'open' && prop !== 'plain',
+})(({ open, plain, disabled }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 8,
+  width: '100%',
+  boxSizing: 'border-box',
+  height: plain ? 22 : 42,
+  minHeight: plain ? 22 : 42,
+  margin: 0,
+  padding: plain ? '0 16px 0 0' : '0 12px',
+  border: plain ? 0 : `1px solid ${open ? tokens.brand : '#e5e7eb'}`,
+  borderRadius: plain ? 0 : 12,
+  background: plain ? 'transparent' : disabled ? '#f9fafb' : '#fff',
+  color: plain ? 'rgba(255, 255, 255, 0.78)' : disabled ? tokens.textMuted : tokens.text,
+  font: 'inherit',
+  fontSize: plain ? 12 : 14,
+  lineHeight: 1.2,
+  textAlign: 'left',
+  cursor: disabled ? 'not-allowed' : 'pointer',
+  '& span': {
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    color: 'inherit',
+  },
+  '& svg': {
+    flexShrink: 0,
+    color: plain ? 'rgba(255, 255, 255, 0.78)' : tokens.textMuted,
+  },
+}))
+
+const Panel = styled('div')({
+  position: 'absolute',
+  zIndex: 30,
+  top: 'calc(100% + 4px)',
+  left: 0,
+  right: 0,
+  maxHeight: 280,
+  display: 'flex',
+  flexDirection: 'column',
+  overflow: 'hidden',
+  border: `1px solid ${tokens.border}`,
+  borderRadius: 12,
+  background: '#fff',
+  boxShadow: '0 8px 24px rgba(15, 23, 42, 0.08)',
+  padding: 6,
+})
+
+const Options = styled('div')({
+  overflowY: 'auto',
+  overflowX: 'hidden',
+  maxHeight: 220,
+  minHeight: 0,
+})
+
+const Option = styled('button', {
+  shouldForwardProp: (prop) => prop !== 'active',
+})(({ active }) => ({
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: 10,
+  width: '100%',
+  margin: 0,
+  padding: '8px 10px',
+  border: 0,
+  borderRadius: 8,
+  background: active ? tokens.brandSoft : 'transparent',
+  color: active ? tokens.brand : tokens.text,
+  font: 'inherit',
+  fontSize: 13,
+  fontWeight: active ? 650 : 500,
+  textAlign: 'left',
+  cursor: 'pointer',
+  '&:hover': { background: tokens.brandSoft },
+}))
 
 const Footer = styled('p')({
   margin: 0,
@@ -18,43 +102,11 @@ const Footer = styled('p')({
   color: tokens.textMuted,
 })
 
-const Control = styled('div')({
-  position: 'relative',
-  display: 'flex',
-  alignItems: 'center',
-  '& select': {
-    width: '100%',
-    boxSizing: 'border-box',
-    appearance: 'none',
-    border: '1px solid #e5e7eb',
-    background: '#fff',
-    borderRadius: 12,
-    height: 42,
-    minHeight: 42,
-    padding: '0 32px 0 12px',
-    font: 'inherit',
-    fontSize: 14,
-    lineHeight: 1.2,
-  },
-  '& svg': {
-    position: 'absolute',
-    right: 10,
-    pointerEvents: 'none',
-    color: tokens.textMuted,
-  },
-})
-
-const Plain = styled(Field)({
-  '& select': {
-    border: 0,
-    background: 'transparent',
-    minHeight: 0,
-    height: 22,
-    padding: '0 16px 0 0',
-    color: 'rgba(255, 255, 255, 0.78)',
-    fontSize: 12,
-  },
-  '& svg': { right: 0, color: 'rgba(255, 255, 255, 0.78)' },
+const Empty = styled('p')({
+  margin: 0,
+  padding: '10px 12px',
+  color: tokens.textSecondary,
+  fontSize: 13,
 })
 
 export default function Select({
@@ -62,32 +114,83 @@ export default function Select({
   label,
   value,
   onChange,
-  options,
+  options = [],
   variant = 'default',
   hint,
   compact = false,
+  disabled = false,
   'aria-label': ariaLabel,
 }) {
-  const Root = variant === 'plain' ? Plain : Field
+  const generatedId = useId()
+  const fieldId = id ?? generatedId
+  const rootRef = useRef(null)
+  const [open, setOpen] = useState(false)
+  const plain = variant === 'plain'
+  const selected = options.find((option) => option.value === value)
+  const displayLabel = selected?.label ?? ''
+
+  useEffect(() => {
+    if (!open) return undefined
+    function onPointerDown(event) {
+      if (!rootRef.current?.contains(event.target)) setOpen(false)
+    }
+    function onKeyDown(event) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  function choose(next) {
+    onChange(next)
+    setOpen(false)
+  }
+
   return (
-    <Root>
-      {label ? <label htmlFor={id}>{label}</label> : compact ? null : <label aria-hidden="true">&nbsp;</label>}
-      <Control>
-        <select
-          id={id}
-          value={value}
+    <Field ref={rootRef}>
+      {label ? <label htmlFor={fieldId}>{label}</label> : compact || plain ? null : <label aria-hidden="true">&nbsp;</label>}
+      <ControlWrap>
+        <Trigger
+          id={fieldId}
+          type="button"
+          open={open}
+          plain={plain}
+          disabled={disabled}
+          aria-haspopup="listbox"
+          aria-expanded={open}
           aria-label={label ? undefined : ariaLabel}
-          onChange={(event) => onChange(event.target.value)}
+          onClick={() => {
+            if (!disabled) setOpen((current) => !current)
+          }}
         >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-        <Icon name="chevron-down" size={14} />
-      </Control>
-      {variant === 'plain' || compact ? null : <Footer>{hint || '\u00A0'}</Footer>}
-    </Root>
+          <span>{displayLabel}</span>
+          <Icon name="chevron-down" size={14} />
+        </Trigger>
+        {open ? (
+          <Panel role="listbox" aria-labelledby={label ? fieldId : undefined}>
+            <Options>
+              {options.length === 0 ? <Empty>No options</Empty> : null}
+              {options.map((option) => (
+                <Option
+                  key={option.value}
+                  type="button"
+                  role="option"
+                  active={option.value === value}
+                  aria-selected={option.value === value}
+                  onClick={() => choose(option.value)}
+                >
+                  {option.label}
+                </Option>
+              ))}
+            </Options>
+          </Panel>
+        ) : null}
+      </ControlWrap>
+      {plain || compact ? null : <Footer>{hint || '\u00A0'}</Footer>}
+    </Field>
   )
 }
