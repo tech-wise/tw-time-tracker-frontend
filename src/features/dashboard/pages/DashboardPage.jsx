@@ -65,9 +65,9 @@ function formatPercent(value) {
 }
 
 const INSIGHT_CARDS = [
-  { metric: 'arrival', label: 'Average arrival', valueKey: 'averageArrivalMinutes', seriesKey: 'averageArrivalMinutes', kind: 'time' },
-  { metric: 'departure', label: 'Average departure', valueKey: 'averageDepartureMinutes', seriesKey: 'averageDepartureMinutes', kind: 'time' },
-  { metric: 'duration', label: 'Average office duration', valueKey: 'averageDurationMinutes', seriesKey: 'averageDurationMinutes', kind: 'duration' },
+  { metric: 'arrival', label: 'Usual arrival', valueKey: 'averageArrivalMinutes', seriesKey: 'averageArrivalMinutes', kind: 'time' },
+  { metric: 'departure', label: 'Usual departure', valueKey: 'averageDepartureMinutes', seriesKey: 'averageDepartureMinutes', kind: 'time' },
+  { metric: 'duration', label: 'Usual office duration', valueKey: 'averageDurationMinutes', seriesKey: 'averageDurationMinutes', kind: 'duration' },
 ]
 
 function formatMinutesClock(total) {
@@ -500,7 +500,7 @@ export default function DashboardPage() {
       },
       { key: 'designation', header: 'Designation', render: (row) => row.designation || '—' },
       { key: 'department', header: 'Department', render: (row) => row.departmentName || '—' },
-      { key: 'value', header: 'Average', render: (row) => row.valueLabel || '—' },
+      { key: 'value', header: 'Usual', render: (row) => row.valueLabel || '—' },
     ],
     [],
   )
@@ -688,7 +688,7 @@ export default function DashboardPage() {
         <SectionHead>
           <div>
             <h2>Key insights</h2>
-            <p>{insightHint || 'Average arrival, departure, and time in office.'}</p>
+            <p>{insightHint || 'Usual arrival, departure, and time in office.'}</p>
           </div>
           <FilterBlock>
             <Select
