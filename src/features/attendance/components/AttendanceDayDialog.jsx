@@ -22,8 +22,11 @@ import {
   todayInZone,
   unmarkedEditDeadline,
 } from '../format'
+import EmployeeExceptionsSection from '../../employees/components/EmployeeExceptionsSection'
 import { exceptionIsActiveOn } from '../../employees/labels'
 import { listEmployeeExceptions } from '../../employees/services/employeeApi'
+import { useAuth } from '../../auth/hooks/useAuth'
+import { hasPermission } from '../../auth/permissions'
 import {
   addAttendanceComment,
   deleteAttendanceComment,
@@ -51,7 +54,7 @@ const Intro = styled('p')({
 const RangeFilters = styled('div')({
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-  gap: 12,
+  gap: tokens.fieldGap,
   alignItems: 'start',
 })
 
@@ -202,6 +205,8 @@ function inclusiveDays(from, to) {
 }
 
 export default function AttendanceDayDialog({ employee, date, statuses, canManage, onClose }) {
+  const { user } = useAuth()
+  const canManageEmployees = hasPermission(user, 'employees.manage')
   const dispatch = useDispatchDialog()
   const queryClient = useQueryClient()
   const durationOptions = useMemo(() => attendanceLogDurationOptions(todayInZone()), [])
@@ -217,6 +222,10 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
       ? `Choose a range of at most ${MAX_RANGE_DAYS} days.`
       : ''
   const rangeError = rangeOrderError || rangeSpanError
+  const exceptionsQuery = useQuery({
+    queryKey: queryKeys.employeeExceptions(employee.id),
+    queryFn: () => listEmployeeExceptions(employee.id),
+  })
   const historyQuery = useQuery({
     queryKey: queryKeys.employeeAttendance(employee.id, { from, to }),
     queryFn: () => listEmployeeAttendance(employee.id, { from, to }),
@@ -246,6 +255,11 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
     await queryClient.invalidateQueries({ queryKey: ['attendance'] })
   }
 
+  async function refreshExceptions(message) {
+    await queryClient.invalidateQueries({ queryKey: queryKeys.employeeExceptions(employee.id) })
+    if (message) dispatch.success(message)
+  }
+
   return (
     <Stack>
       <Intro>
@@ -254,43 +268,14 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
         {employee.department?.name ? ` · ${employee.department.name}` : ''}
       </Intro>
 
-      <RangeFilters>
-        <Select
-          id="attendance-history-duration"
-          label="Duration"
-          value={duration}
-          onChange={changeDuration}
-          options={durationOptions.map((option) => ({ value: option.value, label: option.label }))}
-        />
-        {isCustom ? (
-          <>
-            <Input
-              id="attendance-history-from"
-              name="from"
-              label="From"
-              type="date"
-              value={from}
-              onChange={(event) => setFrom(event.target.value)}
-            />
-            <Input
-              id="attendance-history-to"
-              name="to"
-              label="To"
-              type="date"
-              value={to}
-              onChange={(event) => setTo(event.target.value)}
-            />
-          </>
-        ) : null}
-      </RangeFilters>
-      {rangeError ? <ErrorText>{rangeError}</ErrorText> : null}
-
-      {historyQuery.isLoading ? <Status>Loading attendance.</Status> : null}
-      {historyQuery.isError ? <ErrorText>{historyQuery.error.message || 'Could not load attendance'}</ErrorText> : null}
-
-      {historyQuery.data ? (
-        <AttendanceHistory history={historyQuery.data} statuses={statuses} />
-      ) : null}
+      <EmployeeExceptionsSection
+        employeeId={employee.id}
+        items={exceptionsQuery.data ?? []}
+        loading={exceptionsQuery.isPending}
+        error={exceptionsQuery.error}
+        canManage={canManageEmployees}
+        onChanged={refreshExceptions}
+      />
 
       <AttendanceMarkForm
         key={`${employee.id}-${date}-${mark?.updatedAt ?? 'empty'}-${mark?.status ?? ''}-${statuses.length}`}
@@ -316,6 +301,43 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
         error={commentsQuery.isError ? commentsQuery.error.message : ''}
         onChanged={refresh}
       />
+
+      <Section>
+        <h3 style={{ fontSize: '16px' }}>Attendance history</h3>
+        <RangeFilters>
+          <Select
+            id="attendance-history-duration"
+            label="Duration"
+            value={duration}
+            onChange={changeDuration}
+            options={durationOptions.map((option) => ({ value: option.value, label: option.label }))}
+          />
+          {isCustom ? (
+            <>
+              <Input
+                id="attendance-history-from"
+                name="from"
+                label="From"
+                type="date"
+                value={from}
+                onChange={(event) => setFrom(event.target.value)}
+              />
+              <Input
+                id="attendance-history-to"
+                name="to"
+                label="To"
+                type="date"
+                value={to}
+                onChange={(event) => setTo(event.target.value)}
+              />
+            </>
+          ) : null}
+        </RangeFilters>
+        {rangeError ? <ErrorText>{rangeError}</ErrorText> : null}
+        {historyQuery.isLoading ? <Status>Loading attendance.</Status> : null}
+        {historyQuery.isError ? <ErrorText>{historyQuery.error.message || 'Could not load attendance'}</ErrorText> : null}
+        {historyQuery.data ? <AttendanceHistory history={historyQuery.data} statuses={statuses} /> : null}
+      </Section>
     </Stack>
   )
 }
@@ -466,7 +488,7 @@ function MarkFormFields({ employeeId, date, mark, statuses, canManage, exception
   if (!editable) {
     return (
       <Section>
-        {onDateChange ? <h3 style={{ fontSize: '16px' }}>Marked attendance</h3> : null}
+        <h3 style={{ fontSize: '16px' }}>Marked attendance</h3>
         {onDateChange ? (
           <Input
             id="attendance-mark-date"
@@ -478,7 +500,7 @@ function MarkFormFields({ employeeId, date, mark, statuses, canManage, exception
             onChange={(event) => onDateChange(event.target.value)}
           />
         ) : (
-          <h3>{formatIsoDate(date)}</h3>
+          <Intro>{formatIsoDate(date)}</Intro>
         )}
         <Intro>
           {mark
@@ -496,7 +518,7 @@ function MarkFormFields({ employeeId, date, mark, statuses, canManage, exception
 
   return (
     <Section as="form" onSubmit={handleSave}>
-      {onDateChange ? <h3 style={{ fontSize: '16px' }}>Marked attendance</h3> : null}
+      <h3 style={{ fontSize: '16px' }}>Marked attendance</h3>
       {onDateChange ? (
         <Input
           id="attendance-mark-date"
@@ -508,7 +530,7 @@ function MarkFormFields({ employeeId, date, mark, statuses, canManage, exception
           onChange={(event) => onDateChange(event.target.value)}
         />
       ) : (
-        <h3>{formatIsoDate(date)}</h3>
+        <Intro>{formatIsoDate(date)}</Intro>
       )}
       <Intro>
         {allowEmptyTimes
