@@ -54,15 +54,8 @@ const MIX_COLORS = {
 }
 
 function cardHint(card) {
-  if (card.key === 'total') {
-    return card.count === 1 ? 'active employee' : 'active employees'
-  }
-  const people = card.people ?? 0
-  const peopleLabel = people === 1 ? '1 person' : `${people} people`
-  if (card.key === 'unknown') {
-    return card.label === 'Unknown status' ? peopleLabel : `${peopleLabel} with unmarked days`
-  }
-  return peopleLabel
+  if (card.key === 'total') return 'Active roster'
+  return null
 }
 
 function formatPercent(value) {
@@ -505,7 +498,7 @@ export default function DashboardPage() {
         <SectionHead>
           <div>
             <h2>Attendance overview</h2>
-            <p>{rangeHint || 'Mark counts for the selected period.'}</p>
+            <p>{rangeHint || 'Counts for the selected period.'}</p>
           </div>
           <FilterBlock>
             <Select
@@ -600,8 +593,6 @@ export default function DashboardPage() {
                     label={card.label}
                     value={card.count}
                     hint={cardHint(card)}
-                    delta={card.delta}
-                    invertDelta={card.key === 'late' || card.key === 'unknown' || card.key === 'on_leave'}
                     tone={CARD_TONES[card.key] ?? 'default'}
                     onClick={() =>
                       setCardDialog({
