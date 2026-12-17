@@ -3,18 +3,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
-import Icon from '../../../components/common/Icon'
-import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
-import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
+import RefreshButton from '../../../components/common/RefreshButton'
 import Select from '../../../components/common/Select'
-import DataTable from '../../../components/data-display/DataTable'
+import ListPanel from '../../../components/data-display/ListPanel'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { useAuth } from '../../auth/hooks/useAuth'
+import { hasPermission } from '../../auth/permissions'
 import { formatIsoDate, todayInZone } from '../../attendance/format'
-import { deleteHoliday, fieldErrors, hasPermission, listHolidays, upsertHoliday } from '../services/holidaysApi'
+import HolidayForm from '../components/HolidayForm'
+import HolidayTable from '../components/HolidayTable'
+import { deleteHoliday, fieldErrors, listHolidays, upsertHoliday } from '../services/holidaysApi'
 
 const Page = styled('section')({
   display: 'flex',
@@ -22,40 +23,23 @@ const Page = styled('section')({
   gap: 14,
 })
 
-const Toolbar = styled('div')({
+const TopBar = styled('div')({
   display: 'flex',
   alignItems: 'flex-end',
   justifyContent: 'space-between',
   gap: 12,
   flexWrap: 'wrap',
-  width: '100%',
-})
-
-const Actions = styled('div')({
-  display: 'flex',
-  alignItems: 'flex-end',
-  gap: 16,
-  flexWrap: 'wrap',
-  marginLeft: 'auto',
 })
 
 const YearField = styled('div')({
-  width: 120,
+  width: 160,
   flex: '0 0 auto',
-})
-
-const PrimaryActions = styled(ToolbarActions)({
-  height: 42,
-  paddingLeft: 16,
-  borderLeft: `1px solid ${tokens.border}`,
 })
 
 const Status = styled('p')({
   margin: 0,
-  paddingBottom: 10,
   color: tokens.textSecondary,
   fontSize: 13,
-  lineHeight: 1.3,
 })
 
 const FormError = styled('p')({
@@ -64,50 +48,19 @@ const FormError = styled('p')({
   fontSize: 13,
 })
 
-const Form = styled('form')({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 12,
-  maxWidth: 420,
-})
-
-const FormActions = styled('div')({
-  display: 'flex',
-  justifyContent: 'flex-end',
-  gap: 10,
-})
-
-const RowActions = styled('span')({
-  display: 'flex',
-  alignItems: 'center',
-  gap: 4,
-  '& button': {
-    display: 'grid',
-    placeItems: 'center',
-    width: 32,
-    height: 32,
-    border: 0,
-    borderRadius: 8,
-    background: 'transparent',
-    padding: 0,
-    color: tokens.brand,
-    cursor: 'pointer',
-    '&:hover': { background: tokens.brandSoft },
-  },
-})
-
-const DeleteAction = styled('button')({
-  color: `${tokens.red} !important`,
-  '&:hover': { background: `${tokens.redSoft} !important` },
-})
-
 const Confirm = styled('div')({
   display: 'flex',
   flexDirection: 'column',
   gap: 14,
   maxWidth: 460,
-  '& p': { color: tokens.textSecondary, fontSize: 14, lineHeight: 1.5, margin: 0 },
+  '& p': { margin: 0, color: tokens.textSecondary, fontSize: 14, lineHeight: 1.5 },
   '& strong': { color: tokens.text },
+})
+
+const ConfirmActions = styled('div')({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  gap: 10,
 })
 
 function yearBounds(year) {
@@ -132,8 +85,6 @@ export default function HolidaysPage() {
   const [removing, setRemoving] = useState(null)
   const [formError, setFormError] = useState('')
   const [deleteError, setDeleteError] = useState('')
-  const [date, setDate] = useState('')
-  const [name, setName] = useState('')
 
   const range = useMemo(() => yearBounds(year), [year])
 
@@ -149,7 +100,7 @@ export default function HolidaysPage() {
       await queryClient.invalidateQueries({ queryKey: ['holidays'] })
       setEditing(null)
       setFormError('')
-      dispatch.success(result.message || 'Holiday saved.')
+      dispatch.success(result.message || 'Updated successfully.')
     },
   })
 
@@ -167,15 +118,11 @@ export default function HolidaysPage() {
 
   function openCreate() {
     setFormError('')
-    setDate(`${year}-01-01`)
-    setName('')
     setEditing({ mode: 'create' })
   }
 
   function openEdit(holiday) {
     setFormError('')
-    setDate(holiday.date)
-    setName(holiday.name)
     setEditing({ mode: 'edit', holiday })
   }
 
@@ -184,11 +131,10 @@ export default function HolidaysPage() {
     setRemoving(holiday)
   }
 
-  async function handleSave(event) {
-    event.preventDefault()
+  async function handleSave(payload) {
     setFormError('')
     try {
-      await saveMutation.mutateAsync({ date, name: name.trim() })
+      await saveMutation.mutateAsync(payload)
     } catch (error) {
       const fields = error instanceof ApiError ? fieldErrors(error) : {}
       setFormError(fields.date || fields.name || error.message || 'Could not save the holiday')
@@ -207,71 +153,41 @@ export default function HolidaysPage() {
     }
   }
 
-  const columns = [
-    {
-      key: 'date',
-      header: 'Date',
-      width: '140px',
-      render: (row) => formatIsoDate(row.date),
-    },
-    { key: 'name', header: 'Name', render: (row) => row.name },
-    ...(canManage
-      ? [
-          {
-            key: 'actions',
-            header: 'Action',
-            width: '110px',
-            render: (row) => (
-              <RowActions>
-                <button type="button" aria-label={`Edit ${row.name}`} onClick={() => openEdit(row)}>
-                  <Icon name="edit" size={20} />
-                </button>
-                <DeleteAction type="button" aria-label={`Delete ${row.name}`} onClick={() => openDelete(row)}>
-                  <Icon name="trash" size={20} />
-                </DeleteAction>
-              </RowActions>
-            ),
-          },
-        ]
-      : []),
-  ]
+  const title = holidaysQuery.isSuccess
+    ? `${holidays.length} ${holidays.length === 1 ? 'holiday' : 'holidays'} in ${year}`
+    : 'Holidays'
 
   return (
     <Page>
-      <Toolbar>
-        <Status>
-          {holidaysQuery.isSuccess
-            ? `${holidays.length} ${holidays.length === 1 ? 'holiday' : 'holidays'} in ${year}`
-            : 'Company holidays'}
-        </Status>
-        <Actions>
-          <YearField>
-            <Select id="holidays-year" label="Year" compact value={year} onChange={setYear} options={yearOptions} />
-          </YearField>
-          <PrimaryActions>
-            <RefreshButton onClick={() => holidaysQuery.refetch()} fetching={holidaysQuery.isFetching} />
-            {canManage ? (
-              <Button type="button" onClick={openCreate}>
-                Add holiday
-              </Button>
-            ) : null}
-          </PrimaryActions>
-        </Actions>
-      </Toolbar>
+      <TopBar>
+        <YearField>
+          <Select id="holidays-year" label="Year" compact value={year} onChange={setYear} options={yearOptions} />
+        </YearField>
+        {canManage ? (
+          <Button type="button" onClick={openCreate}>
+            Add holiday
+          </Button>
+        ) : null}
+      </TopBar>
 
-      {holidaysQuery.isPending ? <Status>Loading holidays.</Status> : null}
       {holidaysQuery.isError ? (
         <FormError>{holidaysQuery.error.message || 'Could not load holidays'}</FormError>
       ) : null}
-      {holidaysQuery.isSuccess ? (
-        <DataTable
-          columns={columns}
-          rows={holidays}
-          getRowKey={(row) => row.id}
-          emptyLabel="No holidays in this year."
-          minWidth="520px"
-        />
-      ) : null}
+
+      <ListPanel
+        title={title}
+        actions={<RefreshButton onClick={() => holidaysQuery.refetch()} fetching={holidaysQuery.isFetching} />}
+      >
+        {holidaysQuery.isPending ? <Status>Loading holidays.</Status> : null}
+        {holidaysQuery.isSuccess ? (
+          <HolidayTable
+            holidays={holidays}
+            canManage={canManage}
+            onEdit={openEdit}
+            onDelete={openDelete}
+          />
+        ) : null}
+      </ListPanel>
 
       <Modal
         open={Boolean(editing)}
@@ -283,43 +199,18 @@ export default function HolidaysPage() {
         }}
       >
         {editing ? (
-          <Form onSubmit={handleSave}>
-            <Input
-              id="holiday-date"
-              label="Date"
-              type="date"
-              value={date}
-              required
-              disabled={editing.mode === 'edit'}
-              onChange={(event) => setDate(event.target.value)}
-            />
-            <Input
-              id="holiday-name"
-              label="Name"
-              value={name}
-              required
-              maxLength={120}
-              placeholder="Independence Day"
-              onChange={(event) => setName(event.target.value)}
-            />
-            {formError ? <FormError>{formError}</FormError> : null}
-            <FormActions>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  setEditing(null)
-                  setFormError('')
-                }}
-                disabled={saveMutation.isPending}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={saveMutation.isPending || !date || !name.trim()}>
-                {saveMutation.isPending ? 'Saving' : 'Save'}
-              </Button>
-            </FormActions>
-          </Form>
+          <HolidayForm
+            key={editing.holiday?.id ?? `new-${year}`}
+            holiday={editing.mode === 'edit' ? editing.holiday : null}
+            defaultDate={`${year}-01-01`}
+            submitting={saveMutation.isPending}
+            serverError={formError}
+            onSubmit={handleSave}
+            onCancel={() => {
+              setEditing(null)
+              setFormError('')
+            }}
+          />
         ) : null}
       </Modal>
 
@@ -338,7 +229,7 @@ export default function HolidaysPage() {
               Delete <strong>{removing.name}</strong> on {formatIsoDate(removing.date)}?
             </p>
             {deleteError ? <FormError>{deleteError}</FormError> : null}
-            <FormActions>
+            <ConfirmActions>
               <Button
                 type="button"
                 variant="secondary"
@@ -353,7 +244,7 @@ export default function HolidaysPage() {
               <Button type="button" variant="danger" onClick={handleDelete} disabled={deleteMutation.isPending}>
                 {deleteMutation.isPending ? 'Deleting' : 'Delete'}
               </Button>
-            </FormActions>
+            </ConfirmActions>
           </Confirm>
         ) : null}
       </Modal>

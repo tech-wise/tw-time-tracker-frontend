@@ -450,6 +450,8 @@ export default function DashboardPage() {
   const extraDaysCard = (summaryQuery.data?.cards ?? []).find((card) => card.key === 'extra_days')
   const mix = summaryQuery.data?.mix ?? []
   const extraDays = summaryQuery.data?.extraDays
+  // Extra days is weekend/holiday work — omit for a single weekday (e.g. Today).
+  const showExtraDays = extraDays != null
   const insights = insightsQuery.data
   const summaryLoading = cardReady && summaryQuery.isPending && !summaryQuery.data
   const summaryRefreshing = cardReady && summaryQuery.isFetching && Boolean(summaryQuery.data)
@@ -510,7 +512,7 @@ export default function DashboardPage() {
       <Section aria-label="Attendance summary">
         <SectionHead>
           <div>
-            <h2>Attendance overview</h2>
+            <h2 style={{ fontSize: '17px' }}>Attendance overview</h2>
             <p>{rangeHint || 'Counts for the selected period.'}</p>
           </div>
           <FilterBlock>
@@ -620,7 +622,7 @@ export default function DashboardPage() {
                 </GridCell>
               ))}
 
-              <GridCell span={3} spanTablet={2}>
+              <GridCell span={showExtraDays ? 3 : 6} spanTablet={showExtraDays ? 2 : 4}>
                 <Panel>
                   <PanelTitle>
                     <h3>Attendance mix</h3>
@@ -649,36 +651,38 @@ export default function DashboardPage() {
                 </Panel>
               </GridCell>
 
-              <GridCell span={3} spanTablet={2}>
-                <Panel>
-                  <PanelTitle>
-                    <h3>
-                      Extra days
-                      {extraDaysCard != null ? <Muted> · {extraDaysCard.count}</Muted> : null}
-                    </h3>
-                    <span>{rangeHint || 'Selected period'}</span>
-                  </PanelTitle>
-                  {(extraDays?.items?.length ?? 0) === 0 ? (
-                    <Status>No weekend or holiday work in this period.</Status>
-                  ) : (
-                    <AwayList>
-                      {extraDays.items.map((row) => (
-                        <ExtraItem key={`${row.id}-${row.date}`}>
-                          <div>
-                            <Name>{employeeName(row)}</Name>
-                            <Muted>
-                              {' '}
-                              · {row.date ? formatIsoDate(row.date) : '—'}
-                              {row.detail ? ` · ${row.detail}` : ''}
-                            </Muted>
-                          </div>
-                          <Badge tone="extra">Extra</Badge>
-                        </ExtraItem>
-                      ))}
-                    </AwayList>
-                  )}
-                </Panel>
-              </GridCell>
+              {showExtraDays ? (
+                <GridCell span={3} spanTablet={2}>
+                  <Panel>
+                    <PanelTitle>
+                      <h3>
+                        Extra days
+                        {extraDaysCard != null ? <Muted> · {extraDaysCard.count}</Muted> : null}
+                      </h3>
+                      <span>{rangeHint || 'Selected period'}</span>
+                    </PanelTitle>
+                    {(extraDays?.items?.length ?? 0) === 0 ? (
+                      <Status>No weekend or holiday work in this period.</Status>
+                    ) : (
+                      <AwayList>
+                        {extraDays.items.map((row) => (
+                          <ExtraItem key={`${row.id}-${row.date}`}>
+                            <div>
+                              <Name>{employeeName(row)}</Name>
+                              <Muted>
+                                {' '}
+                                · {row.date ? formatIsoDate(row.date) : '—'}
+                                {row.detail ? ` · ${row.detail}` : ''}
+                              </Muted>
+                            </div>
+                            <Badge tone="extra">Extra</Badge>
+                          </ExtraItem>
+                        ))}
+                      </AwayList>
+                    )}
+                  </Panel>
+                </GridCell>
+              ) : null}
             </OverviewGrid>
           </SectionBody>
         ) : null}
@@ -687,7 +691,7 @@ export default function DashboardPage() {
       <Section aria-label="Key insights">
         <SectionHead>
           <div>
-            <h2>Key insights</h2>
+            <h2 style={{ fontSize: '17px' }}>Key insights</h2>
             <p>{insightHint || 'Usual arrival, departure, and time in office.'}</p>
           </div>
           <FilterBlock>

@@ -24,17 +24,17 @@ export const tokens = {
     'radial-gradient(circle at 90% 90%, rgba(30, 148, 210, 0.45), transparent 32%)',
     'linear-gradient(165deg, #0c4d90 0%, #1460ac 48%, #0a3a72 100%)',
   ].join(', '),
-  // One continuous wash behind top bar + sidebar (L-shaped chrome).
+  // Top header wash (blue). Sidebar uses `nav` so the two stay distinct.
   chrome: [
-    'radial-gradient(circle at 10% 0%, rgba(50, 196, 235, 0.42), transparent 28%)',
-    'radial-gradient(ellipse 42% 200% at 100% 0%, rgba(50, 196, 235, 0.55), transparent 58%)',
-    'radial-gradient(circle at 88% 100%, rgba(30, 148, 210, 0.42), transparent 34%)',
-    'linear-gradient(165deg, #0c4d90 0%, #1460ac 48%, #0a3a72 100%)',
+    'radial-gradient(ellipse 36% 220% at 100% 50%, rgba(50, 196, 235, 0.55), transparent 72%)',
+    'linear-gradient(90deg, #1460ac 0%, #1460ac 58%, #1e94d2 100%)',
   ].join(', '),
   brandBar: [
     'radial-gradient(ellipse 36% 220% at 100% 50%, rgba(50, 196, 235, 0.95), transparent 72%)',
     'linear-gradient(90deg, #1460ac 0%, #1460ac 58%, #1e94d2 100%)',
   ].join(', '),
+  // Dark gray sidebar / mobile drawer (solid so it matches on every screen size).
+  nav: '#212732',
 }
 
 export const avatarTones = {

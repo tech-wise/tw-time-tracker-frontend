@@ -5,7 +5,8 @@ import { useDispatchDialog } from '../../../components/common/DispatchDialog/use
 import Button from '../../../components/common/Button'
 import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
-import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
+import RefreshButton from '../../../components/common/RefreshButton'
+import ListPanel from '../../../components/data-display/ListPanel'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
@@ -36,15 +37,8 @@ const Page = styled('section')({
   gap: 14,
 })
 
-const Toolbar = styled('div')({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 12,
-  '& p': { color: tokens.textSecondary, fontSize: 13 },
-})
-
 const Status = styled('p')({
+  margin: 0,
   color: tokens.textSecondary,
   fontSize: 13,
 })
@@ -206,31 +200,27 @@ export default function RolesPage() {
     }
   }
 
+  const title = rolesQuery.isSuccess
+    ? `${roles.length} ${roles.length === 1 ? 'role' : 'roles'}`
+    : 'Roles'
+
   return (
     <Page>
-      <Toolbar>
-        <p>
-          {rolesQuery.isSuccess
-            ? `${roles.length} ${roles.length === 1 ? 'role' : 'roles'}`
-            : 'Roles'}
-        </p>
-        <ToolbarActions>
-          <RefreshButton onClick={() => rolesQuery.refetch()} fetching={rolesQuery.isFetching} />
-          {canManage ? (
-            <Button type="button" onClick={() => { setFormError(''); setCreating(true) }}>
-              Add role
-            </Button>
-          ) : null}
-        </ToolbarActions>
-      </Toolbar>
+      {/* Temporarily hidden Add role button above the list panel */}
 
-      {rolesQuery.isPending ? <Status>Loading roles.</Status> : null}
       {rolesQuery.isError ? (
         <FormError>{rolesQuery.error.message || 'Could not load roles'}</FormError>
       ) : null}
-      {rolesQuery.isSuccess ? (
-        <RoleTable roles={roles} onEdit={openEdit} onDelete={(role) => { setDeleteError(''); setRemoving(role) }} canDelete={canManage} showActions={showActions} />
-      ) : null}
+
+      <ListPanel
+        title={title}
+        actions={<RefreshButton onClick={() => rolesQuery.refetch()} fetching={rolesQuery.isFetching} />}
+      >
+        {rolesQuery.isPending ? <Status>Loading roles.</Status> : null}
+        {rolesQuery.isSuccess ? (
+          <RoleTable roles={roles} onEdit={openEdit} onDelete={(role) => { setDeleteError(''); setRemoving(role) }} canDelete={canManage} showActions={showActions} />
+        ) : null}
+      </ListPanel>
 
       <Modal open={Boolean(editingId)} title="Edit role" onClose={closeEdit}>
         {roleQuery.isPending || (canReadPermissions && !permissionsQuery.isFetched) ? <Status>Loading role.</Status> : null}

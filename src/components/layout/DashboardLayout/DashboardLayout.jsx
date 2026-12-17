@@ -19,7 +19,10 @@ const Shell = styled('div')({
 
 const Chrome = styled('div')({
   position: 'absolute',
-  inset: 0,
+  top: 0,
+  left: 0,
+  right: 0,
+  height: 'var(--topbar-height, 76px)',
   zIndex: 0,
   pointerEvents: 'none',
   background: tokens.chrome,

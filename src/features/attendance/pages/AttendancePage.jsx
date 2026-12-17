@@ -5,7 +5,8 @@ import Button from '../../../components/common/Button'
 import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
-import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
+import RefreshButton from '../../../components/common/RefreshButton'
+import ListPanel from '../../../components/data-display/ListPanel'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { hasPermission } from '../../auth/permissions'
@@ -39,15 +40,6 @@ const Filters = styled('div')({
   '@media (max-width: 560px)': {
     '& > *': { flex: '1 1 100%', minWidth: 0 },
   },
-})
-
-const Toolbar = styled('div')({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 12,
-  width: '100%',
-  '& p': { margin: 0, color: tokens.textSecondary, fontSize: 13 },
 })
 
 const Status = styled('p')({
@@ -218,33 +210,30 @@ export default function AttendancePage() {
         <FormError>{statusesQuery.error?.message || dailyQuery.error?.message || 'Request failed'}</FormError>
       ) : null}
 
-      <Toolbar>
-        <p>
-          {dailyQuery.isSuccess
+      <ListPanel
+        title={
+          dailyQuery.isSuccess
             ? `${total} ${total === 1 ? 'employee' : 'employees'} on ${formatIsoDate(dailyQuery.data.date)}`
-            : 'Attendance'}
-        </p>
-        <ToolbarActions>
-          <RefreshButton onClick={() => dailyQuery.refetch()} fetching={dailyQuery.isFetching} />
-        </ToolbarActions>
-      </Toolbar>
-
-      {dailyQuery.isPending ? <Status>Loading attendance.</Status> : null}
-      {dailyQuery.isSuccess ? <AttendanceTable rows={rows} onSelect={setSelected} /> : null}
-
-      {total > PAGE_SIZE ? (
-        <Pager>
-          <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current - 1)} disabled={page <= 1}>
-            Previous
-          </Button>
-          <span>
-            Page {page} of {pageCount}
-          </span>
-          <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current + 1)} disabled={page >= pageCount}>
-            Next
-          </Button>
-        </Pager>
-      ) : null}
+            : 'Attendance'
+        }
+        actions={<RefreshButton onClick={() => dailyQuery.refetch()} fetching={dailyQuery.isFetching} />}
+      >
+        {dailyQuery.isPending ? <Status>Loading attendance.</Status> : null}
+        {dailyQuery.isSuccess ? <AttendanceTable rows={rows} onSelect={setSelected} /> : null}
+        {total > PAGE_SIZE ? (
+          <Pager>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current - 1)} disabled={page <= 1}>
+              Previous
+            </Button>
+            <span>
+              Page {page} of {pageCount}
+            </span>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current + 1)} disabled={page >= pageCount}>
+              Next
+            </Button>
+          </Pager>
+        ) : null}
+      </ListPanel>
 
       <Modal
         open={Boolean(selected)}

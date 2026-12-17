@@ -4,7 +4,8 @@ import { useState } from 'react'
 import Button from '../../../components/common/Button'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Modal from '../../../components/common/Modal'
-import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
+import RefreshButton from '../../../components/common/RefreshButton'
+import ListPanel, { ListTopBar } from '../../../components/data-display/ListPanel'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
@@ -26,15 +27,8 @@ const Page = styled('section')({
   gap: 14,
 })
 
-const Toolbar = styled('div')({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 12,
-  '& p': { color: tokens.textSecondary, fontSize: 13 },
-})
-
 const Status = styled('p')({
+  margin: 0,
   color: tokens.textSecondary,
   fontSize: 13,
 })
@@ -135,35 +129,41 @@ export default function DepartmentsPage() {
     }
   }
 
+  const title = departmentsQuery.isSuccess
+    ? `${departments.length} ${departments.length === 1 ? 'department' : 'departments'}`
+    : 'Departments'
+
   return (
     <Page>
-      <Toolbar>
-        <p>
-          {departmentsQuery.isSuccess
-            ? `${departments.length} ${departments.length === 1 ? 'department' : 'departments'}`
-            : 'Departments'}
-        </p>
-        <ToolbarActions>
+      {canManage ? (
+        <ListTopBar>
+          <Button onClick={openCreate}>Add department</Button>
+        </ListTopBar>
+      ) : null}
+
+      {departmentsQuery.isError ? (
+        <FormError>{departmentsQuery.error.message || 'Could not load departments'}</FormError>
+      ) : null}
+
+      <ListPanel
+        title={title}
+        actions={
           <RefreshButton
             onClick={() => departmentsQuery.refetch()}
             fetching={departmentsQuery.isFetching}
           />
-          {canManage ? <Button onClick={openCreate}>Add department</Button> : null}
-        </ToolbarActions>
-      </Toolbar>
-
-      {departmentsQuery.isPending ? <Status>Loading departments.</Status> : null}
-      {departmentsQuery.isError ? (
-        <FormError>{departmentsQuery.error.message || 'Could not load departments'}</FormError>
-      ) : null}
-      {departmentsQuery.isSuccess ? (
-        <DepartmentTable
-          departments={departments}
-          canManage={canManage}
-          onEdit={openEdit}
-          onDelete={openDelete}
-        />
-      ) : null}
+        }
+      >
+        {departmentsQuery.isPending ? <Status>Loading departments.</Status> : null}
+        {departmentsQuery.isSuccess ? (
+          <DepartmentTable
+            departments={departments}
+            canManage={canManage}
+            onEdit={openEdit}
+            onDelete={openDelete}
+          />
+        ) : null}
+      </ListPanel>
 
       <Modal
         open={Boolean(editing)}

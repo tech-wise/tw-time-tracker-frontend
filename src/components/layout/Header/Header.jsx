@@ -1,6 +1,6 @@
 import { styled } from '@mui/material/styles'
 import { useLocation } from 'react-router-dom'
-import appLogo from '../../../assets/images/logo.svg'
+import appLogo from '../../../assets/images/finallogo.svg'
 import companyLogo from '../../../assets/images/tw_logo.svg'
 import { useAuth } from '../../../features/auth/hooks/useAuth'
 import { tokens } from '../../../theme'
@@ -35,11 +35,9 @@ const AppMark = styled('img')({
   width: 42,
   height: 42,
   flex: 'none',
-  borderRadius: 12,
-  objectFit: 'cover',
-  background: '#fff',
-  boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.28)',
-  '@media (max-width: 960px)': { width: 36, height: 36, borderRadius: 10 },
+  objectFit: 'contain',
+  background: 'transparent',
+  '@media (max-width: 960px)': { width: 36, height: 36 },
 })
 
 const Logo = styled('img')({
@@ -55,14 +53,6 @@ const Product = styled('p')({
   letterSpacing: '-0.03em',
   lineHeight: 1.15,
   '@media (max-width: 960px)': { fontSize: 16 },
-})
-
-const Tagline = styled('p')({
-  marginTop: 2,
-  color: 'rgba(255, 255, 255, 0.78)',
-  fontSize: 12,
-  lineHeight: 1.3,
-  '@media (max-width: 960px)': { display: 'none' },
 })
 
 const Menu = styled('button')({
@@ -121,10 +111,7 @@ export function BrandBar({ navOpen = false, onMenuClick }) {
           <Icon name="menu" />
         </Menu>
         <AppMark src={appLogo} alt="" />
-        <div>
-          <Product>Time Tracker</Product>
-          <Tagline>Attendance and workforce hours</Tagline>
-        </div>
+        <Product>Time Tracker</Product>
       </BrandStart>
       <Logo src={companyLogo} alt="Technology Wisdom" />
     </Brand>
