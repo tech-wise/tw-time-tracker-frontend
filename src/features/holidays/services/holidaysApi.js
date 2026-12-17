@@ -9,8 +9,6 @@ export function fieldErrors(error) {
   return errors
 }
 
-export { hasPermission } from '../../auth/permissions'
-
 function withQuery(path, params) {
   const search = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
