@@ -4,10 +4,15 @@ import { tokens } from '../../../theme'
 const Card = styled('article', {
   shouldForwardProp: (prop) => prop !== 'clickable',
 })(({ clickable }) => ({
-  padding: '16px 18px 14px',
+  boxSizing: 'border-box',
+  width: '100%',
+  minWidth: 0,
+  minHeight: 92,
+  height: '100%',
+  padding: '12px 14px 10px',
   background: tokens.surface,
   border: `1px solid ${tokens.border}`,
-  borderRadius: 16,
+  borderRadius: 12,
   boxShadow: tokens.shadowSm,
   ...(clickable
     ? {
@@ -26,14 +31,15 @@ const Card = styled('article', {
 }))
 
 const Label = styled('p')({
+  margin: 0,
   color: tokens.textSecondary,
-  fontSize: 13,
+  fontSize: 12,
   fontWeight: 500,
 })
 
 const Value = styled('p')({
-  marginTop: 6,
-  fontSize: 28,
+  margin: '4px 0 0',
+  fontSize: 24,
   fontWeight: 650,
   letterSpacing: '-0.04em',
   lineHeight: 1.1,
@@ -42,13 +48,38 @@ const Value = styled('p')({
 const Hint = styled('p', {
   shouldForwardProp: (prop) => prop !== 'tone',
 })(({ tone = 'default' }) => ({
-  marginTop: 6,
-  fontSize: 12,
+  margin: '4px 0 0',
+  fontSize: 11,
   color: tone === 'positive' ? tokens.brand : tone === 'negative' ? tokens.red : tone === 'warning' ? '#d97706' : tokens.textMuted,
 }))
 
-export default function StatCard({ label, value, hint, tone = 'default', onClick }) {
+const Delta = styled('p', {
+  shouldForwardProp: (prop) => prop !== 'tone',
+})(({ tone = 'default' }) => ({
+  margin: '2px 0 0',
+  fontSize: 11,
+  fontWeight: 650,
+  color: tone === 'positive' ? tokens.brand : tone === 'negative' ? tokens.red : tokens.textMuted,
+}))
+
+function formatDelta(delta) {
+  if (delta == null || Number.isNaN(delta)) return null
+  if (delta === 0) return 'Same as last period'
+  const amount = Math.abs(Math.round(delta))
+  if (delta > 0) return `${amount} more than last period`
+  return `${amount} fewer than last period`
+}
+
+function deltaTone(delta, invert = false) {
+  if (delta == null || delta === 0) return 'default'
+  const upIsGood = !invert
+  if (delta > 0) return upIsGood ? 'positive' : 'negative'
+  return upIsGood ? 'negative' : 'positive'
+}
+
+export default function StatCard({ label, value, hint, delta, invertDelta = false, tone = 'default', onClick }) {
   const clickable = typeof onClick === 'function'
+  const deltaLabel = formatDelta(delta)
   return (
     <Card
       clickable={clickable}
@@ -68,6 +99,7 @@ export default function StatCard({ label, value, hint, tone = 'default', onClick
     >
       <Label>{label}</Label>
       <Value>{value}</Value>
+      {deltaLabel ? <Delta tone={deltaTone(delta, invertDelta)}>{deltaLabel}</Delta> : null}
       {hint ? <Hint tone={tone}>{hint}</Hint> : null}
     </Card>
   )

@@ -57,13 +57,28 @@ const Plain = styled(Field)({
   '& svg': { right: 0, color: 'rgba(255, 255, 255, 0.78)' },
 })
 
-export default function Select({ id, label, value, onChange, options, variant = 'default', hint }) {
+export default function Select({
+  id,
+  label,
+  value,
+  onChange,
+  options,
+  variant = 'default',
+  hint,
+  compact = false,
+  'aria-label': ariaLabel,
+}) {
   const Root = variant === 'plain' ? Plain : Field
   return (
     <Root>
-      {label ? <label htmlFor={id}>{label}</label> : <label aria-hidden="true">&nbsp;</label>}
+      {label ? <label htmlFor={id}>{label}</label> : compact ? null : <label aria-hidden="true">&nbsp;</label>}
       <Control>
-        <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
+        <select
+          id={id}
+          value={value}
+          aria-label={label ? undefined : ariaLabel}
+          onChange={(event) => onChange(event.target.value)}
+        >
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -72,7 +87,7 @@ export default function Select({ id, label, value, onChange, options, variant = 
         </select>
         <Icon name="chevron-down" size={14} />
       </Control>
-      {variant === 'plain' ? null : <Footer>{hint || '\u00A0'}</Footer>}
+      {variant === 'plain' || compact ? null : <Footer>{hint || '\u00A0'}</Footer>}
     </Root>
   )
 }

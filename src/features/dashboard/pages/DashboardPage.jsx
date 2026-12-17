@@ -1,8 +1,9 @@
-import { styled } from '@mui/material/styles'
-import { useQuery } from '@tanstack/react-query'
+import { keyframes, styled } from '@mui/material/styles'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
+import Select from '../../../components/common/Select'
 import StatCard from '../../../components/data-display/StatCard'
 import DataTable from '../../../components/data-display/DataTable'
 import { queryKeys } from '../../../services/api/queryKeys'
@@ -43,6 +44,30 @@ const CARD_TONES = {
   late: 'negative',
   wfh: 'default',
   unknown: 'warning',
+}
+
+const MIX_COLORS = {
+  present: '#1460ac',
+  wfh: '#32c4eb',
+  on_leave: '#d97706',
+  unknown: '#94a3b8',
+}
+
+function cardHint(card) {
+  if (card.key === 'total') {
+    return card.count === 1 ? 'active employee' : 'active employees'
+  }
+  const people = card.people ?? 0
+  const peopleLabel = people === 1 ? '1 person' : `${people} people`
+  if (card.key === 'unknown') {
+    return card.label === 'Unknown status' ? peopleLabel : `${peopleLabel} with unmarked days`
+  }
+  return peopleLabel
+}
+
+function formatPercent(value) {
+  if (value == null || Number.isNaN(value)) return '—'
+  return `${Math.round(value * 10) / 10}%`
 }
 
 const INSIGHT_CARDS = [
@@ -86,85 +111,220 @@ function customReady(period, from, to) {
 const Page = styled('div')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 18,
+  gap: 12,
 })
 
 const Section = styled('section')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 12,
+  gap: 8,
 })
 
 const SectionHead = styled('div')({
   display: 'flex',
-  alignItems: 'flex-start',
+  alignItems: 'center',
   justifyContent: 'space-between',
-  gap: 12,
+  gap: 10,
   flexWrap: 'wrap',
-  '& h2': { margin: 0, fontSize: 16, fontWeight: 650 },
-  '& p': { margin: '4px 0 0', color: tokens.textSecondary, fontSize: 13 },
+  '& h2': { margin: 0, fontSize: 15, fontWeight: 650 },
+  '& p': { margin: '2px 0 0', color: tokens.textSecondary, fontSize: 12 },
 })
 
 const FilterBlock = styled('div')({
   display: 'flex',
-  flexDirection: 'column',
+  flexWrap: 'wrap',
   alignItems: 'flex-end',
-  gap: 8,
-})
-
-const Filters = styled('div')({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: 8,
   justifyContent: 'flex-end',
-})
-
-const CustomRange = styled('div')({
-  display: 'flex',
-  flexWrap: 'wrap',
   gap: 8,
-  justifyContent: 'flex-end',
   '& > *': { width: 150 },
+  '@media (max-width: 640px)': {
+    width: '100%',
+    '& > *': { flex: '1 1 130px', width: 'auto', minWidth: 130 },
+  },
 })
 
-const FilterButton = styled('button', {
-  shouldForwardProp: (prop) => prop !== 'active',
-})(({ active }) => ({
-  border: `1px solid ${active ? tokens.brand : tokens.border}`,
-  background: active ? tokens.brandSoft : '#fff',
-  color: active ? tokens.brand : tokens.text,
-  borderRadius: 999,
-  padding: '6px 12px',
-  font: 'inherit',
-  fontSize: 13,
-  fontWeight: 650,
-  cursor: 'pointer',
+const shimmer = keyframes({
+  '0%': { backgroundPosition: '100% 0' },
+  '100%': { backgroundPosition: '-100% 0' },
+})
+
+const OverviewGrid = styled('div')({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
+  gap: 8,
+  alignItems: 'stretch',
+  '@media (max-width: 1100px)': {
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  },
+  '@media (max-width: 560px)': {
+    gridTemplateColumns: '1fr',
+  },
+})
+
+const GridCell = styled('div', {
+  shouldForwardProp: (prop) => prop !== 'span' && prop !== 'spanTablet',
+})(({ span = 1, spanTablet }) => ({
+  gridColumn: `span ${span}`,
+  minWidth: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  '@media (max-width: 1100px)': {
+    gridColumn: `span ${spanTablet ?? Math.min(span, 2)}`,
+  },
+  '@media (max-width: 560px)': {
+    gridColumn: 'span 1',
+  },
 }))
 
-const Stats = styled('div')({
+const Panel = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 10,
+  flex: 1,
+  height: 180,
+  minHeight: 180,
+  maxHeight: 180,
+  overflow: 'hidden',
+  padding: '12px 14px',
+  background: tokens.surface,
+  border: `1px solid ${tokens.border}`,
+  borderRadius: 12,
+  boxShadow: tokens.shadowSm,
+})
+
+const PanelTitle = styled('div')({
+  display: 'flex',
+  alignItems: 'baseline',
+  justifyContent: 'space-between',
+  gap: 8,
+  '& h3': { margin: 0, fontSize: 13, fontWeight: 650 },
+  '& span': { color: tokens.textMuted, fontSize: 11 },
+})
+
+const MixBar = styled('div')({
+  display: 'flex',
+  height: 12,
+  borderRadius: 999,
+  overflow: 'hidden',
+  background: tokens.line,
+})
+
+const MixSeg = styled('div', {
+  shouldForwardProp: (prop) => prop !== 'color' && prop !== 'flex',
+})(({ color, flex }) => ({
+  flex: flex > 0 ? flex : 0,
+  background: color,
+  minWidth: flex > 0 ? 2 : 0,
+}))
+
+const MixLegend = styled('div')({
   display: 'grid',
-  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-  gap: 14,
-  '@media (max-width: 1100px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
-  '@media (max-width: 640px)': { gridTemplateColumns: '1fr' },
+  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  gap: '6px 12px',
+  flex: 1,
+  minHeight: 0,
+  alignContent: 'start',
+  overflow: 'auto',
+})
+
+const LegendItem = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 6,
+  fontSize: 12,
+  color: tokens.textSecondary,
+})
+
+const Dot = styled('span', {
+  shouldForwardProp: (prop) => prop !== 'color',
+})(({ color }) => ({
+  width: 8,
+  height: 8,
+  borderRadius: '50%',
+  background: color,
+  flex: 'none',
+}))
+
+const AwayList = styled('ul')({
+  listStyle: 'none',
+  margin: 0,
+  padding: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 6,
+  flex: 1,
+  minHeight: 0,
+  overflow: 'auto',
+})
+
+const AwayItem = styled('li')({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 8,
+  padding: '6px 0',
+  borderBottom: `1px solid ${tokens.line}`,
+  '&:last-child': { borderBottom: 0 },
+})
+
+const Badge = styled('span')({
+  flex: 'none',
+  padding: '2px 8px',
+  borderRadius: 999,
+  background: tokens.redSoft,
+  color: tokens.red,
+  fontSize: 11,
+  fontWeight: 650,
 })
 
 const InsightGrid = styled('div')({
   display: 'grid',
   gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-  gap: 14,
+  gap: 8,
   '@media (max-width: 1100px)': { gridTemplateColumns: '1fr' },
 })
+
+const SectionBody = styled('div', {
+  shouldForwardProp: (prop) => prop !== 'dimmed',
+})(({ dimmed }) => ({
+  position: 'relative',
+  transition: 'opacity 160ms ease',
+  opacity: dimmed ? 0.55 : 1,
+  pointerEvents: dimmed ? 'none' : 'auto',
+}))
+
+const SkeletonCard = styled('div')({
+  minHeight: 72,
+  padding: '12px 14px',
+  background: tokens.surface,
+  border: `1px solid ${tokens.border}`,
+  borderRadius: 12,
+  boxShadow: tokens.shadowSm,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 8,
+})
+
+const SkeletonBar = styled('div', {
+  shouldForwardProp: (prop) => prop !== 'width' && prop !== 'height',
+})(({ width = '40%', height = 12 }) => ({
+  width,
+  height,
+  borderRadius: 8,
+  background: `linear-gradient(90deg, ${tokens.line} 0%, #f7fafc 45%, ${tokens.line} 100%)`,
+  backgroundSize: '200% 100%',
+  animation: `${shimmer} 1.2s ease-in-out infinite`,
+}))
 
 const InsightCard = styled('button')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 8,
-  padding: '16px 18px 14px',
+  gap: 6,
+  padding: '12px 14px',
   textAlign: 'left',
   background: tokens.surface,
   border: `1px solid ${tokens.border}`,
-  borderRadius: 16,
+  borderRadius: 12,
   boxShadow: tokens.shadowSm,
   cursor: 'pointer',
   font: 'inherit',
@@ -183,13 +343,13 @@ const InsightCard = styled('button')({
 const InsightLabel = styled('p')({
   margin: 0,
   color: tokens.textSecondary,
-  fontSize: 13,
+  fontSize: 12,
   fontWeight: 500,
 })
 
 const InsightValue = styled('p')({
   margin: 0,
-  fontSize: 28,
+  fontSize: 24,
   fontWeight: 650,
   letterSpacing: '-0.04em',
   lineHeight: 1.1,
@@ -198,13 +358,13 @@ const InsightValue = styled('p')({
 const Status = styled('p')({
   margin: 0,
   color: tokens.textSecondary,
-  fontSize: 13,
+  fontSize: 12,
 })
 
 const FormError = styled('p')({
   margin: 0,
   color: tokens.red,
-  fontSize: 13,
+  fontSize: 12,
 })
 
 const Name = styled('span')({
@@ -239,12 +399,14 @@ export default function DashboardPage() {
     queryKey: queryKeys.attendanceDashboardSummary(cardFilters),
     queryFn: () => getDashboardSummary(cardFilters),
     enabled: cardReady,
+    placeholderData: keepPreviousData,
   })
 
   const insightsQuery = useQuery({
     queryKey: queryKeys.attendanceDashboardInsights(insightFilters),
     queryFn: () => getDashboardInsights(insightFilters),
     enabled: insightReady,
+    placeholderData: keepPreviousData,
   })
 
   const cardEmployeesQuery = useQuery({
@@ -260,6 +422,7 @@ export default function DashboardPage() {
         to: cardDialog.to,
       }),
     enabled: Boolean(cardDialog?.period && cardDialog?.card),
+    placeholderData: keepPreviousData,
   })
 
   const insightEmployeesQuery = useQuery({
@@ -275,19 +438,23 @@ export default function DashboardPage() {
         to: insightDialog.to,
       }),
     enabled: Boolean(insightDialog?.period && insightDialog?.metric),
+    placeholderData: keepPreviousData,
   })
 
-  const allCards = summaryQuery.data?.cards ?? []
-  const totalEmployees = allCards.find((card) => card.key === 'total')?.count ?? 0
-  const cards = allCards.filter((card) => card.key !== 'total')
+  const cards = (summaryQuery.data?.cards ?? []).filter((card) => card.key !== 'marked')
+  const mix = summaryQuery.data?.mix ?? []
+  const topLate = summaryQuery.data?.topLate
   const insights = insightsQuery.data
+  const summaryLoading = cardReady && summaryQuery.isPending && !summaryQuery.data
+  const summaryRefreshing = cardReady && summaryQuery.isFetching && Boolean(summaryQuery.data)
+  const insightsLoading = insightReady && insightsQuery.isPending && !insightsQuery.data
+  const insightsRefreshing = insightReady && insightsQuery.isFetching && Boolean(insightsQuery.data)
   const rangeHint = periodHint(summaryQuery.data?.from, summaryQuery.data?.to)
   const insightHint = periodHint(insights?.from, insights?.to)
-  const totalFooter =
-    totalEmployees === 1 ? 'of 1 employee' : `of ${totalEmployees} employees`
+  const mixTotal = mix.reduce((sum, slice) => sum + (slice.count || 0), 0)
 
-  const cardColumns = useMemo(
-    () => [
+  const cardColumns = useMemo(() => {
+    const columns = [
       {
         key: 'name',
         header: 'Employee',
@@ -298,12 +465,20 @@ export default function DashboardPage() {
           </span>
         ),
       },
+      {
+        key: 'date',
+        header: 'Date',
+        render: (row) => (row.date ? formatIsoDate(row.date) : '—'),
+      },
       { key: 'designation', header: 'Designation', render: (row) => row.designation || '—' },
       { key: 'department', header: 'Department', render: (row) => row.departmentName || '—' },
-      { key: 'detail', header: 'Detail', render: (row) => row.detail || '—' },
-    ],
-    [],
-  )
+      { key: 'detail', header: 'Status', render: (row) => row.detail || '—' },
+    ]
+    if (cardDialog?.card === 'total') {
+      return columns.filter((column) => column.key !== 'date' && column.key !== 'detail')
+    }
+    return columns
+  }, [cardDialog?.card])
 
   const insightColumns = useMemo(
     () => [
@@ -330,27 +505,24 @@ export default function DashboardPage() {
         <SectionHead>
           <div>
             <h2>Attendance overview</h2>
-            <p>{rangeHint || 'Live counts for the selected period.'}</p>
+            <p>{rangeHint || 'Mark counts for the selected period.'}</p>
           </div>
           <FilterBlock>
-            <Filters>
-              {CARD_PERIODS.map((option) => (
-                <FilterButton
-                  key={option.id}
-                  type="button"
-                  active={cardPeriod === option.id}
-                  onClick={() => setCardPeriod(option.id)}
-                >
-                  {option.label}
-                </FilterButton>
-              ))}
-            </Filters>
+            <Select
+              id="dashboard-card-duration"
+              label="Duration"
+              compact
+              value={cardPeriod}
+              onChange={setCardPeriod}
+              options={CARD_PERIODS.map((option) => ({ value: option.id, label: option.label }))}
+            />
             {cardPeriod === 'custom' ? (
-              <CustomRange>
+              <>
                 <Input
                   id="card-from"
                   label="From"
                   type="date"
+                  compact
                   value={cardFrom}
                   max={cardTo || today}
                   onChange={(event) => setCardFrom(event.target.value)}
@@ -359,41 +531,150 @@ export default function DashboardPage() {
                   id="card-to"
                   label="To"
                   type="date"
+                  compact
                   value={cardTo}
                   min={cardFrom || undefined}
                   max={today}
                   onChange={(event) => setCardTo(event.target.value)}
                 />
-              </CustomRange>
+              </>
             ) : null}
           </FilterBlock>
         </SectionHead>
 
         {!cardReady ? <Status>Choose a from and to date.</Status> : null}
-        {cardReady && summaryQuery.isPending ? <Status>Loading attendance summary.</Status> : null}
         {summaryQuery.isError ? <FormError>{summaryQuery.error.message || 'Could not load attendance summary'}</FormError> : null}
 
-        {summaryQuery.isSuccess ? (
-          <Stats>
-            {cards.map((card) => (
-              <StatCard
-                key={card.key}
-                label={card.label}
-                value={card.count}
-                hint={totalFooter}
-                tone={CARD_TONES[card.key] ?? 'default'}
-                onClick={() =>
-                  setCardDialog({
-                    period: cardPeriod,
-                    card: card.key,
-                    label: card.label,
-                    from: cardPeriod === 'custom' ? cardFrom : undefined,
-                    to: cardPeriod === 'custom' ? cardTo : undefined,
-                  })
-                }
-              />
+        {summaryLoading ? (
+          <OverviewGrid aria-busy="true">
+            {Array.from({ length: 3 }, (_, index) => (
+              <GridCell key={`kpi-skel-${index}`} span={2}>
+                <SkeletonCard>
+                  <SkeletonBar width="42%" height={10} />
+                  <SkeletonBar width="28%" height={20} />
+                </SkeletonCard>
+              </GridCell>
             ))}
-          </Stats>
+            {Array.from({ length: 6 }, (_, index) => (
+              <GridCell key={`card-skel-${index}`} span={1}>
+                <SkeletonCard>
+                  <SkeletonBar width="50%" height={10} />
+                  <SkeletonBar width="30%" height={18} />
+                </SkeletonCard>
+              </GridCell>
+            ))}
+          </OverviewGrid>
+        ) : null}
+
+        {summaryQuery.data ? (
+          <SectionBody dimmed={summaryRefreshing} aria-busy={summaryRefreshing || undefined}>
+            <OverviewGrid>
+              <GridCell span={2}>
+                <StatCard
+                  label="Coverage"
+                  value={formatPercent(summaryQuery.data.coveragePercent)}
+                  hint="Marked / expected slots"
+                  tone="positive"
+                />
+              </GridCell>
+              <GridCell span={2}>
+                <StatCard
+                  label="Punctuality"
+                  value={formatPercent(summaryQuery.data.punctualityPercent)}
+                  hint="On-time check-ins"
+                  tone="default"
+                />
+              </GridCell>
+              <GridCell span={2}>
+                <StatCard
+                  label="Attendance health"
+                  value={formatPercent(summaryQuery.data.healthPercent)}
+                  hint="Present + WFH / expected"
+                  tone="positive"
+                />
+              </GridCell>
+
+              {cards.map((card) => (
+                <GridCell key={card.key} span={1}>
+                  <StatCard
+                    label={card.label}
+                    value={card.count}
+                    hint={cardHint(card)}
+                    delta={card.delta}
+                    invertDelta={card.key === 'late' || card.key === 'unknown' || card.key === 'on_leave'}
+                    tone={CARD_TONES[card.key] ?? 'default'}
+                    onClick={() =>
+                      setCardDialog({
+                        period: cardPeriod,
+                        card: card.key,
+                        label: card.label,
+                        from: cardPeriod === 'custom' ? cardFrom : undefined,
+                        to: cardPeriod === 'custom' ? cardTo : undefined,
+                      })
+                    }
+                  />
+                </GridCell>
+              ))}
+
+              <GridCell span={3} spanTablet={2}>
+                <Panel>
+                  <PanelTitle>
+                    <h3>Attendance mix</h3>
+                    <span>{rangeHint || 'Selected period'}</span>
+                  </PanelTitle>
+                  <MixBar aria-hidden="true">
+                    {mix.map((slice) => (
+                      <MixSeg
+                        key={slice.key}
+                        color={MIX_COLORS[slice.key] || tokens.textMuted}
+                        flex={mixTotal > 0 ? slice.count / mixTotal : 0}
+                      />
+                    ))}
+                  </MixBar>
+                  <MixLegend>
+                    {mix.map((slice) => (
+                      <LegendItem key={slice.key}>
+                        <Dot color={MIX_COLORS[slice.key] || tokens.textMuted} />
+                        <span>
+                          {slice.label} · {slice.count}
+                          {slice.percent != null ? ` (${formatPercent(slice.percent)})` : ''}
+                        </span>
+                      </LegendItem>
+                    ))}
+                  </MixLegend>
+                </Panel>
+              </GridCell>
+
+              <GridCell span={3} spanTablet={2}>
+                <Panel>
+                  <PanelTitle>
+                    <h3>Most late</h3>
+                    <span>{rangeHint || 'Selected period'}</span>
+                  </PanelTitle>
+                  {(topLate?.items?.length ?? 0) === 0 ? (
+                    <Status>No late check-ins in this period.</Status>
+                  ) : (
+                    <AwayList>
+                      {topLate.items.map((row) => (
+                        <AwayItem key={row.id}>
+                          <div>
+                            <Name>{employeeName(row)}</Name>
+                            <Muted>
+                              {' '}
+                              · {row.detail || row.designation || '—'}
+                            </Muted>
+                          </div>
+                          <Badge>
+                            {row.lateCount} late
+                          </Badge>
+                        </AwayItem>
+                      ))}
+                    </AwayList>
+                  )}
+                </Panel>
+              </GridCell>
+            </OverviewGrid>
+          </SectionBody>
         ) : null}
       </Section>
 
@@ -404,24 +685,21 @@ export default function DashboardPage() {
             <p>{insightHint || 'Average arrival, departure, and time in office.'}</p>
           </div>
           <FilterBlock>
-            <Filters>
-              {INSIGHT_PERIODS.map((option) => (
-                <FilterButton
-                  key={option.id}
-                  type="button"
-                  active={insightPeriod === option.id}
-                  onClick={() => setInsightPeriod(option.id)}
-                >
-                  {option.label}
-                </FilterButton>
-              ))}
-            </Filters>
+            <Select
+              id="dashboard-insight-duration"
+              label="Duration"
+              compact
+              value={insightPeriod}
+              onChange={setInsightPeriod}
+              options={INSIGHT_PERIODS.map((option) => ({ value: option.id, label: option.label }))}
+            />
             {insightPeriod === 'custom' ? (
-              <CustomRange>
+              <>
                 <Input
                   id="insight-from"
                   label="From"
                   type="date"
+                  compact
                   value={insightFrom}
                   max={insightTo || today}
                   onChange={(event) => setInsightFrom(event.target.value)}
@@ -430,46 +708,60 @@ export default function DashboardPage() {
                   id="insight-to"
                   label="To"
                   type="date"
+                  compact
                   value={insightTo}
                   min={insightFrom || undefined}
                   max={today}
                   onChange={(event) => setInsightTo(event.target.value)}
                 />
-              </CustomRange>
+              </>
             ) : null}
           </FilterBlock>
         </SectionHead>
 
         {!insightReady ? <Status>Choose a from and to date.</Status> : null}
-        {insightReady && insightsQuery.isPending ? <Status>Loading insights.</Status> : null}
         {insightsQuery.isError ? <FormError>{insightsQuery.error.message || 'Could not load insights'}</FormError> : null}
 
-        {insightsQuery.isSuccess ? (
-          <InsightGrid>
-            {INSIGHT_CARDS.map((card) => {
-              const raw = insights?.[card.valueKey]
-              const value = card.kind === 'duration' ? formatDurationMinutes(raw) : formatMinutesClock(raw)
-              return (
-                <InsightCard
-                  key={card.metric}
-                  type="button"
-                  onClick={() =>
-                    setInsightDialog({
-                      period: insightPeriod,
-                      metric: card.metric,
-                      label: card.label,
-                      from: insightPeriod === 'custom' ? insightFrom : undefined,
-                      to: insightPeriod === 'custom' ? insightTo : undefined,
-                    })
-                  }
-                >
-                  <InsightLabel>{card.label}</InsightLabel>
-                  <InsightValue>{value}</InsightValue>
-                  <InsightChart series={insights?.series ?? []} valueKey={card.seriesKey} kind={card.kind} />
-                </InsightCard>
-              )
-            })}
+        {insightsLoading ? (
+          <InsightGrid aria-busy="true" aria-label="Loading insights">
+            {Array.from({ length: 3 }, (_, index) => (
+              <SkeletonCard key={index}>
+                <SkeletonBar width="48%" height={10} />
+                <SkeletonBar width="34%" height={22} />
+                <SkeletonBar width="100%" height={48} />
+              </SkeletonCard>
+            ))}
           </InsightGrid>
+        ) : null}
+
+        {insightsQuery.data ? (
+          <SectionBody dimmed={insightsRefreshing} aria-busy={insightsRefreshing || undefined}>
+            <InsightGrid>
+              {INSIGHT_CARDS.map((card) => {
+                const raw = insights?.[card.valueKey]
+                const value = card.kind === 'duration' ? formatDurationMinutes(raw) : formatMinutesClock(raw)
+                return (
+                  <InsightCard
+                    key={card.metric}
+                    type="button"
+                    onClick={() =>
+                      setInsightDialog({
+                        period: insightPeriod,
+                        metric: card.metric,
+                        label: card.label,
+                        from: insightPeriod === 'custom' ? insightFrom : undefined,
+                        to: insightPeriod === 'custom' ? insightTo : undefined,
+                      })
+                    }
+                  >
+                    <InsightLabel>{card.label}</InsightLabel>
+                    <InsightValue>{value}</InsightValue>
+                    <InsightChart series={insights?.series ?? []} valueKey={card.seriesKey} kind={card.kind} />
+                  </InsightCard>
+                )
+              })}
+            </InsightGrid>
+          </SectionBody>
         ) : null}
       </Section>
 
@@ -477,20 +769,22 @@ export default function DashboardPage() {
 
       <Modal
         open={Boolean(cardDialog)}
-        title={cardDialog ? `${cardDialog.label}` : 'Employees'}
+        title={cardDialog ? `${cardDialog.label}` : 'Attendance'}
         onClose={() => setCardDialog(null)}
       >
-        {cardEmployeesQuery.isPending ? <Status>Loading employees.</Status> : null}
+        {cardEmployeesQuery.isPending && !cardEmployeesQuery.data ? <Status>Loading marks.</Status> : null}
         {cardEmployeesQuery.isError ? (
-          <FormError>{cardEmployeesQuery.error.message || 'Could not load employees'}</FormError>
+          <FormError>{cardEmployeesQuery.error.message || 'Could not load marks'}</FormError>
         ) : null}
-        {cardEmployeesQuery.isSuccess ? (
-          <DataTable
-            columns={cardColumns}
-            rows={cardEmployeesQuery.data.items}
-            getRowKey={(row) => row.id}
-            emptyLabel="No employees in this group."
-          />
+        {cardEmployeesQuery.data ? (
+          <SectionBody dimmed={cardEmployeesQuery.isFetching}>
+            <DataTable
+              columns={cardColumns}
+              rows={cardEmployeesQuery.data.items}
+              getRowKey={(row) => (row.date ? `${row.id}:${row.date}` : row.id)}
+              emptyLabel="No rows in this group."
+            />
+          </SectionBody>
         ) : null}
       </Modal>
 
@@ -499,17 +793,19 @@ export default function DashboardPage() {
         title={insightDialog ? insightDialog.label : 'Employees'}
         onClose={() => setInsightDialog(null)}
       >
-        {insightEmployeesQuery.isPending ? <Status>Loading employees.</Status> : null}
+        {insightEmployeesQuery.isPending && !insightEmployeesQuery.data ? <Status>Loading employees.</Status> : null}
         {insightEmployeesQuery.isError ? (
           <FormError>{insightEmployeesQuery.error.message || 'Could not load employees'}</FormError>
         ) : null}
-        {insightEmployeesQuery.isSuccess ? (
-          <DataTable
-            columns={insightColumns}
-            rows={insightEmployeesQuery.data.items}
-            getRowKey={(row) => row.id}
-            emptyLabel="No employees with timed attendance in this period."
-          />
+        {insightEmployeesQuery.data ? (
+          <SectionBody dimmed={insightEmployeesQuery.isFetching}>
+            <DataTable
+              columns={insightColumns}
+              rows={insightEmployeesQuery.data.items}
+              getRowKey={(row) => row.id}
+              emptyLabel="No employees with timed attendance in this period."
+            />
+          </SectionBody>
         ) : null}
       </Modal>
     </Page>

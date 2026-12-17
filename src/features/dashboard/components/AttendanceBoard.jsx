@@ -1,5 +1,5 @@
-import { styled } from '@mui/material/styles'
-import { useQuery } from '@tanstack/react-query'
+import { keyframes, styled } from '@mui/material/styles'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Modal from '../../../components/common/Modal'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
@@ -18,7 +18,7 @@ import {
 
 const TABS = [
   { id: 'present', label: 'Present', card: 'present' },
-  { id: 'absent', label: 'Absent', card: 'unknown' },
+  { id: 'absent', label: 'Unknown status', card: 'unknown' },
   { id: 'wfh', label: 'Work from home', card: 'wfh' },
   { id: 'on_leave', label: 'On leave', card: 'on_leave' },
   { id: 'late', label: 'Late', card: 'late' },
@@ -41,26 +41,26 @@ function toneFor(id) {
 const Board = styled('section')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 14,
-  padding: '16px 18px 18px',
+  gap: 8,
+  padding: '12px 14px 14px',
   background: tokens.surface,
   border: `1px solid ${tokens.border}`,
-  borderRadius: 16,
+  borderRadius: 12,
   boxShadow: tokens.shadowSm,
 })
 
 const Head = styled('div')({
   display: 'flex',
-  alignItems: 'flex-start',
+  alignItems: 'center',
   justifyContent: 'space-between',
-  gap: 12,
-  '& h2': { margin: 0, fontSize: 16, fontWeight: 650 },
-  '& p': { margin: '4px 0 0', color: tokens.textSecondary, fontSize: 13 },
+  gap: 10,
+  '& h2': { margin: 0, fontSize: 15, fontWeight: 650 },
+  '& p': { margin: '2px 0 0', color: tokens.textSecondary, fontSize: 12 },
 })
 
 const Tabs = styled('div')({
   display: 'flex',
-  gap: 22,
+  gap: 14,
   overflow: 'auto',
   borderBottom: `1px solid ${tokens.line}`,
 })
@@ -70,8 +70,8 @@ const Tab = styled('button', {
 })(({ active }) => ({
   display: 'inline-flex',
   alignItems: 'center',
-  gap: 8,
-  height: 42,
+  gap: 6,
+  height: 34,
   padding: '0 2px',
   border: 0,
   borderBottom: '2px solid transparent',
@@ -79,7 +79,7 @@ const Tab = styled('button', {
   color: tokens.textMuted,
   whiteSpace: 'nowrap',
   font: 'inherit',
-  fontSize: 13,
+  fontSize: 12,
   cursor: 'pointer',
   ...(active
     ? {
@@ -132,16 +132,38 @@ const Muted = styled('span')({
   color: tokens.textSecondary,
 })
 
-const Status = styled('p')({
-  margin: 0,
-  color: tokens.textSecondary,
-  fontSize: 13,
-})
-
 const FormError = styled('p')({
   margin: 0,
   color: tokens.red,
   fontSize: 13,
+})
+
+const shimmer = keyframes({
+  '0%': { backgroundPosition: '100% 0' },
+  '100%': { backgroundPosition: '-100% 0' },
+})
+
+const TableBody = styled('div', {
+  shouldForwardProp: (prop) => prop !== 'dimmed',
+})(({ dimmed }) => ({
+  transition: 'opacity 160ms ease',
+  opacity: dimmed ? 0.55 : 1,
+  pointerEvents: dimmed ? 'none' : 'auto',
+}))
+
+const SkeletonTable = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 10,
+  paddingTop: 8,
+})
+
+const SkeletonRow = styled('div')({
+  height: 44,
+  borderRadius: 10,
+  background: `linear-gradient(90deg, ${tokens.line} 0%, #f7fafc 45%, ${tokens.line} 100%)`,
+  backgroundSize: '200% 100%',
+  animation: `${shimmer} 1.2s ease-in-out infinite`,
 })
 
 export default function AttendanceBoard() {
@@ -160,6 +182,7 @@ export default function AttendanceBoard() {
   const employeesQuery = useQuery({
     queryKey: queryKeys.attendanceDashboardEmployees({ period: 'today', card: active.card }),
     queryFn: () => getDashboardCardEmployees({ period: 'today', card: active.card }),
+    placeholderData: keepPreviousData,
   })
 
   const statusesQuery = useQuery({
@@ -212,6 +235,8 @@ export default function AttendanceBoard() {
   )
 
   const rows = employeesQuery.data?.items ?? []
+  const tableLoading = employeesQuery.isPending && !employeesQuery.data
+  const tableRefreshing = employeesQuery.isFetching && Boolean(employeesQuery.data)
 
   return (
     <Board aria-label="Today's attendance">
@@ -241,28 +266,41 @@ export default function AttendanceBoard() {
               role="tab"
               aria-selected={selectedTab}
               active={selectedTab}
-              onClick={() => setTab(item.id)}
+              onClick={() => {
+                setSelected(null)
+                setTab(item.id)
+              }}
             >
               {item.label}
-              <Count>{summaryQuery.isSuccess ? counts[item.id] : '—'}</Count>
+              <Count>{summaryQuery.data ? counts[item.id] : '—'}</Count>
             </Tab>
           )
         })}
       </Tabs>
 
-      {employeesQuery.isPending ? <Status>Loading employees.</Status> : null}
       {employeesQuery.isError ? (
         <FormError>{employeesQuery.error.message || 'Could not load employees'}</FormError>
       ) : null}
-      {employeesQuery.isSuccess ? (
-        <DataTable
-          columns={columns}
-          rows={rows}
-          getRowKey={(row) => row.id}
-          onRowClick={setSelected}
-          selectedKey={selected?.id}
-          emptyLabel={`No ${active.label.toLowerCase()} employees today.`}
-        />
+
+      {tableLoading ? (
+        <SkeletonTable aria-busy="true" aria-label="Loading employees">
+          {Array.from({ length: 5 }, (_, index) => (
+            <SkeletonRow key={index} />
+          ))}
+        </SkeletonTable>
+      ) : null}
+
+      {employeesQuery.data ? (
+        <TableBody dimmed={tableRefreshing} aria-busy={tableRefreshing || undefined}>
+          <DataTable
+            columns={columns}
+            rows={rows}
+            getRowKey={(row) => row.id}
+            onRowClick={setSelected}
+            selectedKey={selected?.id}
+            emptyLabel={`No ${active.label.toLowerCase()} employees today.`}
+          />
+        </TableBody>
       ) : null}
 
       <Modal

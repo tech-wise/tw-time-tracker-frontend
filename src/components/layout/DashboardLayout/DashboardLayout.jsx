@@ -41,15 +41,15 @@ const Main = styled('div')({
   minWidth: 0,
   minHeight: 0,
   overflow: 'auto',
-  padding: '22px 28px 32px 24px',
+  padding: '14px 18px 20px 16px',
   background: tokens.bg,
-  '@media (max-width: 960px)': { padding: 16 },
+  '@media (max-width: 960px)': { padding: 12 },
 })
 
 const Content = styled('div')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 18,
+  gap: 10,
 })
 
 const Top = styled('div')({

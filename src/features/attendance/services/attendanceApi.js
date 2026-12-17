@@ -54,7 +54,20 @@ export async function listAttendanceLog({ from, to, departmentIds, employeeIds, 
 
 export async function getDashboardSummary({ period = 'today', from, to } = {}) {
   const { data } = await apiClient(withQuery(endpoints.attendanceDashboardSummary, { period, from, to }))
-  return data ?? { period, from: from ?? '', to: to ?? '', asOf: '', cards: [] }
+  return (
+    data ?? {
+      period,
+      from: from ?? '',
+      to: to ?? '',
+      asOf: '',
+      cards: [],
+      coveragePercent: null,
+      punctualityPercent: null,
+      healthPercent: null,
+      mix: [],
+      topLate: { from: from ?? '', to: to ?? '', items: [] },
+    }
+  )
 }
 
 export async function getDashboardCardEmployees({ period, card, from, to }) {
