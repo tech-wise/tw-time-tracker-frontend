@@ -11,6 +11,7 @@ export const routes = {
   attendance: '/attendance',
   unmarkedAttendance: '/unmarked-attendance',
   attendanceLog: '/attendance-log',
+  holidays: '/holidays',
   payroll: '/payroll',
   notifications: '/notifications',
 }
