@@ -19,9 +19,7 @@ export function employeeName(employee) {
 }
 
 export const exceptionTypeLabels = {
-  SKIP_PAYROLL: 'Exclude from payroll',
   ATTENDANCE_WITHOUT_TIMES: 'Attendance without check-in/out',
-  NO_ATTENDANCE: 'No attendance required (leave only)',
 }
 
 export const exceptionTypes = Object.keys(exceptionTypeLabels)

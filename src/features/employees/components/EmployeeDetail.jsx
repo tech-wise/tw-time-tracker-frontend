@@ -320,7 +320,7 @@ function StatusForm({ employee, onChanged }) {
 }
 
 function ExceptionsSection({ employeeId, items, loading, error, canManage, onChanged }) {
-  const [type, setType] = useState('')
+  const [type, setType] = useState('ATTENDANCE_WITHOUT_TIMES')
   const [startsOn, setStartsOn] = useState('')
   const [endsOn, setEndsOn] = useState('')
   const [permanent, setPermanent] = useState(true)
@@ -360,7 +360,7 @@ function ExceptionsSection({ employeeId, items, loading, error, canManage, onCha
     }
     try {
       const result = await createMutation.mutateAsync()
-      setType('')
+      setType('ATTENDANCE_WITHOUT_TIMES')
       setStartsOn('')
       setEndsOn('')
       setPermanent(true)
