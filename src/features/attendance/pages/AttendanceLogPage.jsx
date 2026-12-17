@@ -359,7 +359,7 @@ export default function AttendanceLogPage() {
       <ListPanel
         title={
           logQuery.isSuccess
-            ? `${total} ${total === 1 ? 'record' : 'records'} (${formatIsoDate(logQuery.data.from)} – ${formatIsoDate(logQuery.data.to)})`
+            ? `${total} ${total === 1 ? 'Marked Attendance' : 'Marked Attendances'} (${formatIsoDate(logQuery.data.from)} – ${formatIsoDate(logQuery.data.to)})`
             : 'Marked Attendance logs'
         }
         actions={

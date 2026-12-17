@@ -227,18 +227,18 @@ export default function UnmarkedAttendancePage() {
       <ListPanel
         title={
           unmarkedQuery.isSuccess
-            ? `${total} with unmarked weekdays (${formatIsoDate(unmarkedQuery.data.from)} – ${formatIsoDate(unmarkedQuery.data.to)})`
-            : 'Unmarked weekdays'
+            ? `${total} ${total === 1 ? 'Unmarked Attendance' : 'Unmarked Attendances'} (${formatIsoDate(unmarkedQuery.data.from)} – ${formatIsoDate(unmarkedQuery.data.to)})`
+            : 'Unmarked Attendances'
         }
         actions={<RefreshButton onClick={() => unmarkedQuery.refetch()} fetching={unmarkedQuery.isFetching} />}
       >
-        {unmarkedQuery.isPending ? <Status>Loading unmarked days.</Status> : null}
+        {unmarkedQuery.isPending ? <Status>Loading Unmarked Attendances.</Status> : null}
         {unmarkedQuery.isSuccess ? (
           <AttendanceTable
             rows={rows}
             showDate
             onSelect={setSelected}
-            emptyLabel="No unmarked weekdays in this range."
+            emptyLabel="No Unmarked Attendances in this range."
           />
         ) : null}
         {total > PAGE_SIZE ? (
