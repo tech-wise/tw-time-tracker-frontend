@@ -148,7 +148,7 @@ const Badge = styled('span')({
   padding: '0 6px',
   borderRadius: 999,
   background: tokens.brandSoft,
-  color: tokens.brand,
+  color: tokens.nav,
   fontSize: 12,
   fontWeight: 600,
   display: 'grid',
