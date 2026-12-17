@@ -1,6 +1,6 @@
 export const primaryNav = [
   { id: 'dashboard', label: 'Dashboard', to: '/dashboard', icon: 'dashboard' },
-  { id: 'notifications', label: 'Notification', to: '/notifications', icon: 'bell' },
+  // { id: 'notifications', label: 'Notifications', to: '/notifications', icon: 'bell' },
 ]
 
 export const managementNav = [
