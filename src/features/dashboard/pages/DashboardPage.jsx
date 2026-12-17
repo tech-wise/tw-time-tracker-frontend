@@ -510,7 +510,7 @@ export default function DashboardPage() {
       <Section aria-label="Attendance summary">
         <SectionHead>
           <div>
-            <h2>Attendance overview</h2>
+            <h2 style={{ fontSize: '17px' }}>Attendance overview</h2>
             <p>{rangeHint || 'Counts for the selected period.'}</p>
           </div>
           <FilterBlock>
@@ -687,7 +687,7 @@ export default function DashboardPage() {
       <Section aria-label="Key insights">
         <SectionHead>
           <div>
-            <h2>Key insights</h2>
+            <h2 style={{ fontSize: '17px' }}>Key insights</h2>
             <p>{insightHint || 'Average arrival, departure, and time in office.'}</p>
           </div>
           <FilterBlock>
