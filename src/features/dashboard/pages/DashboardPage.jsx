@@ -8,7 +8,7 @@ import StatCard from '../../../components/data-display/StatCard'
 import DataTable from '../../../components/data-display/DataTable'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
-import { employeeName, formatIsoDate, todayInZone } from '../../attendance/format'
+import { attendanceLogDurationOptions, employeeName, formatIsoDate, todayInZone } from '../../attendance/format'
 import {
   getDashboardCardEmployees,
   getDashboardInsightEmployees,
@@ -17,25 +17,6 @@ import {
 } from '../../attendance/services/attendanceApi'
 import AttendanceBoard from '../components/AttendanceBoard'
 import InsightChart from '../components/InsightChart'
-
-const CARD_PERIODS = [
-  { id: 'today', label: 'Today' },
-  { id: 'this_week', label: 'This week' },
-  { id: 'last_week', label: 'Last week' },
-  { id: 'this_month', label: 'This month' },
-  { id: 'last_month', label: 'Last month' },
-  { id: 'this_year', label: 'This year' },
-  { id: 'custom', label: 'Custom' },
-]
-
-const INSIGHT_PERIODS = [
-  { id: 'this_week', label: 'This week' },
-  { id: 'last_week', label: 'Last week' },
-  { id: 'this_month', label: 'This month' },
-  { id: 'last_month', label: 'Last month' },
-  { id: 'this_year', label: 'This year' },
-  { id: 'custom', label: 'Custom' },
-]
 
 const CARD_TONES = {
   total: 'default',
@@ -93,9 +74,11 @@ function periodHint(from, to) {
   return `${formatIsoDate(from)} – ${formatIsoDate(to)}`
 }
 
-function rangeParams(period, from, to) {
-  if (period !== 'custom') return { period }
-  return { period, from, to }
+function rangeParams(period, from, to, { allowToday = true } = {}) {
+  if (period === 'custom' || (!allowToday && period === 'today')) {
+    return { period: 'custom', from, to }
+  }
+  return { period }
 }
 
 function customReady(period, from, to) {
@@ -131,9 +114,11 @@ const FilterBlock = styled('div')({
   justifyContent: 'flex-end',
   gap: 8,
   '& > *': { width: 150 },
+  '& > *:first-of-type': { width: 300, minWidth: 280 },
   '@media (max-width: 640px)': {
     width: '100%',
     '& > *': { flex: '1 1 130px', width: 'auto', minWidth: 130 },
+    '& > *:first-of-type': { flex: '1 1 100%', width: '100%', minWidth: 0 },
   },
 })
 
@@ -381,22 +366,42 @@ const Muted = styled('span')({
 
 export default function DashboardPage() {
   const today = todayInZone()
-  const [cardPeriod, setCardPeriod] = useState('today')
-  const [cardFrom, setCardFrom] = useState(today)
-  const [cardTo, setCardTo] = useState(today)
-  const [insightPeriod, setInsightPeriod] = useState('this_week')
-  const [insightFrom, setInsightFrom] = useState(today)
-  const [insightTo, setInsightTo] = useState(today)
+  const durationOptions = useMemo(() => attendanceLogDurationOptions(today), [today])
+  const defaultCard = durationOptions.find((option) => option.value === 'today') ?? durationOptions[0]
+  const defaultInsight = durationOptions.find((option) => option.value === 'this_week') ?? durationOptions[0]
+
+  const [cardPeriod, setCardPeriod] = useState(defaultCard.value)
+  const [cardFrom, setCardFrom] = useState(defaultCard.from)
+  const [cardTo, setCardTo] = useState(defaultCard.to)
+  const [insightPeriod, setInsightPeriod] = useState(defaultInsight.value)
+  const [insightFrom, setInsightFrom] = useState(defaultInsight.from)
+  const [insightTo, setInsightTo] = useState(defaultInsight.to)
   const [cardDialog, setCardDialog] = useState(null)
   const [insightDialog, setInsightDialog] = useState(null)
 
   const cardFilters = useMemo(() => rangeParams(cardPeriod, cardFrom, cardTo), [cardPeriod, cardFrom, cardTo])
   const insightFilters = useMemo(
-    () => rangeParams(insightPeriod, insightFrom, insightTo),
+    () => rangeParams(insightPeriod, insightFrom, insightTo, { allowToday: false }),
     [insightPeriod, insightFrom, insightTo],
   )
   const cardReady = customReady(cardPeriod, cardFrom, cardTo)
-  const insightReady = customReady(insightPeriod, insightFrom, insightTo)
+  const insightReady = customReady(insightPeriod === 'today' ? 'custom' : insightPeriod, insightFrom, insightTo)
+
+  function changeCardDuration(next) {
+    setCardPeriod(next)
+    const preset = durationOptions.find((option) => option.value === next)
+    if (!preset || next === 'custom') return
+    setCardFrom(preset.from)
+    setCardTo(preset.to)
+  }
+
+  function changeInsightDuration(next) {
+    setInsightPeriod(next)
+    const preset = durationOptions.find((option) => option.value === next)
+    if (!preset || next === 'custom') return
+    setInsightFrom(preset.from)
+    setInsightTo(preset.to)
+  }
 
   const summaryQuery = useQuery({
     queryKey: queryKeys.attendanceDashboardSummary(cardFilters),
@@ -417,29 +422,29 @@ export default function DashboardPage() {
       ...rangeParams(cardDialog?.period, cardDialog?.from, cardDialog?.to),
       card: cardDialog?.card,
     }),
-    queryFn: () =>
-      getDashboardCardEmployees({
-        period: cardDialog.period,
+    queryFn: () => {
+      const range = rangeParams(cardDialog.period, cardDialog.from, cardDialog.to)
+      return getDashboardCardEmployees({
+        ...range,
         card: cardDialog.card,
-        from: cardDialog.from,
-        to: cardDialog.to,
-      }),
+      })
+    },
     enabled: Boolean(cardDialog?.period && cardDialog?.card),
     placeholderData: keepPreviousData,
   })
 
   const insightEmployeesQuery = useQuery({
     queryKey: queryKeys.attendanceDashboardInsightEmployees({
-      ...rangeParams(insightDialog?.period, insightDialog?.from, insightDialog?.to),
+      ...rangeParams(insightDialog?.period, insightDialog?.from, insightDialog?.to, { allowToday: false }),
       metric: insightDialog?.metric,
     }),
-    queryFn: () =>
-      getDashboardInsightEmployees({
-        period: insightDialog.period,
+    queryFn: () => {
+      const range = rangeParams(insightDialog.period, insightDialog.from, insightDialog.to, { allowToday: false })
+      return getDashboardInsightEmployees({
+        ...range,
         metric: insightDialog.metric,
-        from: insightDialog.from,
-        to: insightDialog.to,
-      }),
+      })
+    },
     enabled: Boolean(insightDialog?.period && insightDialog?.metric),
     placeholderData: keepPreviousData,
   })
@@ -458,7 +463,6 @@ export default function DashboardPage() {
   const insightsLoading = insightReady && insightsQuery.isPending && !insightsQuery.data
   const insightsRefreshing = insightReady && insightsQuery.isFetching && Boolean(insightsQuery.data)
   const rangeHint = periodHint(summaryQuery.data?.from, summaryQuery.data?.to)
-  const insightHint = periodHint(insights?.from, insights?.to)
   const mixTotal = mix.reduce((sum, slice) => sum + (slice.count || 0), 0)
 
   const cardColumns = useMemo(() => {
@@ -513,7 +517,6 @@ export default function DashboardPage() {
         <SectionHead>
           <div>
             <h2 style={{ fontSize: '17px' }}>Attendance overview</h2>
-            <p>{rangeHint || 'Counts for the selected period.'}</p>
           </div>
           <FilterBlock>
             <Select
@@ -521,8 +524,8 @@ export default function DashboardPage() {
               compact
               aria-label="Duration"
               value={cardPeriod}
-              onChange={setCardPeriod}
-              options={CARD_PERIODS.map((option) => ({ value: option.id, label: option.label }))}
+              onChange={changeCardDuration}
+              options={durationOptions.map((option) => ({ value: option.value, label: option.label }))}
             />
             {cardPeriod === 'custom' ? (
               <>
@@ -614,8 +617,8 @@ export default function DashboardPage() {
                         period: cardPeriod,
                         card: card.key,
                         label: card.label,
-                        from: cardPeriod === 'custom' ? cardFrom : undefined,
-                        to: cardPeriod === 'custom' ? cardTo : undefined,
+                        from: cardFrom,
+                        to: cardTo,
                       })
                     }
                   />
@@ -692,7 +695,6 @@ export default function DashboardPage() {
         <SectionHead>
           <div>
             <h2 style={{ fontSize: '17px' }}>Key insights</h2>
-            <p>{insightHint || 'Usual arrival, departure, and time in office.'}</p>
           </div>
           <FilterBlock>
             <Select
@@ -700,8 +702,8 @@ export default function DashboardPage() {
               compact
               aria-label="Duration"
               value={insightPeriod}
-              onChange={setInsightPeriod}
-              options={INSIGHT_PERIODS.map((option) => ({ value: option.id, label: option.label }))}
+              onChange={changeInsightDuration}
+              options={durationOptions.map((option) => ({ value: option.value, label: option.label }))}
             />
             {insightPeriod === 'custom' ? (
               <>
@@ -759,8 +761,8 @@ export default function DashboardPage() {
                         period: insightPeriod,
                         metric: card.metric,
                         label: card.label,
-                        from: insightPeriod === 'custom' ? insightFrom : undefined,
-                        to: insightPeriod === 'custom' ? insightTo : undefined,
+                        from: insightFrom,
+                        to: insightTo,
                       })
                     }
                   >
