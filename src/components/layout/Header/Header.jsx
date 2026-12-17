@@ -70,18 +70,32 @@ const Menu = styled('button')({
 
 const PageHeader = styled('div')({
   display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'flex-start',
-  gap: 4,
-  marginBottom: 22,
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 16,
+  flexWrap: 'wrap',
+  width: '100%',
+  marginBottom: 12,
   '& h1': {
-    fontSize: 28,
+    margin: 0,
+    fontSize: 26,
     fontWeight: 650,
     letterSpacing: '-0.04em',
-    lineHeight: 1.15,
-    '@media (max-width: 960px)': { fontSize: 24 },
+    lineHeight: 1.2,
+    '@media (max-width: 960px)': { fontSize: 22 },
   },
-  '& p': { color: tokens.textSecondary, fontSize: 13 },
+})
+
+const Stamp = styled('p')({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
+  margin: 0,
+  color: tokens.textSecondary,
+  fontSize: 13,
+  lineHeight: 1.35,
+  flex: 'none',
+  '& svg': { flex: 'none', color: tokens.textMuted },
 })
 
 export function BrandBar({ navOpen = false, onMenuClick }) {
@@ -118,13 +132,17 @@ export default function Header() {
     [routes.attendance]: 'Attendance',
     [routes.unmarkedAttendance]: 'Unmarked Attendance',
     [routes.attendanceLog]: 'Attendance log',
+    [routes.holidays]: 'Holidays',
     [routes.payroll]: 'Payroll',
   }[pathname]
 
   return (
     <PageHeader>
       <h1>{pageTitle ?? `${greetingForHour(now.getHours())}, ${firstName}`}</h1>
-      <p>{formatDashboardStamp(now)}</p>
+      <Stamp>
+        <Icon name="calendar" size={15} />
+        <span>{formatDashboardStamp(now)}</span>
+      </Stamp>
     </PageHeader>
   )
 }

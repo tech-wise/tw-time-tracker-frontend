@@ -44,6 +44,7 @@ const CARD_TONES = {
   late: 'negative',
   wfh: 'default',
   unknown: 'warning',
+  extra_days: 'positive',
 }
 
 const MIX_COLORS = {
@@ -104,23 +105,23 @@ function customReady(period, from, to) {
 const Page = styled('div')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 12,
+  gap: 16,
 })
 
 const Section = styled('section')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 8,
+  gap: 10,
 })
 
 const SectionHead = styled('div')({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  gap: 10,
+  gap: 12,
   flexWrap: 'wrap',
-  '& h2': { margin: 0, fontSize: 15, fontWeight: 650 },
-  '& p': { margin: '2px 0 0', color: tokens.textSecondary, fontSize: 12 },
+  '& h2': { margin: 0, fontSize: 15, fontWeight: 650, lineHeight: 1.25 },
+  '& p': { margin: '2px 0 0', color: tokens.textSecondary, fontSize: 12, lineHeight: 1.35 },
 })
 
 const FilterBlock = styled('div')({
@@ -260,14 +261,23 @@ const AwayItem = styled('li')({
   '&:last-child': { borderBottom: 0 },
 })
 
-const Badge = styled('span')({
+const Badge = styled('span', {
+  shouldForwardProp: (prop) => prop !== 'tone',
+})(({ tone = 'late' }) => ({
   flex: 'none',
   padding: '2px 8px',
   borderRadius: 999,
-  background: tokens.redSoft,
-  color: tokens.red,
+  background: tone === 'extra' ? tokens.brandSoft : tokens.redSoft,
+  color: tone === 'extra' ? tokens.brandDeep : tokens.red,
   fontSize: 11,
   fontWeight: 650,
+}))
+
+const ExtraItem = styled(AwayItem)({
+  background: 'linear-gradient(90deg, rgba(20, 96, 172, 0.06), transparent 70%)',
+  margin: '0 -6px',
+  padding: '6px 6px',
+  borderRadius: 8,
 })
 
 const InsightGrid = styled('div')({
@@ -434,9 +444,12 @@ export default function DashboardPage() {
     placeholderData: keepPreviousData,
   })
 
-  const cards = (summaryQuery.data?.cards ?? []).filter((card) => card.key !== 'marked')
+  const cards = (summaryQuery.data?.cards ?? []).filter(
+    (card) => card.key !== 'marked' && card.key !== 'extra_days',
+  )
+  const extraDaysCard = (summaryQuery.data?.cards ?? []).find((card) => card.key === 'extra_days')
   const mix = summaryQuery.data?.mix ?? []
-  const topLate = summaryQuery.data?.topLate
+  const extraDays = summaryQuery.data?.extraDays
   const insights = insightsQuery.data
   const summaryLoading = cardReady && summaryQuery.isPending && !summaryQuery.data
   const summaryRefreshing = cardReady && summaryQuery.isFetching && Boolean(summaryQuery.data)
@@ -503,8 +516,8 @@ export default function DashboardPage() {
           <FilterBlock>
             <Select
               id="dashboard-card-duration"
-              label="Duration"
               compact
+              aria-label="Duration"
               value={cardPeriod}
               onChange={setCardPeriod}
               options={CARD_PERIODS.map((option) => ({ value: option.id, label: option.label }))}
@@ -639,26 +652,28 @@ export default function DashboardPage() {
               <GridCell span={3} spanTablet={2}>
                 <Panel>
                   <PanelTitle>
-                    <h3>Most late</h3>
+                    <h3>
+                      Extra days
+                      {extraDaysCard != null ? <Muted> · {extraDaysCard.count}</Muted> : null}
+                    </h3>
                     <span>{rangeHint || 'Selected period'}</span>
                   </PanelTitle>
-                  {(topLate?.items?.length ?? 0) === 0 ? (
-                    <Status>No late check-ins in this period.</Status>
+                  {(extraDays?.items?.length ?? 0) === 0 ? (
+                    <Status>No weekend or holiday work in this period.</Status>
                   ) : (
                     <AwayList>
-                      {topLate.items.map((row) => (
-                        <AwayItem key={row.id}>
+                      {extraDays.items.map((row) => (
+                        <ExtraItem key={`${row.id}-${row.date}`}>
                           <div>
                             <Name>{employeeName(row)}</Name>
                             <Muted>
                               {' '}
-                              · {row.detail || row.designation || '—'}
+                              · {row.date ? formatIsoDate(row.date) : '—'}
+                              {row.detail ? ` · ${row.detail}` : ''}
                             </Muted>
                           </div>
-                          <Badge>
-                            {row.lateCount} late
-                          </Badge>
-                        </AwayItem>
+                          <Badge tone="extra">Extra</Badge>
+                        </ExtraItem>
                       ))}
                     </AwayList>
                   )}
@@ -678,8 +693,8 @@ export default function DashboardPage() {
           <FilterBlock>
             <Select
               id="dashboard-insight-duration"
-              label="Duration"
               compact
+              aria-label="Duration"
               value={insightPeriod}
               onChange={setInsightPeriod}
               options={INSIGHT_PERIODS.map((option) => ({ value: option.id, label: option.label }))}

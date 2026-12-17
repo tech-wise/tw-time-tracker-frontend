@@ -49,7 +49,7 @@ const Main = styled('div')({
 const Content = styled('div')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 10,
+  gap: 14,
 })
 
 const Top = styled('div')({

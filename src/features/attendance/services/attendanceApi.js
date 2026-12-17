@@ -65,7 +65,7 @@ export async function getDashboardSummary({ period = 'today', from, to } = {}) {
       punctualityPercent: null,
       healthPercent: null,
       mix: [],
-      topLate: { from: from ?? '', to: to ?? '', items: [] },
+      extraDays: { from: from ?? '', to: to ?? '', items: [] },
     }
   )
 }

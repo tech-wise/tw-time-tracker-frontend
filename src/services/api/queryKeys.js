@@ -22,5 +22,6 @@ export const queryKeys = {
   salaryRate: (id) => ['salary-rate', id],
   payrollPeriods: ['payroll-periods'],
   payrollPeriod: (id) => ['payroll-periods', id],
+  holidays: (filters) => ['holidays', filters],
   profile: ['profile'],
 }

@@ -41,4 +41,6 @@ export const endpoints = {
   payrollPeriod: (id) => `/api/v1/payroll-periods/${id}`,
   payrollRecalculate: (id) => `/api/v1/payroll-periods/${id}/recalculate`,
   payrollFinalize: (id) => `/api/v1/payroll-periods/${id}/finalize`,
+  holidays: '/api/v1/holidays',
+  holiday: (date) => `/api/v1/holidays/${date}`,
 }

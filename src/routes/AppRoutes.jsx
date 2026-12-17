@@ -13,6 +13,7 @@ import NotificationsPage from '../features/notifications/pages/NotificationsPage
 import AttendancePage from '../features/attendance/pages/AttendancePage'
 import UnmarkedAttendancePage from '../features/attendance/pages/UnmarkedAttendancePage'
 import AttendanceLogPage from '../features/attendance/pages/AttendanceLogPage'
+import HolidaysPage from '../features/holidays/pages/HolidaysPage'
 import PayrollPage from '../features/salary/pages/PayrollPage'
 import { managementNav } from '../constants/navigation'
 import ProtectedRoute from './ProtectedRoute'
@@ -51,6 +52,9 @@ export default function AppRoutes() {
           </Route>
           <Route element={<RequirePermission permission={viewPermission('attendance-log')} />}>
             <Route path={routes.attendanceLog} element={<AttendanceLogPage />} />
+          </Route>
+          <Route element={<RequirePermission permission={viewPermission('holidays')} />}>
+            <Route path={routes.holidays} element={<HolidaysPage />} />
           </Route>
           <Route element={<RequirePermission permission={viewPermission('payroll')} />}>
             <Route path={routes.payroll} element={<PayrollPage />} />

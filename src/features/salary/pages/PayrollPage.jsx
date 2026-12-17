@@ -207,6 +207,7 @@ export default function PayrollPage() {
               { key: 'employee', header: 'Employee', render: (payslip) => <Name>{payslip.employee.employeeId} · {payslip.employee.firstName} {payslip.employee.lastName}</Name> },
               { key: 'base', header: 'Base', render: (payslip) => `${payslip.currencyCode} ${payslip.baseAmount}` },
               { key: 'days', header: 'Payable days', render: (payslip) => `${payslip.payableDays} / ${payslip.workingDays}` },
+              { key: 'extra', header: 'Extra days', render: (payslip) => String(payslip.extraDays ?? 0) },
               { key: 'unpaid', header: 'Unpaid', render: (payslip) => String(payslip.unpaidDays) },
               { key: 'net', header: 'Net', render: (payslip) => `${payslip.currencyCode} ${payslip.netAmount}` },
             ]}
