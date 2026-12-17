@@ -2,7 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link id="app-favicon" rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (() => {
+        const icon = document.getElementById('app-favicon')
+        const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
+        const apply = () => {
+          const href = darkQuery.matches ? '/favicon-dark.svg' : '/favicon-light.svg'
+          icon.setAttribute('href', `${href}?v=2`)
+        }
+        apply()
+        if (typeof darkQuery.addEventListener === 'function') {
+          darkQuery.addEventListener('change', apply)
+        } else if (typeof darkQuery.addListener === 'function') {
+          darkQuery.addListener(apply)
+        }
+      })()
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
