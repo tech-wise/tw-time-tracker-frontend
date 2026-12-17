@@ -40,7 +40,7 @@ const Page = styled('section')({
 const Filters = styled('div')({
   display: 'flex',
   flexWrap: 'nowrap',
-  gap: 12,
+  gap: tokens.fieldGap,
   alignItems: 'flex-start',
   overflow: 'visible',
   '& > *': { flex: '1 1 0', minWidth: 0 },

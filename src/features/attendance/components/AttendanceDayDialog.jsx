@@ -134,13 +134,13 @@ const Note = styled('textarea')({
 const Form = styled('form')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 10,
+  gap: tokens.fieldGap,
 })
 
 const Times = styled('div')({
   display: 'grid',
   gridTemplateColumns: '1fr 1fr',
-  gap: 10,
+  gap: tokens.fieldGap,
 })
 
 const TimeField = styled('div')({
@@ -289,11 +289,11 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
       {historyQuery.isError ? <ErrorText>{historyQuery.error.message || 'Could not load attendance'}</ErrorText> : null}
 
       {historyQuery.data ? (
-        <History history={historyQuery.data} statuses={statuses} />
+        <AttendanceHistory history={historyQuery.data} statuses={statuses} />
       ) : null}
 
-      <MarkForm
-            key={`${employee.id}-${date}-${mark?.updatedAt ?? 'empty'}-${mark?.status ?? ''}-${statuses.length}`}
+      <AttendanceMarkForm
+        key={`${employee.id}-${date}-${mark?.updatedAt ?? 'empty'}-${mark?.status ?? ''}-${statuses.length}`}
         employeeId={employee.id}
         date={date}
         mark={mark}
@@ -320,7 +320,7 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
   )
 }
 
-function History({ history, statuses }) {
+export function AttendanceHistory({ history, statuses }) {
   const labels = new Map(statuses.map((item) => [item.status, item.label]))
   const counts = Object.entries(history.summary ?? {}).filter(([, count]) => count > 0)
 
@@ -372,7 +372,7 @@ function initialTimes(mark, allowEmptyTimes) {
   }
 }
 
-function MarkForm({ employeeId, date, mark, statuses, canManage, onSaved, onClose }) {
+export function AttendanceMarkForm({ employeeId, date, mark, statuses, canManage, onSaved, onClose, onDateChange, maxDate }) {
   const exceptionsQuery = useQuery({
     queryKey: queryKeys.employeeExceptions(employeeId),
     queryFn: () => listEmployeeExceptions(employeeId),
@@ -381,7 +381,7 @@ function MarkForm({ employeeId, date, mark, statuses, canManage, onSaved, onClos
   if (exceptionsQuery.isPending) {
     return (
       <Section>
-        <h3>{formatIsoDate(date)}</h3>
+        <h3 style={{ fontSize: '16px' }}>Marked attendance</h3>
         <Status>Loading attendance rules.</Status>
       </Section>
     )
@@ -397,11 +397,13 @@ function MarkForm({ employeeId, date, mark, statuses, canManage, onSaved, onClos
       exceptions={exceptionsQuery.data ?? []}
       onSaved={onSaved}
       onClose={onClose}
+      onDateChange={onDateChange}
+      maxDate={maxDate}
     />
   )
 }
 
-function MarkFormFields({ employeeId, date, mark, statuses, canManage, exceptions, onSaved, onClose }) {
+function MarkFormFields({ employeeId, date, mark, statuses, canManage, exceptions, onSaved, onClose, onDateChange, maxDate }) {
   const locked = isAttendanceDateLocked(date)
   const editable = canManage && !locked
   const allowEmptyTimes = exceptions.some((item) => item.type === 'ATTENDANCE_WITHOUT_TIMES' && exceptionIsActiveOn(item, date))
@@ -464,7 +466,20 @@ function MarkFormFields({ employeeId, date, mark, statuses, canManage, exception
   if (!editable) {
     return (
       <Section>
-        <h3>{formatIsoDate(date)}</h3>
+        {onDateChange ? <h3 style={{ fontSize: '16px' }}>Marked attendance</h3> : null}
+        {onDateChange ? (
+          <Input
+            id="attendance-mark-date"
+            name="date"
+            label="Date"
+            type="date"
+            value={date}
+            max={maxDate || todayInZone()}
+            onChange={(event) => onDateChange(event.target.value)}
+          />
+        ) : (
+          <h3>{formatIsoDate(date)}</h3>
+        )}
         <Intro>
           {mark
             ? `${mark.label}${mark.checkInAt ? ` · in ${formatClock(mark.checkInAt)}` : ''}${mark.checkOutAt ? ` · out ${formatClock(mark.checkOutAt)}` : ''}${mark.markedBy?.name ? ` · marked by ${mark.markedBy.name}` : ''}`
@@ -481,7 +496,20 @@ function MarkFormFields({ employeeId, date, mark, statuses, canManage, exception
 
   return (
     <Section as="form" onSubmit={handleSave}>
-      <h3>{formatIsoDate(date)}</h3>
+      {onDateChange ? <h3 style={{ fontSize: '16px' }}>Marked attendance</h3> : null}
+      {onDateChange ? (
+        <Input
+          id="attendance-mark-date"
+          name="date"
+          label="Date"
+          type="date"
+          value={date}
+          max={maxDate || todayInZone()}
+          onChange={(event) => onDateChange(event.target.value)}
+        />
+      ) : (
+        <h3>{formatIsoDate(date)}</h3>
+      )}
       <Intro>
         {allowEmptyTimes
           ? 'Saving replaces the mark for this date. This employee has an attendance exception: leave both times empty to store the mark without check-in/out. The status you choose is saved as-is.'
@@ -528,9 +556,11 @@ function MarkFormFields({ employeeId, date, mark, statuses, canManage, exception
         <Intro>Remove this mark? Comments on this day are removed with it.</Intro>
       ) : null}
       <Actions>
-        <Button type="button" variant="secondary" onClick={onClose} disabled={pending}>
-          Close
-        </Button>
+        {onClose ? (
+          <Button type="button" variant="secondary" onClick={onClose} disabled={pending}>
+            Close
+          </Button>
+        ) : null}
         {mark && !confirming ? (
           <Button type="button" variant="danger" onClick={() => setConfirming(true)} disabled={pending}>
             Remove mark

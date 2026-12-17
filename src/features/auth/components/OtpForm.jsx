@@ -6,7 +6,7 @@ import { useOtp } from '../hooks/useOtp'
 const Form = styled('form')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 16,
+  gap: tokens.fieldGap,
 })
 
 const Intro = styled('div')({

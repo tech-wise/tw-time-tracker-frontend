@@ -35,6 +35,8 @@ export const tokens = {
   ].join(', '),
   // Dark gray sidebar / mobile drawer (solid so it matches on every screen size).
   nav: '#212732',
+  /** Vertical spacing between stacked form fields (label+control groups). */
+  fieldGap: 12,
 }
 
 export const avatarTones = {

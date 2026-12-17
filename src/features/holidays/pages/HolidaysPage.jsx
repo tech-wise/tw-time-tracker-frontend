@@ -27,7 +27,7 @@ const TopBar = styled('div')({
   display: 'flex',
   alignItems: 'flex-end',
   justifyContent: 'space-between',
-  gap: 12,
+  gap: tokens.fieldGap,
   flexWrap: 'wrap',
 })
 

@@ -37,7 +37,7 @@ const Create = styled('form')({
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'flex-end',
-  gap: 10,
+  gap: tokens.fieldGap,
 })
 
 const Status = styled('p')({

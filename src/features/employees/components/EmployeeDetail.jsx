@@ -1,24 +1,36 @@
 import { styled } from '@mui/material/styles'
-import { useEffect, useState } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '../../../components/common/Button'
+import Icon from '../../../components/common/Icon'
 import Input from '../../../components/common/Input'
 import Select from '../../../components/common/Select'
 import { ApiError } from '../../../services/api/api-client'
 import { fetchBlobUrl } from '../../../services/api/blob'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
-import { formatIsoDate } from '../../attendance/format'
+import {
+  AttendanceHistory,
+  AttendanceMarkForm,
+} from '../../attendance/components/AttendanceDayDialog'
+import {
+  attendanceLogDurationOptions,
+  formatIsoDate,
+  todayInZone,
+} from '../../attendance/format'
+import { listAttendanceStatuses, listEmployeeAttendance } from '../../attendance/services/attendanceApi'
+import { useAuth } from '../../auth/hooks/useAuth'
+import { hasPermission } from '../../auth/permissions'
 import { employeeName, employmentStatuses, exceptionTypeLabel, exceptionTypes, statusLabel } from '../labels'
 import {
   changeEmployeeStatus,
   createEmployeeException,
   deleteEmployeeException,
   fieldErrors,
-  getSalaryRate,
   listEmployeeExceptions,
   listStatusHistory,
-  setSalaryRate,
+  // getSalaryRate,
+  // setSalaryRate,
 } from '../services/employeeApi'
 
 const Stack = styled('div')({
@@ -31,6 +43,33 @@ const Head = styled('div')({
   display: 'flex',
   alignItems: 'center',
   gap: 14,
+})
+
+const HeadMain = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 14,
+  minWidth: 0,
+  flex: 1,
+})
+
+const EditIconButton = styled('button')({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
+  width: 36,
+  height: 36,
+  marginLeft: 'auto',
+  border: 0,
+  borderRadius: 10,
+  background: 'transparent',
+  padding: 0,
+  lineHeight: 0,
+  color: tokens.brand,
+  cursor: 'pointer',
+  '& svg': { display: 'block' },
+  '&:hover': { background: tokens.brandSoft },
 })
 
 const Avatar = styled('img')({
@@ -60,6 +99,37 @@ const Identity = styled('div')({
   '& span': { color: tokens.textSecondary, fontSize: 13 },
 })
 
+const Tabs = styled('div')({
+  display: 'flex',
+  gap: 14,
+  overflow: 'auto',
+  borderBottom: `1px solid ${tokens.line}`,
+})
+
+const Tab = styled('button', {
+  shouldForwardProp: (prop) => prop !== 'active',
+})(({ active }) => ({
+  display: 'inline-flex',
+  alignItems: 'center',
+  height: 34,
+  padding: '0 2px',
+  border: 0,
+  borderBottom: '2px solid transparent',
+  background: 'transparent',
+  color: tokens.textMuted,
+  whiteSpace: 'nowrap',
+  font: 'inherit',
+  fontSize: 13,
+  cursor: 'pointer',
+  ...(active
+    ? {
+        color: tokens.brand,
+        fontWeight: 650,
+        borderBottomColor: tokens.brand,
+      }
+    : {}),
+}))
+
 const Facts = styled('dl')({
   display: 'grid',
   gridTemplateColumns: '140px 1fr',
@@ -79,7 +149,7 @@ const Section = styled('section')({
 const Form = styled('form')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 10,
+  gap: tokens.fieldGap,
 })
 
 const Days = styled('ul')({
@@ -129,8 +199,15 @@ const ExceptionMeta = styled('span')({
 const ExceptionFormGrid = styled('div')({
   display: 'grid',
   gridTemplateColumns: '1fr 1fr',
-  gap: 10,
+  gap: tokens.fieldGap,
   '@media (max-width: 560px)': { gridTemplateColumns: '1fr' },
+})
+
+const RangeFilters = styled('div')({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+  gap: tokens.fieldGap,
+  alignItems: 'start',
 })
 
 const Status = styled('p')({
@@ -152,8 +229,29 @@ const Actions = styled('div')({
   gap: 10,
 })
 
-export default function EmployeeDetail({ employee, canManage, canReadSalary, canManageSalary, onEdit, onDelete, onChanged }) {
+const MAX_RANGE_DAYS = 366
+
+function inclusiveDays(from, to) {
+  const start = Date.UTC(Number(from.slice(0, 4)), Number(from.slice(5, 7)) - 1, Number(from.slice(8, 10)))
+  const end = Date.UTC(Number(to.slice(0, 4)), Number(to.slice(5, 7)) - 1, Number(to.slice(8, 10)))
+  return Math.round((end - start) / 86400000) + 1
+}
+
+export default function EmployeeDetail({ employee, canManage, onEdit, onChanged }) {
+  const { user } = useAuth()
+  const canManageAttendance = hasPermission(user, 'attendance.manage')
+  const canReadAttendance = hasPermission(user, 'attendance.read') || canManageAttendance
+  const queryClient = useQueryClient()
+  const today = todayInZone()
+  const [tab, setTab] = useState('general')
   const [avatar, setAvatar] = useState(null)
+  const [markDate, setMarkDate] = useState(today)
+  const durationOptions = useMemo(() => attendanceLogDurationOptions(today), [today])
+  const defaultDuration = durationOptions.find((option) => option.value === 'this_month') ?? durationOptions[0]
+  const [historyDuration, setHistoryDuration] = useState(defaultDuration.value)
+  const [historyFrom, setHistoryFrom] = useState(defaultDuration.from)
+  const [historyTo, setHistoryTo] = useState(defaultDuration.to)
+
   const historyQuery = useQuery({
     queryKey: queryKeys.employeeStatusHistory(employee.id),
     queryFn: () => listStatusHistory(employee.id),
@@ -162,11 +260,33 @@ export default function EmployeeDetail({ employee, canManage, canReadSalary, can
     queryKey: queryKeys.employeeExceptions(employee.id),
     queryFn: () => listEmployeeExceptions(employee.id),
   })
-  const salaryQuery = useQuery({
-    queryKey: queryKeys.salaryRate(employee.id),
-    queryFn: () => getSalaryRate(employee.id),
-    enabled: canReadSalary,
+  const statusesQuery = useQuery({
+    queryKey: queryKeys.attendanceStatuses,
+    queryFn: listAttendanceStatuses,
+    enabled: tab === 'attendance' && canReadAttendance,
   })
+
+  const isCustomHistory = historyDuration === 'custom'
+  const historyRangeReady = Boolean(historyFrom && historyTo)
+  const historyRangeError =
+    historyRangeReady && historyFrom > historyTo
+      ? 'From must be on or before To.'
+      : historyRangeReady && inclusiveDays(historyFrom, historyTo) > MAX_RANGE_DAYS
+        ? `Choose a range of at most ${MAX_RANGE_DAYS} days.`
+        : ''
+
+  const dayQuery = useQuery({
+    queryKey: queryKeys.employeeAttendance(employee.id, { from: markDate, to: markDate }),
+    queryFn: () => listEmployeeAttendance(employee.id, { from: markDate, to: markDate }),
+    enabled: tab === 'attendance' && canReadAttendance && Boolean(markDate),
+  })
+  const attendanceHistoryQuery = useQuery({
+    queryKey: queryKeys.employeeAttendance(employee.id, { from: historyFrom, to: historyTo }),
+    queryFn: () => listEmployeeAttendance(employee.id, { from: historyFrom, to: historyTo }),
+    enabled: tab === 'attendance' && canReadAttendance && historyRangeReady && !historyRangeError,
+  })
+
+  const mark = (dayQuery.data?.items ?? []).find((item) => item.date === markDate) ?? null
 
   useEffect(() => {
     if (!employee.avatarUrl) return undefined
@@ -188,84 +308,180 @@ export default function EmployeeDetail({ employee, canManage, canReadSalary, can
 
   const initials = `${employee.firstName?.[0] ?? ''}${employee.lastName?.[0] ?? ''}`.toUpperCase()
 
+  function changeHistoryDuration(next) {
+    setHistoryDuration(next)
+    const preset = durationOptions.find((option) => option.value === next)
+    if (!preset || next === 'custom') return
+    setHistoryFrom(preset.from)
+    setHistoryTo(preset.to)
+  }
+
+  async function refreshAttendance() {
+    await queryClient.invalidateQueries({ queryKey: ['attendance'] })
+  }
+
+  function changeMarkDate(next) {
+    if (!next) return
+    if (next > today) return
+    setMarkDate(next)
+  }
+
   return (
     <Stack>
       <Head>
-        {employee.avatarUrl && avatar ? <Avatar src={avatar} alt="" /> : <Fallback>{initials}</Fallback>}
-        <Identity>
-          <strong>{employeeName(employee)}</strong>
-          <span>
-            {employee.employeeId}
-            {employee.designation ? ` · ${employee.designation}` : ''}
-          </span>
-        </Identity>
-      </Head>
-      <Facts>
-        <dt>Email</dt>
-        <dd>{employee.email}</dd>
-        <dt>Phone</dt>
-        <dd>{employee.phoneNumber || '—'}</dd>
-        <dt>Department</dt>
-        <dd>{employee.department?.name || '—'}</dd>
-        <dt>Joining date</dt>
-        <dd>{formatIsoDate(employee.joiningDate)}</dd>
-        <dt>Status</dt>
-        <dd>{statusLabel(employee.employmentStatus)}</dd>
-        <dt>Login</dt>
-        <dd>{employee.userId ? 'Administrator account' : 'No login'}</dd>
-        <dt>Emergency contact</dt>
-        <dd>
-          {employee.emergencyContact
-            ? `${employee.emergencyContact.firstName} ${employee.emergencyContact.lastName} · ${employee.emergencyContact.phoneNumber}${
-                employee.emergencyContact.contactEmployeeCode ? ` · ${employee.emergencyContact.contactEmployeeCode}` : ''
-              }`
-            : '—'}
-        </dd>
-      </Facts>
-      {canManage ? (
-        <Actions>
-          <Button type="button" variant="secondary" onClick={onEdit}>
-            Edit
-          </Button>
-          {employee.userId ? null : (
-            <Button type="button" variant="danger" onClick={onDelete}>
-              Delete
-            </Button>
-          )}
-        </Actions>
-      ) : null}
-      {employee.userId && canManage ? <Status>This employee has a login and cannot be deleted.</Status> : null}
-
-      <ExceptionsSection
-        employeeId={employee.id}
-        items={exceptionsQuery.data ?? []}
-        loading={exceptionsQuery.isPending}
-        error={exceptionsQuery.error}
-        canManage={canManage}
-        onChanged={onChanged}
-      />
-
-      <Section>
-        <h3>Status history</h3>
-        {historyQuery.isPending ? <Status>Loading history.</Status> : null}
-        {historyQuery.isError ? <ErrorText>{historyQuery.error.message || 'Could not load status history'}</ErrorText> : null}
-        {historyQuery.data?.length ? (
-          <Days>
-            {[...historyQuery.data].reverse().map((item) => (
-              <Day key={item.id}>
-                <strong>{formatIsoDate(item.effectiveDate)}</strong>
-                <span>{statusLabel(item.status)}</span>
-                {item.reason ? <span>{item.reason}</span> : null}
-              </Day>
-            ))}
-          </Days>
+        <HeadMain>
+          {employee.avatarUrl && avatar ? <Avatar src={avatar} alt="" /> : <Fallback>{initials}</Fallback>}
+          <Identity>
+            <strong>{employeeName(employee)}</strong>
+            <span>
+              {employee.employeeId}
+              {employee.designation ? ` · ${employee.designation}` : ''}
+            </span>
+          </Identity>
+        </HeadMain>
+        {canManage ? (
+          <EditIconButton type="button" aria-label={`Edit ${employeeName(employee)}`} onClick={onEdit}>
+            <Icon name="edit" size={22} />
+          </EditIconButton>
         ) : null}
-        {canManage ? <StatusForm employee={employee} onChanged={onChanged} /> : null}
-      </Section>
+      </Head>
 
-      {canReadSalary ? (
-        <SalarySection employeeId={employee.id} rate={salaryQuery.data} loading={salaryQuery.isPending} error={salaryQuery.error} canManage={canManageSalary} onChanged={onChanged} />
+      <Tabs role="tablist" aria-label="Employee sections">
+        <Tab type="button" role="tab" aria-selected={tab === 'general'} active={tab === 'general'} onClick={() => setTab('general')}>
+          General information
+        </Tab>
+        <Tab
+          type="button"
+          role="tab"
+          aria-selected={tab === 'attendance'}
+          active={tab === 'attendance'}
+          onClick={() => setTab('attendance')}
+          disabled={!canReadAttendance}
+        >
+          Attendance
+        </Tab>
+      </Tabs>
+
+      {tab === 'general' ? (
+        <>
+          <Facts>
+            <dt>Email</dt>
+            <dd>{employee.email}</dd>
+            <dt>Phone</dt>
+            <dd>{employee.phoneNumber || '—'}</dd>
+            <dt>Department</dt>
+            <dd>{employee.department?.name || '—'}</dd>
+            <dt>Joining date</dt>
+            <dd>{formatIsoDate(employee.joiningDate)}</dd>
+            <dt>Status</dt>
+            <dd>{statusLabel(employee.employmentStatus)}</dd>
+            <dt>Login</dt>
+            <dd>{employee.userId ? 'Administrator account' : 'No login'}</dd>
+            <dt>Emergency contact</dt>
+            <dd>
+              {employee.emergencyContact
+                ? `${employee.emergencyContact.firstName} ${employee.emergencyContact.lastName} · ${employee.emergencyContact.phoneNumber}${
+                    employee.emergencyContact.contactEmployeeCode ? ` · ${employee.emergencyContact.contactEmployeeCode}` : ''
+                  }`
+                : '—'}
+            </dd>
+          </Facts>
+
+          <Section>
+            <h3 style={{ fontSize: '16px' }}>Status history</h3>
+            {historyQuery.isPending ? <Status>Loading history.</Status> : null}
+            {historyQuery.isError ? <ErrorText>{historyQuery.error.message || 'Could not load status history'}</ErrorText> : null}
+            {historyQuery.data?.length ? (
+              <Days>
+                {[...historyQuery.data].reverse().map((item) => (
+                  <Day key={item.id}>
+                    <strong>{formatIsoDate(item.effectiveDate)}</strong>
+                    <span>{statusLabel(item.status)}</span>
+                    {item.reason ? <span>{item.reason}</span> : null}
+                  </Day>
+                ))}
+              </Days>
+            ) : null}
+            {canManage ? <StatusForm employee={employee} onChanged={onChanged} /> : null}
+          </Section>
+
+          {/* Salary section temporarily hidden — restore SalarySection + getSalaryRate/setSalaryRate imports when needed */}
+        </>
       ) : null}
+
+      {tab === 'attendance' && canReadAttendance ? (
+        <>
+          <ExceptionsSection
+            employeeId={employee.id}
+            items={exceptionsQuery.data ?? []}
+            loading={exceptionsQuery.isPending}
+            error={exceptionsQuery.error}
+            canManage={canManage}
+            onChanged={onChanged}
+          />
+
+          {statusesQuery.isError ? <ErrorText>{statusesQuery.error.message || 'Could not load statuses'}</ErrorText> : null}
+          <AttendanceMarkForm
+            key={`${employee.id}-${markDate}-${mark?.updatedAt ?? 'empty'}-${mark?.status ?? ''}-${(statusesQuery.data ?? []).length}`}
+            employeeId={employee.id}
+            date={markDate}
+            mark={mark}
+            statuses={statusesQuery.data ?? []}
+            canManage={canManageAttendance}
+            onDateChange={changeMarkDate}
+            maxDate={today}
+            onSaved={async (message) => {
+              await refreshAttendance()
+              await onChanged(message)
+            }}
+          />
+
+          <Section>
+            <h3 style={{ fontSize: '16px' }}>Attendance history</h3>
+            <RangeFilters>
+              <Select
+                id="employee-attendance-history-duration"
+                label="Duration"
+                value={historyDuration}
+                onChange={changeHistoryDuration}
+                options={durationOptions.map((option) => ({ value: option.value, label: option.label }))}
+              />
+              {isCustomHistory ? (
+                <>
+                  <Input
+                    id="employee-attendance-history-from"
+                    name="from"
+                    label="From"
+                    type="date"
+                    value={historyFrom}
+                    max={today}
+                    onChange={(event) => setHistoryFrom(event.target.value)}
+                  />
+                  <Input
+                    id="employee-attendance-history-to"
+                    name="to"
+                    label="To"
+                    type="date"
+                    value={historyTo}
+                    max={today}
+                    onChange={(event) => setHistoryTo(event.target.value)}
+                  />
+                </>
+              ) : null}
+            </RangeFilters>
+            {historyRangeError ? <ErrorText>{historyRangeError}</ErrorText> : null}
+            {attendanceHistoryQuery.isLoading ? <Status>Loading attendance.</Status> : null}
+            {attendanceHistoryQuery.isError ? (
+              <ErrorText>{attendanceHistoryQuery.error.message || 'Could not load attendance'}</ErrorText>
+            ) : null}
+            {attendanceHistoryQuery.data ? (
+              <AttendanceHistory history={attendanceHistoryQuery.data} statuses={statusesQuery.data ?? []} />
+            ) : null}
+          </Section>
+        </>
+      ) : null}
+
+      {tab === 'attendance' && !canReadAttendance ? <Status>You do not have permission to view attendance.</Status> : null}
     </Stack>
   )
 }
@@ -308,8 +524,24 @@ function StatusForm({ employee, onChanged }) {
         onChange={setStatus}
         options={[{ value: '', label: 'Select a status' }, ...options.map((item) => ({ value: item, label: statusLabel(item) }))]}
       />
-      <Input id="status-date" name="effectiveDate" label="Effective date" type="date" value={effectiveDate} onChange={(event) => setEffectiveDate(event.target.value)} />
-      <Input id="status-reason" name="reason" label="Reason" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Optional" maxLength={255} autoComplete="off" />
+      <Input
+        id="status-date"
+        name="effectiveDate"
+        label="Effective date"
+        type="date"
+        value={effectiveDate}
+        onChange={(event) => setEffectiveDate(event.target.value)}
+      />
+      <Input
+        id="status-reason"
+        name="reason"
+        label="Reason"
+        value={reason}
+        onChange={(event) => setReason(event.target.value)}
+        placeholder="Optional"
+        maxLength={255}
+        autoComplete="off"
+      />
       <Actions>
         <Button type="submit" disabled={mutation.isPending}>
           {mutation.isPending ? 'Saving' : 'Update status'}
@@ -384,7 +616,7 @@ function ExceptionsSection({ employeeId, items, loading, error, canManage, onCha
 
   return (
     <Section>
-      <h3>Exceptions</h3>
+      <h3 style={{ fontSize: '16px' }}>Exceptions</h3>
       <Status>
         Permanent has no end date. Temporary uses a start and end date. Exclude from payroll also hides the person from attendance. No attendance required allows leave marks only; payroll then uses leave deductions (first leave free) and a one-day bonus when there is no leave.
       </Status>
@@ -456,7 +688,7 @@ function ExceptionsSection({ employeeId, items, loading, error, canManage, onCha
               value={permanent ? '' : endsOn}
               onChange={(event) => setEndsOn(event.target.value)}
               disabled={permanent}
-              hint={permanent ? 'Not used for permanent' : undefined}
+              placeholder={permanent ? 'Not used for permanent' : undefined}
             />
           </ExceptionFormGrid>
           <Input
@@ -472,61 +704,6 @@ function ExceptionsSection({ employeeId, items, loading, error, canManage, onCha
           <Actions>
             <Button type="submit" disabled={createMutation.isPending}>
               {createMutation.isPending ? 'Saving' : 'Add exception'}
-            </Button>
-          </Actions>
-        </Form>
-      ) : null}
-    </Section>
-  )
-}
-
-function SalarySection({ employeeId, rate, loading, error, canManage, onChanged }) {
-  const current = rate?.current
-  const [amount, setAmount] = useState('')
-  const [effectiveFrom, setEffectiveFrom] = useState('')
-  const [formError, setFormError] = useState('')
-  const mutation = useMutation({
-    mutationFn: () => setSalaryRate({ id: employeeId, amount: amount.trim(), effectiveFrom }),
-  })
-
-  async function handleSubmit(event) {
-    event.preventDefault()
-    setFormError('')
-    if (!/^\d{1,10}(\.\d{1,2})?$/.test(amount.trim()) || Number(amount) <= 0) {
-      setFormError('Enter an amount greater than 0, with up to 2 decimals')
-      return
-    }
-    try {
-      const result = await mutation.mutateAsync()
-      setAmount('')
-      setEffectiveFrom('')
-      await onChanged(result.message)
-    } catch (caught) {
-      const fields = caught instanceof ApiError ? fieldErrors(caught) : {}
-      setFormError(fields.amount || fields.effectiveFrom || caught.message || 'Could not save the salary rate')
-    }
-  }
-
-  return (
-    <Section>
-      <h3>Salary rate</h3>
-      {loading ? <Status>Loading salary.</Status> : null}
-      {error ? <ErrorText>{error.message || 'Could not load the salary rate'}</ErrorText> : null}
-      {current ? (
-        <Status>
-          {current.currencyCode} {current.amount} from {formatIsoDate(current.effectiveFrom)}
-        </Status>
-      ) : rate ? (
-        <Status>No rate is in effect today.</Status>
-      ) : null}
-      {canManage ? (
-        <Form onSubmit={handleSubmit}>
-          {formError ? <ErrorText>{formError}</ErrorText> : null}
-          <Input id="salary-amount" name="amount" label="Monthly amount" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="150000.00" autoComplete="off" />
-          <Input id="salary-from" name="effectiveFrom" label="Effective from" type="date" value={effectiveFrom} onChange={(event) => setEffectiveFrom(event.target.value)} />
-          <Actions>
-            <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending ? 'Saving' : 'Save rate'}
             </Button>
           </Actions>
         </Form>

@@ -112,7 +112,7 @@ const FilterBlock = styled('div')({
   flexWrap: 'wrap',
   alignItems: 'flex-end',
   justifyContent: 'flex-end',
-  gap: 8,
+  gap: tokens.fieldGap,
   '& > *': { width: 150 },
   '& > *:first-of-type': { width: 300, minWidth: 280 },
   '@media (max-width: 640px)': {

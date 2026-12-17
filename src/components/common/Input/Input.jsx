@@ -139,7 +139,7 @@ export default function Input({
         />
         {trailing}
       </Control>
-      {compact && !error && !hint ? null : <Footer tone={error ? 'error' : 'hint'}>{error || hint || '\u00A0'}</Footer>}
+      {error || hint ? <Footer tone={error ? 'error' : 'hint'}>{error || hint}</Footer> : null}
     </Field>
   )
 }

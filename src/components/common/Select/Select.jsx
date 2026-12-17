@@ -194,7 +194,7 @@ export default function Select({
           </Panel>
         ) : null}
       </ControlWrap>
-      {plain || compact ? null : <Footer>{hint || '\u00A0'}</Footer>}
+      {!plain && hint ? <Footer>{hint}</Footer> : null}
     </Field>
   )
 }

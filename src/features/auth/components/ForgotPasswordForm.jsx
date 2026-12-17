@@ -8,7 +8,7 @@ import { useForgotPassword } from '../hooks/useForgotPassword'
 const Form = styled('form')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 16,
+  gap: tokens.fieldGap,
 })
 
 const Intro = styled('div')({

@@ -37,7 +37,7 @@ function validate(values) {
 const Form = styled('form')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 8,
+  gap: tokens.fieldGap,
   '& > p': { color: tokens.textSecondary, fontSize: 13, lineHeight: 1.5 },
 })
 

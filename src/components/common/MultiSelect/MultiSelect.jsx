@@ -267,7 +267,7 @@ export default function MultiSelect({
           </Panel>
         ) : null}
       </ControlWrap>
-      <Footer tone={error ? 'error' : 'hint'}>{error || hint || '\u00A0'}</Footer>
+      {error || hint ? <Footer tone={error ? 'error' : 'hint'}>{error || hint}</Footer> : null}
     </Field>
   )
 }

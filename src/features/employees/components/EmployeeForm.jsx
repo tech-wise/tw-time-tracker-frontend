@@ -59,14 +59,14 @@ function validate(values, { creating, file }) {
 const Form = styled('form')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 14,
+  gap: tokens.fieldGap,
   '& > p': { margin: 0, color: tokens.textSecondary, fontSize: 13, lineHeight: 1.5 },
 })
 
 const Grid = styled('div')({
   display: 'grid',
   gridTemplateColumns: '1fr 1fr',
-  gap: 12,
+  gap: tokens.fieldGap,
   '@media (max-width: 640px)': { gridTemplateColumns: '1fr' },
 })
 

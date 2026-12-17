@@ -46,7 +46,7 @@ const Page = styled('section', {
 const Card = styled('section')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 14,
+  gap: tokens.fieldGap,
   height: '100%',
   padding: 20,
   border: `1px solid ${tokens.border}`,

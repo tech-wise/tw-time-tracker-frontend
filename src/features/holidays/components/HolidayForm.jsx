@@ -7,7 +7,7 @@ import { tokens } from '../../../theme'
 const Form = styled('form')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 14,
+  gap: tokens.fieldGap,
   maxWidth: 420,
   '& > p': { margin: 0, color: tokens.textSecondary, fontSize: 13, lineHeight: 1.5 },
 })

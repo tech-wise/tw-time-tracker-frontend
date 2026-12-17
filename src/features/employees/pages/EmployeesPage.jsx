@@ -24,7 +24,6 @@ import EmployeeName from '../components/EmployeeName'
 import { employeeName, employmentStatuses, statusLabel } from '../labels'
 import {
   createEmployee,
-  deleteEmployee,
   fieldErrors,
   getEmployee,
   listEmployees,
@@ -50,7 +49,7 @@ const Stats = styled('section')({
 const Filters = styled('div')({
   display: 'flex',
   flexWrap: 'nowrap',
-  gap: 12,
+  gap: tokens.fieldGap,
   alignItems: 'flex-start',
   overflow: 'visible',
   '& > *': { flex: '1 1 0', minWidth: 0 },
@@ -100,19 +99,6 @@ const Actions = styled('span')({
   },
 })
 
-const Confirm = styled('div')({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 14,
-  '& p': { margin: 0, color: tokens.textSecondary, fontSize: 14, lineHeight: 1.5 },
-})
-
-const ConfirmActions = styled('div')({
-  display: 'flex',
-  justifyContent: 'flex-end',
-  gap: 10,
-})
-
 function useEmployeeTotal(filters, enabled) {
   return useQuery({
     queryKey: queryKeys.employees({ ...filters, page: 1, pageSize: 1 }),
@@ -137,9 +123,7 @@ export default function EmployeesPage() {
   const [page, setPage] = useState(1)
   const [editing, setEditing] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
-  const [removing, setRemoving] = useState(null)
   const [formError, setFormError] = useState('')
-  const [deleteError, setDeleteError] = useState('')
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(searchInput.trim()), 300)
@@ -182,17 +166,6 @@ export default function EmployeesPage() {
       dispatch.success(result.message || 'Request completed.')
     },
   })
-  const deleteMutation = useMutation({
-    mutationFn: deleteEmployee,
-    onSuccess: async (result) => {
-      await queryClient.invalidateQueries({ queryKey: ['employees'] })
-      setRemoving(null)
-      setSelectedId(null)
-      setDeleteError('')
-      dispatch.success(result.message || 'Deletion successful.')
-    },
-  })
-
   const rows = employeesQuery.data?.items ?? []
   const total = employeesQuery.data?.total ?? 0
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
@@ -216,16 +189,6 @@ export default function EmployeesPage() {
       const message = Object.values(fields)[0] || error.message || 'Could not save the employee'
       setFormError(message)
       dispatch.error(error.message || 'Could not save the employee')
-    }
-  }
-
-  async function handleDelete() {
-    setDeleteError('')
-    try {
-      await deleteMutation.mutateAsync(removing.id)
-    } catch (error) {
-      setDeleteError(error.message || 'Could not delete the employee')
-      dispatch.error(error.message || 'Could not delete the employee')
     }
   }
 
@@ -377,31 +340,8 @@ export default function EmployeesPage() {
               setFormError('')
               setEditing(selectedQuery.data)
             }}
-            onDelete={() => {
-              setDeleteError('')
-              setRemoving(selectedQuery.data)
-            }}
             onChanged={refreshEmployee}
           />
-        ) : null}
-      </Modal>
-
-      <Modal open={Boolean(removing)} title="Delete employee" onClose={() => !deleteMutation.isPending && setRemoving(null)}>
-        {removing ? (
-          <Confirm>
-            <p>
-              Delete {employeeName(removing)} ({removing.employeeId})? This removes the employee and their status history.
-            </p>
-            {deleteError ? <FormError>{deleteError}</FormError> : null}
-            <ConfirmActions>
-              <Button type="button" variant="secondary" onClick={() => setRemoving(null)} disabled={deleteMutation.isPending}>
-                Cancel
-              </Button>
-              <Button type="button" variant="danger" onClick={handleDelete} disabled={deleteMutation.isPending}>
-                {deleteMutation.isPending ? 'Deleting' : 'Delete'}
-              </Button>
-            </ConfirmActions>
-          </Confirm>
         ) : null}
       </Modal>
     </Page>
