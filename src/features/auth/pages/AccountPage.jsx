@@ -1,3 +1,4 @@
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined'
 import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -6,6 +7,7 @@ import FilePicker from '../../../components/common/FilePicker'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Icon from '../../../components/common/Icon'
 import Input from '../../../components/common/Input'
+import Modal from '../../../components/common/Modal'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
@@ -106,13 +108,40 @@ const Devices = styled('ul')({
   },
   '& strong, & span': { display: 'block' },
   '& span': { marginTop: 2, color: tokens.textSecondary, fontSize: 12 },
-  '& button': {
-    border: 0,
-    background: 'transparent',
-    color: tokens.red,
-    fontSize: 13,
-    fontWeight: 650,
-  },
+})
+
+const DeleteIconButton = styled('button')({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
+  width: 32,
+  height: 32,
+  margin: 0,
+  padding: 0,
+  border: 0,
+  borderRadius: 8,
+  background: 'transparent',
+  color: tokens.red,
+  cursor: 'pointer',
+  lineHeight: 0,
+  '&:hover': { background: tokens.redSoft },
+  '&:disabled': { opacity: 0.55, cursor: 'not-allowed' },
+  '& svg': { fontSize: 20 },
+})
+
+const Confirm = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 14,
+  '& p': { margin: 0, color: tokens.textSecondary, fontSize: 14, lineHeight: 1.5 },
+  '& strong': { color: tokens.text, fontWeight: 650 },
+})
+
+const ConfirmActions = styled('div')({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  gap: 10,
 })
 
 export default function AccountPage() {
@@ -123,6 +152,8 @@ export default function AccountPage() {
   const [errors, setErrors] = useState({})
   const [notice, setNotice] = useState('')
   const [visible, setVisible] = useState({ currentPassword: false, password: false })
+  const [removingDevice, setRemovingDevice] = useState(null)
+  const [revokeError, setRevokeError] = useState('')
   const devicesQuery = useQuery({
     queryKey: queryKeys.trustedDevices,
     queryFn: listTrustedDevices,
@@ -131,10 +162,15 @@ export default function AccountPage() {
   const passwordMutation = useMutation({ mutationFn: replacePassword })
   const revokeMutation = useMutation({
     mutationFn: revokeTrustedDevice,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.trustedDevices }),
+    onSuccess: async (result) => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.trustedDevices })
+      setRemovingDevice(null)
+      setRevokeError('')
+      if (result?.message) dispatch.success(result.message)
+    },
   })
   const devices = devicesQuery.data ?? []
-  const devicesError = devicesQuery.error?.message || revokeMutation.error?.message || ''
+  const devicesError = devicesQuery.error?.message || ''
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -166,9 +202,21 @@ export default function AccountPage() {
     }
   }
 
-  function handleRevoke(id) {
+  function openRevoke(device) {
+    setRevokeError('')
     revokeMutation.reset()
-    revokeMutation.mutate(id)
+    setRemovingDevice(device)
+  }
+
+  async function confirmRevoke() {
+    if (!removingDevice) return
+    setRevokeError('')
+    try {
+      await revokeMutation.mutateAsync(removingDevice.id)
+    } catch (error) {
+      setRevokeError(error.message || 'Could not remove the trusted device')
+      dispatch.error(error.message || 'Could not remove the trusted device')
+    }
   }
 
   return (
@@ -247,14 +295,55 @@ export default function AccountPage() {
                   <strong>{device.label || 'Trusted browser'}</strong>
                   <span>Last used {formatWhen(device.lastSeenAt)} · expires {formatWhen(device.expiresAt)}</span>
                 </div>
-                <button type="button" onClick={() => handleRevoke(device.id)}>
-                  Remove
-                </button>
+                <DeleteIconButton
+                  type="button"
+                  aria-label={`Remove ${device.label || 'trusted browser'}`}
+                  onClick={() => openRevoke(device)}
+                  disabled={revokeMutation.isPending}
+                >
+                  <DeleteOutlinedIcon fontSize="inherit" />
+                </DeleteIconButton>
               </li>
             ))}
           </Devices>
         </Wide>
       )}
+
+      <Modal
+        open={Boolean(removingDevice)}
+        title="Remove trusted device"
+        onClose={() => {
+          if (revokeMutation.isPending) return
+          setRemovingDevice(null)
+          setRevokeError('')
+        }}
+      >
+        {removingDevice ? (
+          <Confirm>
+            <p>
+              Remove <strong>{removingDevice.label || 'this trusted browser'}</strong>? The next sign-in from that
+              browser will need the email code again.
+            </p>
+            {revokeError ? <FormError>{revokeError}</FormError> : null}
+            <ConfirmActions>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setRemovingDevice(null)
+                  setRevokeError('')
+                }}
+                disabled={revokeMutation.isPending}
+              >
+                Cancel
+              </Button>
+              <Button type="button" variant="danger" onClick={confirmRevoke} disabled={revokeMutation.isPending}>
+                {revokeMutation.isPending ? 'Removing' : 'Remove'}
+              </Button>
+            </ConfirmActions>
+          </Confirm>
+        ) : null}
+      </Modal>
     </Page>
   )
 }
