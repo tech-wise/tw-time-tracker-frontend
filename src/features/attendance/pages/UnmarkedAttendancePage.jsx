@@ -70,7 +70,7 @@ export default function UnmarkedAttendancePage() {
   const canFilterDepartments = hasPermission(user, 'departments.read')
   const canReadEmployees = hasPermission(user, 'employees.read')
   const durationOptions = useMemo(() => attendanceLogDurationOptions(todayInZone()), [])
-  const defaultDuration = durationOptions.find((option) => option.value === 'this_month') ?? durationOptions[0]
+  const defaultDuration = durationOptions.find((option) => option.value === 'today') ?? durationOptions[0]
 
   const [duration, setDuration] = useState(defaultDuration.value)
   const [from, setFrom] = useState(defaultDuration.from)

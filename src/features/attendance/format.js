@@ -123,13 +123,15 @@ export function previousMonthRange(isoDate) {
   return monthRangeContaining(`${prevYear}-${String(prevMonth).padStart(2, '0')}-15`)
 }
 
-/** Duration presets for the attendance log (Mon–Sun weeks in the company calendar). */
+/** Duration presets for attendance filters. This week / this month run from period start through today. */
 export function attendanceLogDurationOptions(today = todayInZone()) {
-  const thisWeek = weekRangeContaining(today)
-  const lastWeekStart = addDays(thisWeek.from, -7)
+  const thisWeekStart = weekRangeContaining(today).from
+  const lastWeekStart = addDays(thisWeekStart, -7)
   const lastWeek = { from: lastWeekStart, to: addDays(lastWeekStart, 6) }
-  const thisMonth = monthRangeContaining(today)
+  const thisMonthStart = monthRangeContaining(today).from
   const lastMonth = previousMonthRange(today)
+  const thisWeek = { from: thisWeekStart, to: today }
+  const thisMonth = { from: thisMonthStart, to: today }
   return [
     { value: 'today', label: `Today (${formatIsoDate(today)})`, from: today, to: today },
     {
