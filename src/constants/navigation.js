@@ -4,12 +4,12 @@ export const primaryNav = [
 ]
 
 export const managementNav = [
-  { id: 'department', label: 'Department', to: '/departments', icon: 'building', permission: 'departments.read' },
+  { id: 'department', label: 'Departments', to: '/departments', icon: 'building', permission: 'departments.read' },
   { id: 'roles', label: 'Roles', to: '/roles', icon: 'shield', permission: 'roles.read' },
-  { id: 'employee', label: 'Employee', to: '/employees', icon: 'user', permission: 'employees.read' },
-  { id: 'unmarked-attendance', label: 'Unmarked Attendance', to: '/unmarked-attendance', icon: 'calendar', permission: 'attendance.manage' },
-  { id: 'attendance-log', label: 'Marked Attendance logs', to: '/attendance-log', icon: 'folder', permission: 'attendance.read' },
-  { id: 'holidays', label: 'Holidays', to: '/holidays', icon: 'calendar', permission: 'attendance.manage' },
+  { id: 'employee', label: 'Employees', to: '/employees', icon: 'user', permission: 'employees.read' },
+  { id: 'unmarked-attendance', label: 'Unmarked Attendance', to: '/unmarked-attendance', icon: 'unmarked', permission: 'attendance.manage' },
+  { id: 'attendance-log', label: 'Marked Attendance logs', to: '/attendance-log', icon: 'marked-log', permission: 'attendance.read' },
+  { id: 'holidays', label: 'Holidays', to: '/holidays', icon: 'holiday', permission: 'attendance.manage' },
   { id: 'payroll', label: 'Payroll', to: '/payroll', icon: 'file', permission: 'salary.read' },
 ]
 

@@ -1,3 +1,14 @@
+import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined'
+import BeachAccessOutlinedIcon from '@mui/icons-material/BeachAccessOutlined'
+import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
+import EventBusyOutlinedIcon from '@mui/icons-material/EventBusyOutlined'
+import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined'
+import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined'
+import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNoneOutlined'
+import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined'
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
+import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
@@ -12,7 +23,41 @@ import { routes } from '../../../routes/routeConfig'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import Button from '../../common/Button'
-import Icon from '../../common/Icon'
+
+const navIcons = {
+  dashboard: DashboardOutlinedIcon,
+  bell: NotificationsNoneOutlinedIcon,
+  building: ApartmentOutlinedIcon,
+  shield: ShieldOutlinedIcon,
+  user: PersonOutlineOutlinedIcon,
+  unmarked: EventBusyOutlinedIcon,
+  'marked-log': FactCheckOutlinedIcon,
+  holiday: BeachAccessOutlinedIcon,
+  file: DescriptionOutlinedIcon,
+  settings: SettingsOutlinedIcon,
+  logout: LogoutOutlinedIcon,
+}
+
+const NavIcon = styled('span')({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
+  width: 18,
+  height: 18,
+  color: 'inherit',
+  '& > svg': { fontSize: 18 },
+})
+
+function SidebarIcon({ name }) {
+  const Glyph = navIcons[name]
+  if (!Glyph) return null
+  return (
+    <NavIcon aria-hidden="true">
+      <Glyph fontSize="inherit" />
+    </NavIcon>
+  )
+}
 
 const Backdrop = styled('button', {
   shouldForwardProp: (prop) => prop !== 'open',
@@ -166,7 +211,7 @@ const Bottom = styled('div')({
 function NavItem({ item, onNavigate }) {
   const content = (
     <>
-      <Icon name={item.icon} size={18} />
+      <SidebarIcon name={item.icon} />
       <span>{item.label}</span>
       {item.id === 'notifications' ? <Badge>{getUnreadCount()}</Badge> : null}
     </>
@@ -263,7 +308,11 @@ export default function Sidebar({ open, onClose }) {
           <Button
             variant="danger"
             onDark
-            icon={<Icon name="logout" size={16} />}
+            icon={
+              <NavIcon aria-hidden="true" style={{ width: 16, height: 16 }}>
+                <LogoutOutlinedIcon style={{ fontSize: 16 }} />
+              </NavIcon>
+            }
             onClick={handleLogout}
           >
             Logout
