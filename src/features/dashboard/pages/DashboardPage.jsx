@@ -105,23 +105,23 @@ function customReady(period, from, to) {
 const Page = styled('div')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 12,
+  gap: 16,
 })
 
 const Section = styled('section')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 8,
+  gap: 10,
 })
 
 const SectionHead = styled('div')({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  gap: 10,
+  gap: 12,
   flexWrap: 'wrap',
-  '& h2': { margin: 0, fontSize: 15, fontWeight: 650 },
-  '& p': { margin: '2px 0 0', color: tokens.textSecondary, fontSize: 12 },
+  '& h2': { margin: 0, fontSize: 15, fontWeight: 650, lineHeight: 1.25 },
+  '& p': { margin: '2px 0 0', color: tokens.textSecondary, fontSize: 12, lineHeight: 1.35 },
 })
 
 const FilterBlock = styled('div')({
@@ -444,7 +444,10 @@ export default function DashboardPage() {
     placeholderData: keepPreviousData,
   })
 
-  const cards = (summaryQuery.data?.cards ?? []).filter((card) => card.key !== 'marked')
+  const cards = (summaryQuery.data?.cards ?? []).filter(
+    (card) => card.key !== 'marked' && card.key !== 'extra_days',
+  )
+  const extraDaysCard = (summaryQuery.data?.cards ?? []).find((card) => card.key === 'extra_days')
   const mix = summaryQuery.data?.mix ?? []
   const extraDays = summaryQuery.data?.extraDays
   const insights = insightsQuery.data
@@ -513,8 +516,8 @@ export default function DashboardPage() {
           <FilterBlock>
             <Select
               id="dashboard-card-duration"
-              label="Duration"
               compact
+              aria-label="Duration"
               value={cardPeriod}
               onChange={setCardPeriod}
               options={CARD_PERIODS.map((option) => ({ value: option.id, label: option.label }))}
@@ -649,7 +652,10 @@ export default function DashboardPage() {
               <GridCell span={3} spanTablet={2}>
                 <Panel>
                   <PanelTitle>
-                    <h3>Extra days</h3>
+                    <h3>
+                      Extra days
+                      {extraDaysCard != null ? <Muted> · {extraDaysCard.count}</Muted> : null}
+                    </h3>
                     <span>{rangeHint || 'Selected period'}</span>
                   </PanelTitle>
                   {(extraDays?.items?.length ?? 0) === 0 ? (
@@ -687,8 +693,8 @@ export default function DashboardPage() {
           <FilterBlock>
             <Select
               id="dashboard-insight-duration"
-              label="Duration"
               compact
+              aria-label="Duration"
               value={insightPeriod}
               onChange={setInsightPeriod}
               options={INSIGHT_PERIODS.map((option) => ({ value: option.id, label: option.label }))}
