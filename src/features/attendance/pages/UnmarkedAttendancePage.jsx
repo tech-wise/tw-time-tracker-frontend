@@ -243,6 +243,7 @@ export default function UnmarkedAttendancePage() {
               id="unmarked-attendance-search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Name or employee ID"
             />
             <RefreshButton onClick={() => unmarkedQuery.refetch()} fetching={unmarkedQuery.isFetching} />
           </ToolbarActions>

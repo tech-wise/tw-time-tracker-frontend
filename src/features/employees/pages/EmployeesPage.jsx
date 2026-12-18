@@ -284,6 +284,7 @@ export default function EmployeesPage() {
               id="employee-search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Name or employee ID"
             />
             <RefreshButton onClick={() => employeesQuery.refetch()} fetching={employeesQuery.isFetching} />
           </ToolbarActions>

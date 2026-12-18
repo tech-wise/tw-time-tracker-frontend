@@ -347,6 +347,7 @@ export default function AttendanceLogPage() {
               id="attendance-log-search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Name or employee ID"
             />
             <RefreshButton onClick={() => logQuery.refetch()} fetching={logQuery.isFetching} />
           </ToolbarActions>
