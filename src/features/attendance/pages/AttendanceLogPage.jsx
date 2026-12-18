@@ -2,8 +2,7 @@ import { styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
-import Icon from '../../../components/common/Icon'
-import Input from '../../../components/common/Input'
+import { PanelSearch } from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
@@ -50,23 +49,6 @@ const Filters = styled('div')({
   },
   '@media (max-width: 560px)': {
     '& > *': { flex: '1 1 100%', minWidth: 0 },
-  },
-})
-
-const PanelSearch = styled(Input)({
-  width: 280,
-  maxWidth: '42vw',
-  gap: 0,
-  '& > div:first-of-type': { display: 'none' },
-  '& > div:nth-of-type(2)': {
-    height: 34,
-    minHeight: 34,
-    borderRadius: 10,
-  },
-  '& .MuiInputBase-input': {
-    height: 32,
-    lineHeight: '32px',
-    fontSize: 13,
   },
 })
 
@@ -366,14 +348,8 @@ export default function AttendanceLogPage() {
           <ToolbarActions>
             <PanelSearch
               id="attendance-log-search"
-              name="search"
-              compact
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Name, email, or employee ID"
-              maxLength={100}
-              autoComplete="off"
-              icon={<Icon name="search" size={15} />}
             />
             <RefreshButton onClick={() => logQuery.refetch()} fetching={logQuery.isFetching} />
           </ToolbarActions>

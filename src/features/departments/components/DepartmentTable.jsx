@@ -53,7 +53,13 @@ const Delete = styled('button')({
   '&:hover': { background: `${tokens.redSoft} !important` },
 })
 
-export default function DepartmentTable({ departments, canManage, onEdit, onDelete }) {
+export default function DepartmentTable({
+  departments,
+  canManage,
+  onEdit,
+  onDelete,
+  emptyLabel = 'No departments yet.',
+}) {
   const columns = [
     {
       key: 'code',
@@ -97,7 +103,7 @@ export default function DepartmentTable({ departments, canManage, onEdit, onDele
       columns={columns}
       rows={departments}
       getRowKey={(department) => department.id}
-      emptyLabel="No departments yet."
+      emptyLabel={emptyLabel}
     />
   )
 }

@@ -1,11 +1,11 @@
 import { styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
-import Input from '../../../components/common/Input'
+import Input, { PanelSearch } from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
-import RefreshButton from '../../../components/common/RefreshButton'
+import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import Select from '../../../components/common/Select'
 import ListPanel from '../../../components/data-display/ListPanel'
 import { queryKeys } from '../../../services/api/queryKeys'
@@ -77,10 +77,20 @@ export default function UnmarkedAttendancePage() {
   const [to, setTo] = useState(defaultDuration.to)
   const [departmentIds, setDepartmentIds] = useState([])
   const [employeeIds, setEmployeeIds] = useState([])
+  const [searchInput, setSearchInput] = useState('')
+  const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState(null)
 
   const isCustom = duration === 'custom'
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(searchInput.trim())
+      setPage(1)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchInput])
 
   const statusesQuery = useQuery({
     queryKey: queryKeys.attendanceStatuses,
@@ -103,8 +113,8 @@ export default function UnmarkedAttendancePage() {
   })
 
   const filters = useMemo(
-    () => ({ from, to, departmentIds, employeeIds, page, pageSize: PAGE_SIZE }),
-    [from, to, departmentIds, employeeIds, page],
+    () => ({ from, to, departmentIds, employeeIds, search, page, pageSize: PAGE_SIZE }),
+    [from, to, departmentIds, employeeIds, search, page],
   )
   const unmarkedQuery = useQuery({
     queryKey: queryKeys.attendanceUnmarked(filters),
@@ -230,7 +240,16 @@ export default function UnmarkedAttendancePage() {
             ? `${total} ${total === 1 ? 'Unmarked Attendance' : 'Unmarked Attendances'} (${formatIsoDate(unmarkedQuery.data.from)} – ${formatIsoDate(unmarkedQuery.data.to)})`
             : 'Unmarked Attendances'
         }
-        actions={<RefreshButton onClick={() => unmarkedQuery.refetch()} fetching={unmarkedQuery.isFetching} />}
+        actions={
+          <ToolbarActions>
+            <PanelSearch
+              id="unmarked-attendance-search"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+            />
+            <RefreshButton onClick={() => unmarkedQuery.refetch()} fetching={unmarkedQuery.isFetching} />
+          </ToolbarActions>
+        }
       >
         {unmarkedQuery.isPending ? <Status>Loading Unmarked Attendances.</Status> : null}
         {unmarkedQuery.isSuccess ? (

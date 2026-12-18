@@ -1,10 +1,11 @@
 import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
+import { PanelSearch } from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
-import RefreshButton from '../../../components/common/RefreshButton'
+import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import ListPanel, { ListTopBar } from '../../../components/data-display/ListPanel'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
@@ -62,6 +63,7 @@ export default function DepartmentsPage() {
   const [removing, setRemoving] = useState(null)
   const [formError, setFormError] = useState('')
   const [deleteError, setDeleteError] = useState('')
+  const [searchInput, setSearchInput] = useState('')
 
   const departmentsQuery = useQuery({
     queryKey: queryKeys.departments,
@@ -91,6 +93,11 @@ export default function DepartmentsPage() {
   })
 
   const departments = departmentsQuery.data ?? []
+  const search = searchInput.trim().toLowerCase()
+  const filteredDepartments = useMemo(() => {
+    if (!search) return departments
+    return departments.filter((department) => String(department.name ?? '').toLowerCase().includes(search))
+  }, [departments, search])
 
   function openCreate() {
     setFormError('')
@@ -130,7 +137,7 @@ export default function DepartmentsPage() {
   }
 
   const title = departmentsQuery.isSuccess
-    ? `${departments.length} ${departments.length === 1 ? 'department' : 'departments'}`
+    ? `${filteredDepartments.length} ${filteredDepartments.length === 1 ? 'department' : 'departments'}`
     : 'Departments'
 
   return (
@@ -148,19 +155,28 @@ export default function DepartmentsPage() {
       <ListPanel
         title={title}
         actions={
-          <RefreshButton
-            onClick={() => departmentsQuery.refetch()}
-            fetching={departmentsQuery.isFetching}
-          />
+          <ToolbarActions>
+            <PanelSearch
+              id="department-search"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Search by name"
+            />
+            <RefreshButton
+              onClick={() => departmentsQuery.refetch()}
+              fetching={departmentsQuery.isFetching}
+            />
+          </ToolbarActions>
         }
       >
         {departmentsQuery.isPending ? <Status>Loading departments.</Status> : null}
         {departmentsQuery.isSuccess ? (
           <DepartmentTable
-            departments={departments}
+            departments={filteredDepartments}
             canManage={canManage}
             onEdit={openEdit}
             onDelete={openDelete}
+            emptyLabel={search ? 'No departments match.' : undefined}
           />
         ) : null}
       </ListPanel>

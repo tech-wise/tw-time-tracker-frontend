@@ -38,9 +38,9 @@ export async function listDailyAttendance({ date, departmentIds, employeeIds, st
   return data ?? { date: date ?? '', items: [], page, pageSize, total: 0 }
 }
 
-export async function listUnmarkedAttendance({ from, to, departmentIds, employeeIds, page, pageSize } = {}) {
+export async function listUnmarkedAttendance({ from, to, departmentIds, employeeIds, search, page, pageSize } = {}) {
   const { data } = await apiClient(
-    withQuery(endpoints.attendanceUnmarked, { from, to, departmentIds, employeeIds, page, pageSize }),
+    withQuery(endpoints.attendanceUnmarked, { from, to, departmentIds, employeeIds, search, page, pageSize }),
   )
   return data ?? { from: from ?? '', to: to ?? '', items: [], page, pageSize, total: 0 }
 }

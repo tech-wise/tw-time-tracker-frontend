@@ -37,7 +37,9 @@ const Control = styled('div', {
   boxSizing: 'border-box',
   height: 42,
   minHeight: 42,
+  maxHeight: 42,
   padding: '0 12px',
+  overflow: 'hidden',
   background: disabled ? '#f8fafc' : '#fff',
   border: `1px solid ${invalid ? tokens.red : '#e5e7eb'}`,
   borderRadius: 12,
@@ -47,23 +49,32 @@ const Control = styled('div', {
 const IconSlot = styled('span')({
   display: 'grid',
   placeItems: 'center',
+  flexShrink: 0,
   color: tokens.textMuted,
 })
 
 const FieldInput = styled(InputBase)({
   flex: 1,
+  alignSelf: 'stretch',
   minWidth: 0,
+  minHeight: 0,
+  height: '100%',
+  maxHeight: '100%',
+  boxSizing: 'border-box',
+  background: 'transparent',
   '& .MuiInputBase-input': {
     width: '100%',
     minWidth: 0,
-    height: 40,
+    height: '100%',
+    maxHeight: '100%',
     boxSizing: 'border-box',
     border: 0,
     outline: 'none',
-    padding: '0',
-    background: '#fff',
+    margin: 0,
+    padding: 0,
+    background: 'transparent',
     fontSize: 14,
-    lineHeight: '40px',
+    lineHeight: 1.25,
     '&::placeholder': { color: '#b0b6c0', opacity: 1 },
     '&:-webkit-autofill, &:-webkit-autofill:hover, &:-webkit-autofill:focus, &:-webkit-autofill:active': {
       WebkitTextFillColor: tokens.text,
@@ -71,7 +82,7 @@ const FieldInput = styled(InputBase)({
       boxShadow: '0 0 0 1000px #fff inset',
       transition: 'background-color 9999s ease-out',
     },
-    '&:autofill': { background: '#fff', boxShadow: '0 0 0 1000px #fff inset' },
+    '&:autofill': { background: 'transparent', boxShadow: '0 0 0 1000px #fff inset' },
   },
   '&.Mui-disabled .MuiInputBase-input': {
     color: tokens.textMuted,
@@ -102,16 +113,19 @@ export default function Input({
   className = '',
   ...props
 }) {
+  const showLabelRow = Boolean(label || labelAction)
+  const showSpacer = !showLabelRow && !compact
+
   return (
     <Field className={className}>
-      {label || labelAction ? (
+      {showLabelRow ? (
         <LabelRow>
           {label ? <label htmlFor={id}>{label}</label> : <span />}
           {labelAction}
         </LabelRow>
-      ) : (
+      ) : showSpacer ? (
         <LabelRow aria-hidden="true">&nbsp;</LabelRow>
-      )}
+      ) : null}
       <Control invalid={Boolean(error)} disabled={Boolean(props.disabled)}>
         {icon ? <IconSlot>{icon}</IconSlot> : null}
         <FieldInput
@@ -128,6 +142,7 @@ export default function Input({
           autoFocus={props.autoFocus}
           inputProps={{
             'aria-invalid': Boolean(error),
+            'aria-label': !label && props['aria-label'] ? props['aria-label'] : undefined,
             maxLength: props.maxLength,
             inputMode: props.inputMode,
             autoCapitalize: props.autoCapitalize,
