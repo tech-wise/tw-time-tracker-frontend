@@ -1,5 +1,5 @@
 import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined'
-import BeachAccessOutlinedIcon from '@mui/icons-material/BeachAccessOutlined'
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined'
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
 import EventBusyOutlinedIcon from '@mui/icons-material/EventBusyOutlined'
@@ -32,7 +32,7 @@ const navIcons = {
   user: PersonOutlineOutlinedIcon,
   unmarked: EventBusyOutlinedIcon,
   'marked-log': FactCheckOutlinedIcon,
-  holiday: BeachAccessOutlinedIcon,
+  holiday: CalendarMonthOutlinedIcon,
   file: DescriptionOutlinedIcon,
   settings: SettingsOutlinedIcon,
   logout: LogoutOutlinedIcon,
