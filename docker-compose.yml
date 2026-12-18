@@ -11,7 +11,7 @@ services:
       # Reach the Nest compose service by its network alias.
       API_PROXY_TARGET: http://api:3000
       # Keep empty so the browser uses same-origin /api (Vite proxy).
-      VITE_API_BASE_URL: ""
+      VITE_API_URL: ""
     volumes:
       - .:/app
       - web_node_modules:/app/node_modules
