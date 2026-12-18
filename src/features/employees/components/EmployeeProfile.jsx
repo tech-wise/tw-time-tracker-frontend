@@ -7,7 +7,7 @@ import { statusLabels } from '../services/employeeService'
 const badgeTones = {
   present: { background: tokens.brand, color: '#fff' },
   absent: { background: tokens.redSoft, color: '#e11d48' },
-  'day-off': { background: '#f3f4f6', color: '#4b5563' },
+  'day-off': { background: tokens.surfaceMuted, color: tokens.textSecondary },
 }
 
 const fields = [

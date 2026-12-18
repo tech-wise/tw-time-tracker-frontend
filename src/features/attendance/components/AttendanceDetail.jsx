@@ -5,9 +5,9 @@ import Icon from '../../../components/common/Icon'
 import { avatarTones, tokens } from '../../../theme'
 
 const pillTones = {
-  in: { background: tokens.brandSoft, color: tokens.brand },
+  in: { background: tokens.brandSoft, color: tokens.brandForeground },
   out: { background: '#fde8e8', color: '#ef4444' },
-  weekend: { background: '#f3f4f6', color: '#9ca3af', fontWeight: 600 },
+  weekend: { background: tokens.surfaceMuted, color: tokens.textMuted, fontWeight: 600 },
   project: { background: '#e8f1fe', color: '#3b82f6' },
 }
 
@@ -109,7 +109,7 @@ const Range = styled('div')({
   display: 'flex',
   alignItems: 'center',
   gap: 4,
-  color: '#374151',
+  color: tokens.text,
   fontSize: 13,
   fontWeight: 600,
   '& button': {
@@ -120,8 +120,8 @@ const Range = styled('div')({
     border: 0,
     borderRadius: 8,
     background: 'transparent',
-    color: '#4b5563',
-    '&:hover': { background: '#f3f4f6' },
+    color: tokens.textSecondary,
+    '&:hover': { background: tokens.hover },
   },
 })
 

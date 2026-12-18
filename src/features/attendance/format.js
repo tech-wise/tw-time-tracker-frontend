@@ -56,16 +56,19 @@ export function employeeName(employee) {
 }
 
 const tones = {
-  FULL_ONSITE: { background: '#dcfce7', color: '#15803d' },
-  HALF_ONSITE: { background: '#fef3c7', color: '#b45309' },
-  HALF_WFH: { background: '#e0f2fe', color: '#0369a1' },
-  FULL_WFH: { background: '#e8f3fb', color: '#1460ac' },
-  LEAVE: { background: '#fde8ec', color: '#e11d48' },
-  HALF_ONSITE_HALF_WFH: { background: '#ffedd5', color: '#c2410c' },
+  FULL_ONSITE: { background: 'var(--app-status-full-onsite-bg)', color: 'var(--app-status-full-onsite-color)' },
+  HALF_ONSITE: { background: 'var(--app-status-half-onsite-bg)', color: 'var(--app-status-half-onsite-color)' },
+  HALF_WFH: { background: 'var(--app-status-half-wfh-bg)', color: 'var(--app-status-half-wfh-color)' },
+  FULL_WFH: { background: 'var(--app-status-full-wfh-bg)', color: 'var(--app-status-full-wfh-color)' },
+  LEAVE: { background: 'var(--app-status-leave-bg)', color: 'var(--app-status-leave-color)' },
+  HALF_ONSITE_HALF_WFH: {
+    background: 'var(--app-status-half-onsite-half-wfh-bg)',
+    color: 'var(--app-status-half-onsite-half-wfh-color)',
+  },
 }
 
 export function statusTone(status) {
-  return tones[status] ?? { background: '#f3f4f6', color: '#6b7280' }
+  return tones[status] ?? { background: 'var(--app-status-neutral-bg)', color: 'var(--app-status-neutral-color)' }
 }
 
 export function sourceLabel(source) {

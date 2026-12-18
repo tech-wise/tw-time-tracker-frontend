@@ -115,23 +115,23 @@ const Day = styled('li')({
   padding: '10px 12px',
   border: `1px solid ${tokens.border}`,
   borderRadius: 12,
-  background: '#fff',
+  background: tokens.surface,
   '& strong': { color: tokens.text, fontSize: 13 },
-  '& span': { color: tokens.textSecondary, fontSize: 12 },
+  '& > span:not(:nth-child(2))': { color: tokens.textSecondary, fontSize: 12 },
 })
 
 const Note = styled('textarea')({
   width: '100%',
   minHeight: 72,
   padding: '10px 12px',
-  border: '1px solid #e5e7eb',
+  border: `1px solid ${tokens.border}`,
   borderRadius: 12,
-  background: '#fff',
+  background: tokens.surface,
   resize: 'vertical',
   font: 'inherit',
   color: tokens.text,
   '&:focus': { outline: 'none', borderColor: tokens.brand },
-  '&::placeholder': { color: '#b0b6c0' },
+  '&::placeholder': { color: tokens.textMuted },
 })
 
 const Form = styled('form')({
@@ -150,13 +150,13 @@ const TimeField = styled('div')({
   display: 'flex',
   flexDirection: 'column',
   gap: 6,
-  '& label': { fontSize: 13, fontWeight: 600, color: '#374151' },
+  '& label': { fontSize: 13, fontWeight: 600, color: tokens.textSecondary },
   '& input': {
     minHeight: 42,
     padding: '0 12px',
-    border: '1px solid #e5e7eb',
+    border: `1px solid ${tokens.border}`,
     borderRadius: 12,
-    background: '#fff',
+    background: tokens.surface,
     font: 'inherit',
     color: tokens.text,
   },

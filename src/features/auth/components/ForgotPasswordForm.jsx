@@ -20,7 +20,7 @@ const Back = styled('button')({
   border: 0,
   background: 'transparent',
   padding: 0,
-  color: tokens.brand,
+  color: tokens.brandForeground,
   fontSize: 13,
   fontWeight: 600,
 })

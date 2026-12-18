@@ -1,4 +1,6 @@
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined'
+import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined'
+import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined'
 import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -11,6 +13,7 @@ import Modal from '../../../components/common/Modal'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
+import { useColorMode } from '../../../contexts/ColorModeContext'
 import { formatIsoDate } from '../../attendance/format'
 import { EmployeeAvatar } from '../../employees/components/EmployeeName'
 import { statusLabel } from '../../employees/labels'
@@ -53,7 +56,7 @@ const Card = styled('section')({
   padding: 20,
   border: `1px solid ${tokens.border}`,
   borderRadius: 16,
-  background: '#fff',
+  background: tokens.surface,
   boxShadow: tokens.shadowSm,
   '& h2': { margin: 0, fontSize: 18, fontWeight: 650, letterSpacing: '-0.03em' },
   '& > p': { margin: 0, color: tokens.textSecondary, fontSize: 13, lineHeight: 1.5 },
@@ -65,7 +68,7 @@ const Wide = styled(Card)({
 })
 
 const Notice = styled('p')({
-  color: tokens.brand,
+  color: tokens.brandForeground,
   fontSize: 13,
   fontWeight: 600,
 })
@@ -144,8 +147,35 @@ const ConfirmActions = styled('div')({
   gap: 10,
 })
 
+const AppearanceControl = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 16,
+  '& strong': { display: 'block', fontSize: 14, fontWeight: 650 },
+  '& span': { display: 'block', marginTop: 2, color: tokens.textSecondary, fontSize: 13 },
+})
+
+const ModeButton = styled('button')(({ theme }) => ({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 8,
+  flex: 'none',
+  padding: '8px 12px',
+  border: `1px solid ${tokens.border}`,
+  borderRadius: 10,
+  background: tokens.brandSoft,
+  color: theme.palette.text.primary,
+  font: 'inherit',
+  fontSize: 13,
+  fontWeight: 600,
+  cursor: 'pointer',
+  '& svg': { fontSize: 18 },
+}))
+
 export default function AccountPage() {
   const { user, refreshUser } = useAuth()
+  const { mode, toggleMode } = useColorMode()
   const dispatch = useDispatchDialog()
   const queryClient = useQueryClient()
   const [values, setValues] = useState({ currentPassword: '', password: '', confirmPassword: '' })
@@ -281,6 +311,28 @@ export default function AccountPage() {
           </Button>
         </Submit>
       </Card>
+
+      {user?.mustChangePassword ? null : (
+        <Wide>
+          <h2>Appearance</h2>
+          <AppearanceControl>
+            <div>
+              <strong>Dark mode</strong>
+              <span>Choose a light or dark color theme for the app.</span>
+            </div>
+            <ModeButton
+              type="button"
+              role="switch"
+              aria-label="Dark mode"
+              aria-checked={mode === 'dark'}
+              onClick={toggleMode}
+            >
+              {mode === 'dark' ? <DarkModeOutlinedIcon /> : <LightModeOutlinedIcon />}
+              {mode === 'dark' ? 'On' : 'Off'}
+            </ModeButton>
+          </AppearanceControl>
+        </Wide>
+      )}
 
       {user?.mustChangePassword ? null : (
         <Wide>

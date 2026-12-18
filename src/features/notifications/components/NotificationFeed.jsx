@@ -4,7 +4,7 @@ import { tokens } from '../../../theme'
 import { groupNotifications } from '../services/notificationService'
 
 const iconTones = {
-  in: { background: tokens.brandSoft, color: tokens.brand },
+  in: { background: tokens.brandSoft, color: tokens.brandForeground },
   out: { background: '#fde8e8', color: '#ef4444' },
   project: { background: '#e8f1fe', color: '#3b82f6' },
 }
@@ -45,7 +45,7 @@ const Tab = styled('button', {
   whiteSpace: 'nowrap',
   ...(active
     ? {
-        color: tokens.brand,
+        color: tokens.brandForeground,
         fontWeight: 650,
         borderBottomColor: tokens.brand,
         '& span': { background: tokens.brand, color: '#fff' },
@@ -58,8 +58,8 @@ const Count = styled('span')({
   height: 20,
   padding: '0 7px',
   borderRadius: 999,
-  background: '#eceff3',
-  color: '#6b7280',
+  background: tokens.surfaceMuted,
+  color: tokens.textMuted,
   fontSize: 11,
   fontWeight: 650,
   display: 'grid',
@@ -68,7 +68,7 @@ const Count = styled('span')({
 
 const Empty = styled('p')({
   padding: '28px 16px',
-  background: '#fff',
+  background: tokens.surface,
   border: `1px solid ${tokens.border}`,
   borderRadius: 16,
   color: tokens.textSecondary,
@@ -77,7 +77,7 @@ const Empty = styled('p')({
 
 const Group = styled('div')({
   padding: '16px 18px 8px',
-  background: '#fff',
+  background: tokens.surface,
   border: `1px solid ${tokens.border}`,
   borderRadius: 16,
   '& h2': { marginBottom: 12, fontSize: 14, fontWeight: 650 },
@@ -93,7 +93,7 @@ const Group = styled('div')({
       top: 16,
       bottom: 16,
       left: 21,
-      borderLeft: '1px dashed #e5e7eb',
+      borderLeft: `1px dashed ${tokens.border}`,
     },
   },
 })
@@ -110,9 +110,9 @@ const Item = styled('button', {
   padding: '10px 8px',
   border: 0,
   borderRadius: 12,
-  background: selected ? '#fafafa' : 'transparent',
+  background: selected ? tokens.hover : 'transparent',
   textAlign: 'left',
-  '&:hover': { background: '#fafafa' },
+  '&:hover': { background: tokens.hover },
 }))
 
 const Mark = styled('span', {

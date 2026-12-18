@@ -8,7 +8,7 @@ const Field = styled('div')({
   flexDirection: 'column',
   gap: 6,
   minWidth: 0,
-  '& > label': { fontSize: 13, fontWeight: 600, color: '#374151', minHeight: 20 },
+  '& > label': { fontSize: 13, fontWeight: 600, color: tokens.textSecondary, minHeight: 20 },
 })
 
 const ControlWrap = styled('div')({
@@ -26,9 +26,9 @@ const Trigger = styled('button')(({ open, disabled }) => ({
   minHeight: 42,
   margin: 0,
   padding: '0 12px',
-  border: `1px solid ${open ? tokens.brand : '#e5e7eb'}`,
+  border: `1px solid ${open ? tokens.brandForeground : tokens.border}`,
   borderRadius: 12,
-  background: disabled ? '#f9fafb' : '#fff',
+  background: disabled ? tokens.surfaceMuted : tokens.surface,
   color: disabled ? tokens.textMuted : tokens.text,
   font: 'inherit',
   fontSize: 14,
@@ -56,7 +56,7 @@ const Panel = styled('div')({
   overflow: 'hidden',
   border: `1px solid ${tokens.border}`,
   borderRadius: 12,
-  background: '#fff',
+  background: tokens.surface,
   boxShadow: '0 8px 24px rgba(15, 23, 42, 0.08)',
   padding: 6,
 })
@@ -84,7 +84,7 @@ const Search = styled('div')({
     padding: '0 10px',
     border: `1px solid ${tokens.border}`,
     borderRadius: 8,
-    background: '#fff',
+    background: tokens.surface,
     font: 'inherit',
     fontSize: 13,
     color: tokens.text,
@@ -103,7 +103,7 @@ const Options = styled('div')({
 const TextButton = styled('button')({
   border: 0,
   background: 'transparent',
-  color: tokens.brand,
+  color: tokens.brandForeground,
   font: 'inherit',
   fontSize: 12,
   fontWeight: 600,

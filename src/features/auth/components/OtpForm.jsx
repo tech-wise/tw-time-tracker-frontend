@@ -21,7 +21,7 @@ const Field = styled('div')({
     marginBottom: 6,
     fontSize: 13,
     fontWeight: 600,
-    color: '#374151',
+    color: tokens.text,
   },
 })
 
@@ -32,9 +32,9 @@ const Digits = styled('div')({
   '& input': {
     width: '100%',
     height: 52,
-    border: '1px solid #e5e7eb',
+    border: `1px solid ${tokens.border}`,
     borderRadius: 12,
-    background: '#fff',
+    background: tokens.surface,
     color: tokens.text,
     fontSize: 20,
     fontWeight: 650,
@@ -70,7 +70,7 @@ const Actions = styled('div')({
     border: 0,
     background: 'transparent',
     padding: 0,
-    color: tokens.brand,
+    color: tokens.brandForeground,
     fontSize: 13,
     fontWeight: 600,
     '&:disabled': { opacity: 0.6 },
@@ -78,7 +78,7 @@ const Actions = styled('div')({
 })
 
 const Sent = styled('p')({
-  color: tokens.brand,
+  color: tokens.brandForeground,
   fontSize: 12,
   lineHeight: 1.5,
 })

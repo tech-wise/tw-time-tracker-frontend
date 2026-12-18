@@ -29,7 +29,7 @@ const Toggle = styled('button')({
 })
 
 const Notice = styled('p')({
-  color: tokens.brand,
+  color: tokens.brandForeground,
   fontSize: 13,
   fontWeight: 600,
   lineHeight: 1.5,

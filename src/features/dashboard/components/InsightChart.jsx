@@ -125,7 +125,7 @@ export default function InsightChart({ series = [], valueKey, kind = 'time' }) {
           )
         })}
         {area ? <path d={area} fill="rgba(20, 96, 172, 0.10)" /> : null}
-        {path ? <path d={path} fill="none" stroke={tokens.brand} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" /> : null}
+        {path ? <path d={path} fill="none" stroke={tokens.brandForeground} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" /> : null}
         {plotted.map((point) => {
           const isActive = active === point.date
           return (
@@ -135,7 +135,7 @@ export default function InsightChart({ series = [], valueKey, kind = 'time' }) {
                   x={point.x}
                   y={point.y - 10}
                   textAnchor="middle"
-                  fill={isActive ? tokens.brandDeep : tokens.textSecondary}
+                  fill={isActive ? tokens.brandForeground : tokens.textSecondary}
                   fontSize="10"
                   fontWeight="650"
                 >
@@ -146,7 +146,7 @@ export default function InsightChart({ series = [], valueKey, kind = 'time' }) {
                 cx={point.x}
                 cy={point.y}
                 r={isActive ? 5 : 3.5}
-                fill={tokens.brand}
+                fill={tokens.brandForeground}
                 stroke="#fff"
                 strokeWidth={isActive ? 2 : 0}
               />

@@ -23,7 +23,7 @@ const Panel = styled('div')({
   maxHeight: '100%',
   minHeight: 0,
   overflow: 'hidden',
-  background: '#fff',
+  background: tokens.surface,
   borderRadius: 22,
   boxShadow: tokens.shadowMd,
   '@media (max-width: 720px)': { width: '100%', borderRadius: 0 },
@@ -45,8 +45,8 @@ const Close = styled('button')({
   border: 0,
   borderRadius: 8,
   background: 'transparent',
-  color: '#6b7280',
-  '&:hover': { background: '#f3f4f6', color: tokens.text },
+  color: tokens.textSecondary,
+  '&:hover': { background: tokens.hover, color: tokens.text },
 })
 
 const Body = styled('div')({

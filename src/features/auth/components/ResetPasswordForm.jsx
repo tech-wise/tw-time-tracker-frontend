@@ -31,13 +31,13 @@ const Back = styled('button')({
   border: 0,
   background: 'transparent',
   padding: 0,
-  color: tokens.brand,
+  color: tokens.brandForeground,
   fontSize: 13,
   fontWeight: 600,
 })
 
 const Notice = styled('p')({
-  color: tokens.brand,
+  color: tokens.brandForeground,
   fontSize: 13,
   fontWeight: 600,
   lineHeight: 1.5,

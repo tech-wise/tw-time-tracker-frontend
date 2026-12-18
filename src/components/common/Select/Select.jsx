@@ -8,7 +8,7 @@ const Field = styled('div')({
   flexDirection: 'column',
   gap: 6,
   minWidth: 0,
-  '& > label': { fontSize: 13, fontWeight: 600, color: '#374151', minHeight: 20 },
+  '& > label': { fontSize: 13, fontWeight: 600, color: tokens.textSecondary, minHeight: 20 },
 })
 
 const ControlWrap = styled('div')({
@@ -28,9 +28,9 @@ const Trigger = styled('button', {
   minHeight: plain ? 22 : 42,
   margin: 0,
   padding: plain ? '0 16px 0 0' : '0 12px',
-  border: plain ? 0 : `1px solid ${open ? tokens.brand : '#e5e7eb'}`,
+  border: plain ? 0 : `1px solid ${open ? tokens.brandForeground : tokens.border}`,
   borderRadius: plain ? 0 : 12,
-  background: plain ? 'transparent' : disabled ? '#f9fafb' : '#fff',
+  background: plain ? 'transparent' : disabled ? tokens.surfaceMuted : tokens.surface,
   color: plain ? 'rgba(255, 255, 255, 0.78)' : disabled ? tokens.textMuted : tokens.text,
   font: 'inherit',
   fontSize: plain ? 12 : 14,
@@ -64,7 +64,7 @@ const Panel = styled('div')({
   overflow: 'hidden',
   border: `1px solid ${tokens.border}`,
   borderRadius: 12,
-  background: '#fff',
+  background: tokens.surface,
   boxShadow: '0 8px 24px rgba(15, 23, 42, 0.08)',
   padding: 6,
 })
@@ -88,7 +88,7 @@ const Option = styled('button', {
   border: 0,
   borderRadius: 8,
   background: active ? tokens.brandSoft : 'transparent',
-  color: active ? tokens.brand : tokens.text,
+  color: active ? tokens.brandForeground : tokens.text,
   font: 'inherit',
   fontSize: 13,
   fontWeight: active ? 650 : 500,

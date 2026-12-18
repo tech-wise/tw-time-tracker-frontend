@@ -106,7 +106,7 @@ const Aside = styled('section')({
 const Panel = styled('div')({
   width: 'min(100%, 420px)',
   padding: '36px 32px',
-  background: '#fff',
+  background: tokens.surface,
   border: `1px solid ${tokens.border}`,
   borderRadius: 24,
   boxShadow: tokens.shadowSm,

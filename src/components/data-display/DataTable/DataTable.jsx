@@ -3,7 +3,7 @@ import { tokens } from '../../../theme'
 
 const Wrap = styled('div')({
   overflow: 'auto',
-  background: '#fff',
+  background: tokens.surface,
   border: `1px solid ${tokens.border}`,
   borderRadius: 10,
 })
@@ -26,7 +26,7 @@ const Table = styled('table', {
   '& td': {
     padding: '13px 16px',
     fontSize: 13,
-    color: '#374151',
+    color: tokens.text,
     borderBottom: `1px solid ${tokens.line}`,
     verticalAlign: 'middle',
   },
@@ -39,10 +39,10 @@ const Row = styled('tr', {
   ...(clickable ? { cursor: 'pointer' } : {}),
   ...(clickable || selected
     ? {
-        '&:hover, &[data-selected="true"]': { background: '#fafafa' },
+        '&:hover, &[data-selected="true"]': { background: tokens.hover },
       }
     : {}),
-  ...(selected ? { background: '#fafafa' } : {}),
+  ...(selected ? { background: tokens.hover } : {}),
   '&:focus-visible': { outline: `2px solid ${tokens.brand}`, outlineOffset: -2 },
 }))
 

@@ -28,20 +28,20 @@ const Root = styled(MuiButton, {
       '&:hover': { background: tokens.brandDeep, boxShadow: 'none' },
     }),
     ...(appVariant === 'secondary' && {
-      background: '#fff',
+      background: tokens.surface,
       color: tokens.text,
       borderColor: tokens.border,
-      '&:hover': { background: '#f9fafb', boxShadow: 'none' },
+      '&:hover': { background: tokens.hover, boxShadow: 'none' },
     }),
     ...(appVariant === 'ghost' && {
       background: 'transparent',
-      color: '#374151',
-      '&:hover': { background: 'rgba(17, 24, 39, 0.05)' },
+      color: tokens.text,
+      '&:hover': { background: tokens.hover },
     }),
     ...(appVariant === 'danger' && {
       background: 'transparent',
       color: tokens.red,
-      '&:hover': { background: '#fef2f2' },
+      '&:hover': { background: tokens.redSoft },
     }),
     ...(onDark && {
       width: '100%',

@@ -50,7 +50,7 @@ const Slug = styled('p')({
   padding: '0 8px',
   borderRadius: 999,
   background: tokens.brandSoft,
-  color: tokens.brand,
+  color: tokens.brandForeground,
   fontSize: 12,
   fontWeight: 700,
   letterSpacing: '0.04em',
@@ -60,16 +60,16 @@ const Note = styled('textarea')({
   width: '100%',
   minHeight: 72,
   padding: '10px 12px',
-  border: '1px solid #e5e7eb',
+  border: `1px solid ${tokens.border}`,
   borderRadius: 12,
-  background: '#fff',
+  background: tokens.surface,
   resize: 'vertical',
   font: 'inherit',
   color: tokens.text,
   '&:focus': { outline: 'none', borderColor: tokens.brand },
   '&::placeholder': { color: '#b0b6c0' },
   '&:disabled': {
-    background: '#f8fafc',
+    background: tokens.surfaceMuted,
     color: tokens.textMuted,
     resize: 'none',
   },
@@ -79,7 +79,7 @@ const Field = styled('div')({
   display: 'flex',
   flexDirection: 'column',
   gap: 6,
-  '& label': { fontSize: 13, fontWeight: 600, color: '#374151' },
+  '& label': { fontSize: 13, fontWeight: 600, color: tokens.textSecondary },
 })
 
 const ErrorText = styled('p')({
@@ -113,7 +113,7 @@ const Row = styled('label')({
   padding: '8px 12px',
   border: `1px solid ${tokens.border}`,
   borderRadius: 12,
-  background: '#fff',
+  background: tokens.surface,
 })
 
 const Copy = styled('span')({
@@ -247,9 +247,9 @@ export default function RoleForm({
                     disableRipple
                     slotProps={{ input: { 'aria-label': permission.description } }}
                     sx={{
-                      '& .MuiSwitch-switchBase.Mui-checked': { color: tokens.brand },
+                      '& .MuiSwitch-switchBase.Mui-checked': { color: tokens.brandForeground },
                       '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: tokens.brand, opacity: 1 },
-                      '& .MuiSwitch-switchBase.Mui-disabled.Mui-checked': { color: tokens.brand },
+                      '& .MuiSwitch-switchBase.Mui-disabled.Mui-checked': { color: tokens.brandForeground },
                       '& .MuiSwitch-switchBase.Mui-disabled.Mui-checked + .MuiSwitch-track': { backgroundColor: tokens.brand, opacity: 0.45 },
                     }}
                   />

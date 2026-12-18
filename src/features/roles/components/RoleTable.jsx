@@ -19,7 +19,7 @@ const Slug = styled('span')({
   padding: '0 8px',
   borderRadius: 999,
   background: tokens.brandSoft,
-  color: tokens.brand,
+  color: tokens.brandForeground,
   fontSize: 12,
   fontWeight: 700,
   letterSpacing: '0.04em',
@@ -45,7 +45,7 @@ const System = styled('span', {
   fontSize: 12,
   fontWeight: 650,
   background: system ? tokens.brandSoft : '#f3f4f6',
-  color: system ? tokens.brand : '#6b7280',
+  color: system ? tokens.brandForeground : '#6b7280',
 }))
 
 const Actions = styled('span')({
@@ -61,7 +61,7 @@ const Actions = styled('span')({
     borderRadius: 8,
     background: 'transparent',
     padding: 0,
-    color: tokens.brand,
+    color: tokens.brandForeground,
     '&:hover': { background: tokens.brandSoft },
   },
 })

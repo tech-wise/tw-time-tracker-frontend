@@ -83,9 +83,9 @@ const Tab = styled('button', {
   cursor: 'pointer',
   ...(active
     ? {
-        color: tokens.brand,
+        color: tokens.brandForeground,
         fontWeight: 650,
-        borderBottomColor: tokens.brand,
+        borderBottomColor: tokens.brandForeground,
         '& span': { background: tokens.brand, color: '#fff' },
       }
     : {}),
@@ -96,8 +96,8 @@ const Count = styled('span')({
   height: 20,
   padding: '0 7px',
   borderRadius: 999,
-  background: '#eceff3',
-  color: '#6b7280',
+  background: tokens.surfaceMuted,
+  color: tokens.textMuted,
   fontSize: 11,
   fontWeight: 650,
   display: 'grid',

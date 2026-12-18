@@ -19,7 +19,7 @@ const Code = styled('span')({
   padding: '0 8px',
   borderRadius: 999,
   background: tokens.brandSoft,
-  color: tokens.brand,
+  color: tokens.brandForeground,
   fontSize: 12,
   fontWeight: 700,
   letterSpacing: '0.04em',
@@ -43,7 +43,7 @@ const Actions = styled('span')({
     borderRadius: 8,
     background: 'transparent',
     padding: 0,
-    color: tokens.brand,
+    color: tokens.brandForeground,
     '&:hover': { background: tokens.brandSoft },
   },
 })

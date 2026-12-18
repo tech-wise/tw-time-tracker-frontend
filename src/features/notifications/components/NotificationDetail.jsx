@@ -3,7 +3,7 @@ import Icon from '../../../components/common/Icon'
 import { tokens } from '../../../theme'
 
 const iconTones = {
-  in: { background: tokens.brandSoft, color: tokens.brand },
+  in: { background: tokens.brandSoft, color: tokens.brandForeground },
   out: { background: '#fde8e8', color: '#ef4444' },
   project: { background: '#e8f1fe', color: '#3b82f6' },
 }
@@ -61,7 +61,7 @@ const Field = styled('div')({
 const Value = styled('dd', {
   shouldForwardProp: (prop) => prop !== 'unread',
 })(({ unread }) => ({
-  ...(unread ? { color: tokens.brand, fontWeight: 650 } : {}),
+  ...(unread ? { color: tokens.brandForeground, fontWeight: 650 } : {}),
 }))
 
 export default function NotificationDetail({ notification }) {

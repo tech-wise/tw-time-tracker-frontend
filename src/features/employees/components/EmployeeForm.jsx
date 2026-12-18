@@ -77,7 +77,7 @@ const Check = styled('label')({
   padding: '10px 12px',
   border: `1px solid ${tokens.border}`,
   borderRadius: 12,
-  background: '#fff',
+  background: tokens.surface,
   '& input': { marginTop: 3 },
   '& strong': { display: 'block', fontSize: 13, color: tokens.text },
   '& span': { display: 'block', marginTop: 2, color: tokens.textSecondary, fontSize: 12, lineHeight: 1.4 },
@@ -87,7 +87,7 @@ const FileField = styled('div')({
   display: 'flex',
   flexDirection: 'column',
   gap: 6,
-  '& label': { fontSize: 13, fontWeight: 600, color: '#374151' },
+  '& label': { fontSize: 13, fontWeight: 600, color: tokens.textSecondary },
 })
 
 const ErrorText = styled('p')({

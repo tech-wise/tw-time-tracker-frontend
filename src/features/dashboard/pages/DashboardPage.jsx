@@ -29,7 +29,7 @@ const CARD_TONES = {
 }
 
 const MIX_COLORS = {
-  present: '#1460ac',
+  present: tokens.brandForeground,
   wfh: '#32c4eb',
   on_leave: '#d97706',
   unknown: '#94a3b8',
@@ -253,7 +253,7 @@ const Badge = styled('span', {
   padding: '2px 8px',
   borderRadius: 999,
   background: tone === 'extra' ? tokens.brandSoft : tokens.redSoft,
-  color: tone === 'extra' ? tokens.brandDeep : tokens.red,
+  color: tone === 'extra' ? tokens.brandForeground : tokens.red,
   fontSize: 11,
   fontWeight: 650,
 }))

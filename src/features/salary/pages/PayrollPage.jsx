@@ -63,7 +63,7 @@ const PeriodButton = styled('button', {
 })(({ active }) => ({
   border: `1px solid ${active ? tokens.brand : tokens.border}`,
   background: active ? tokens.brandSoft : '#fff',
-  color: active ? tokens.brand : tokens.text,
+  color: active ? tokens.brandForeground : tokens.text,
   borderRadius: 999,
   padding: '6px 12px',
   font: 'inherit',

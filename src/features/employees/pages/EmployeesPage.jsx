@@ -95,7 +95,7 @@ const Actions = styled('span')({
     borderRadius: 8,
     background: 'transparent',
     padding: 0,
-    color: tokens.brand,
+    color: tokens.brandForeground,
     '&:hover': { background: tokens.brandSoft },
   },
 })

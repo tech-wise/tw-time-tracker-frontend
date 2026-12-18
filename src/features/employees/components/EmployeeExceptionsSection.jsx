@@ -40,7 +40,7 @@ const ExceptionRow = styled('li')({
   padding: '12px 14px',
   border: `1px solid ${tokens.border}`,
   borderRadius: 12,
-  background: '#fff',
+  background: tokens.surface,
 })
 
 const ExceptionBody = styled('div')({

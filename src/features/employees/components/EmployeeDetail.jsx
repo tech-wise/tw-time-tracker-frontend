@@ -65,7 +65,7 @@ const EditIconButton = styled('button')({
   background: 'transparent',
   padding: 0,
   lineHeight: 0,
-  color: tokens.brand,
+  color: tokens.brandForeground,
   cursor: 'pointer',
   '& svg': { display: 'block' },
   '&:hover': { background: tokens.brandSoft },
@@ -86,7 +86,7 @@ const Fallback = styled('span')({
   height: 56,
   borderRadius: 16,
   background: tokens.brandSoft,
-  color: tokens.brand,
+  color: tokens.brandForeground,
   fontWeight: 700,
 })
 
@@ -122,7 +122,7 @@ const Tab = styled('button', {
   cursor: 'pointer',
   ...(active
     ? {
-        color: tokens.brand,
+        color: tokens.brandForeground,
         fontWeight: 650,
         borderBottomColor: tokens.brand,
       }
