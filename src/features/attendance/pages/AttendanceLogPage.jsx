@@ -9,6 +9,7 @@ import RefreshButton, { ToolbarActions } from '../../../components/common/Refres
 import Select from '../../../components/common/Select'
 import DataTable from '../../../components/data-display/DataTable'
 import ListPanel from '../../../components/data-display/ListPanel'
+import useDebouncedValue from '../../../hooks/useDebouncedValue'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { hasPermission } from '../../auth/permissions'
@@ -107,19 +108,15 @@ export default function AttendanceLogPage() {
   const [employeeIds, setEmployeeIds] = useState([])
   const [statuses, setStatuses] = useState([])
   const [searchInput, setSearchInput] = useState('')
-  const [search, setSearch] = useState('')
+  const search = useDebouncedValue(searchInput.trim(), 300)
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState(null)
 
   const isCustom = duration === 'custom'
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setSearch(searchInput.trim())
-      setPage(1)
-    }, 300)
-    return () => clearTimeout(timer)
-  }, [searchInput])
+    setPage(1)
+  }, [search])
 
   const filters = useMemo(
     () => ({

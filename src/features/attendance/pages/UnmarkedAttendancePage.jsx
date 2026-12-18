@@ -8,6 +8,7 @@ import MultiSelect from '../../../components/common/MultiSelect'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import Select from '../../../components/common/Select'
 import ListPanel from '../../../components/data-display/ListPanel'
+import useDebouncedValue from '../../../hooks/useDebouncedValue'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { hasPermission } from '../../auth/permissions'
@@ -78,19 +79,15 @@ export default function UnmarkedAttendancePage() {
   const [departmentIds, setDepartmentIds] = useState([])
   const [employeeIds, setEmployeeIds] = useState([])
   const [searchInput, setSearchInput] = useState('')
-  const [search, setSearch] = useState('')
+  const search = useDebouncedValue(searchInput.trim(), 300)
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState(null)
 
   const isCustom = duration === 'custom'
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setSearch(searchInput.trim())
-      setPage(1)
-    }, 300)
-    return () => clearTimeout(timer)
-  }, [searchInput])
+    setPage(1)
+  }, [search])
 
   const statusesQuery = useQuery({
     queryKey: queryKeys.attendanceStatuses,

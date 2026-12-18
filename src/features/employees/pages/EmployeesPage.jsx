@@ -12,6 +12,7 @@ import Select from '../../../components/common/Select'
 import DataTable from '../../../components/data-display/DataTable'
 import ListPanel, { ListTopBar } from '../../../components/data-display/ListPanel'
 import StatCard from '../../../components/data-display/StatCard'
+import useDebouncedValue from '../../../hooks/useDebouncedValue'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
@@ -117,7 +118,7 @@ export default function EmployeesPage() {
   const canReadSalary = hasPermission(user, 'salary.read')
   const canManageSalary = hasPermission(user, 'salary.manage')
   const [searchInput, setSearchInput] = useState('')
-  const [search, setSearch] = useState('')
+  const search = useDebouncedValue(searchInput.trim(), 300)
   const [departmentIds, setDepartmentIds] = useState([])
   const [employmentStatus, setEmploymentStatus] = useState('')
   const [page, setPage] = useState(1)
@@ -126,9 +127,8 @@ export default function EmployeesPage() {
   const [formError, setFormError] = useState('')
 
   useEffect(() => {
-    const timer = setTimeout(() => setSearch(searchInput.trim()), 300)
-    return () => clearTimeout(timer)
-  }, [searchInput])
+    setPage(1)
+  }, [search])
 
   const filters = {
     departmentIds: departmentIds.length > 0 ? departmentIds : undefined,
@@ -283,10 +283,7 @@ export default function EmployeesPage() {
             <PanelSearch
               id="employee-search"
               value={searchInput}
-              onChange={(event) => {
-                setSearchInput(event.target.value)
-                setPage(1)
-              }}
+              onChange={(event) => setSearchInput(event.target.value)}
             />
             <RefreshButton onClick={() => employeesQuery.refetch()} fetching={employeesQuery.isFetching} />
           </ToolbarActions>

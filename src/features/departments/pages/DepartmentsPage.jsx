@@ -7,6 +7,7 @@ import { PanelSearch } from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import ListPanel, { ListTopBar } from '../../../components/data-display/ListPanel'
+import useDebouncedValue from '../../../hooks/useDebouncedValue'
 import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
@@ -64,6 +65,7 @@ export default function DepartmentsPage() {
   const [formError, setFormError] = useState('')
   const [deleteError, setDeleteError] = useState('')
   const [searchInput, setSearchInput] = useState('')
+  const search = useDebouncedValue(searchInput.trim().toLowerCase(), 300)
 
   const departmentsQuery = useQuery({
     queryKey: queryKeys.departments,
@@ -93,7 +95,6 @@ export default function DepartmentsPage() {
   })
 
   const departments = departmentsQuery.data ?? []
-  const search = searchInput.trim().toLowerCase()
   const filteredDepartments = useMemo(() => {
     if (!search) return departments
     return departments.filter((department) => String(department.name ?? '').toLowerCase().includes(search))
