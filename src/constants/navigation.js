@@ -10,7 +10,7 @@ export const managementNav = [
   { id: 'unmarked-attendance', label: 'Unmarked Attendance', to: '/unmarked-attendance', icon: 'unmarked', permission: 'attendance.manage' },
   { id: 'attendance-log', label: 'Marked Attendance logs', to: '/attendance-log', icon: 'marked-log', permission: 'attendance.read' },
   { id: 'holidays', label: 'Holidays', to: '/holidays', icon: 'holiday', permission: 'attendance.manage' },
-  { id: 'payroll', label: 'Payroll', to: '/payroll', icon: 'file', permission: 'salary.read' },
+  // { id: 'payroll', label: 'Payroll', to: '/payroll', icon: 'file', permission: 'salary.read' },
 ]
 
 export const otherNav = [
