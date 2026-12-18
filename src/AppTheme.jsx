@@ -2,6 +2,7 @@ import { CssBaseline, GlobalStyles } from '@mui/material'
 import { ThemeProvider } from '@mui/material/styles'
 import { useMemo, useState } from 'react'
 import { ColorModeContext } from './contexts/ColorModeContext'
+import { getLocalStorageItem, setLocalStorageItem } from './services/storage'
 import { createAppTheme, getModeStyles, tokens } from './theme'
 
 const COLOR_MODE_KEY = 'tw.color-mode'
@@ -30,14 +31,14 @@ function globalStyles(mode) {
 }
 
 export default function AppTheme({ children }) {
-  const [mode, setMode] = useState(() => (localStorage.getItem(COLOR_MODE_KEY) === 'dark' ? 'dark' : 'light'))
+  const [mode, setMode] = useState(() => (getLocalStorageItem(COLOR_MODE_KEY) === 'dark' ? 'dark' : 'light'))
   const theme = useMemo(() => createAppTheme(mode), [mode])
   const colorMode = useMemo(
     () => ({
       mode,
       toggleMode: () => {
         const nextMode = mode === 'light' ? 'dark' : 'light'
-        localStorage.setItem(COLOR_MODE_KEY, nextMode)
+        setLocalStorageItem(COLOR_MODE_KEY, nextMode)
         setMode(nextMode)
       },
     }),

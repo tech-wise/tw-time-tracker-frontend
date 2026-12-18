@@ -1,6 +1,14 @@
 import { ApiError, apiClient, refreshSession } from '../../../services/api/api-client'
 import { endpoints } from '../../../services/api/endpoints'
 import { queryKeys } from '../../../services/api/queryKeys'
+import {
+  getLocalStorageItem,
+  getSessionStorageItem,
+  removeLocalStorageItem,
+  removeSessionStorageItem,
+  setLocalStorageItem,
+  setSessionStorageItem,
+} from '../../../services/storage'
 
 const PENDING_KEY = 'tw.auth.pending'
 const RESET_KEY = 'tw.auth.reset'
@@ -51,23 +59,23 @@ function parsePending(raw) {
 // localStorage so /verify works after refresh or when the email link opens another tab.
 // Cleared automatically after 10 minutes (or when the API expiry is sooner).
 function readPending() {
-  const fromLocal = parsePending(localStorage.getItem(PENDING_KEY))
+  const fromLocal = parsePending(getLocalStorageItem(PENDING_KEY))
   if (fromLocal) return fromLocal
 
-  const fromSession = parsePending(sessionStorage.getItem(PENDING_KEY))
+  const fromSession = parsePending(getSessionStorageItem(PENDING_KEY))
   if (fromSession) {
     writePending(fromSession)
     return fromSession
   }
 
-  localStorage.removeItem(PENDING_KEY)
-  sessionStorage.removeItem(PENDING_KEY)
+  removeLocalStorageItem(PENDING_KEY)
+  removeSessionStorageItem(PENDING_KEY)
   return null
 }
 
 function writePending(pending) {
-  localStorage.setItem(PENDING_KEY, JSON.stringify(pending))
-  sessionStorage.removeItem(PENDING_KEY)
+  setLocalStorageItem(PENDING_KEY, JSON.stringify(pending))
+  removeSessionStorageItem(PENDING_KEY)
 }
 
 export function getPendingSignIn() {
@@ -79,17 +87,17 @@ export function getPendingEmail() {
 }
 
 export function clearPendingEmail() {
-  localStorage.removeItem(PENDING_KEY)
-  sessionStorage.removeItem(PENDING_KEY)
+  removeLocalStorageItem(PENDING_KEY)
+  removeSessionStorageItem(PENDING_KEY)
   pendingPassword = ''
 }
 
 export function getResetEmail() {
-  return sessionStorage.getItem(RESET_KEY) ?? ''
+  return getSessionStorageItem(RESET_KEY) ?? ''
 }
 
 export function clearResetEmail() {
-  sessionStorage.removeItem(RESET_KEY)
+  removeSessionStorageItem(RESET_KEY)
 }
 
 export async function signIn({ email, password }) {
@@ -166,7 +174,7 @@ export async function requestPasswordReset({ email }) {
     body: { email: nextEmail },
     skipRefresh: true,
   })
-  sessionStorage.setItem(RESET_KEY, nextEmail)
+  setSessionStorageItem(RESET_KEY, nextEmail)
   return {
     email: nextEmail,
     message: result.message || 'If an account exists for that email, a reset code has been sent.',

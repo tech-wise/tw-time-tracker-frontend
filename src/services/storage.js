@@ -1,21 +1,45 @@
 const SESSION_KEY = 'tw.auth.user'
 
+export function getLocalStorageItem(key) {
+  return localStorage.getItem(key)
+}
+
+export function setLocalStorageItem(key, value) {
+  localStorage.setItem(key, value)
+}
+
+export function removeLocalStorageItem(key) {
+  localStorage.removeItem(key)
+}
+
+export function getSessionStorageItem(key) {
+  return sessionStorage.getItem(key)
+}
+
+export function setSessionStorageItem(key, value) {
+  sessionStorage.setItem(key, value)
+}
+
+export function removeSessionStorageItem(key) {
+  sessionStorage.removeItem(key)
+}
+
 export function getSession() {
-  const raw = sessionStorage.getItem(SESSION_KEY)
+  const raw = getSessionStorageItem(SESSION_KEY)
   if (!raw) return null
 
   try {
     return JSON.parse(raw)
   } catch {
-    sessionStorage.removeItem(SESSION_KEY)
+    removeSessionStorageItem(SESSION_KEY)
     return null
   }
 }
 
 export function setSession(user) {
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify(user))
+  setSessionStorageItem(SESSION_KEY, JSON.stringify(user))
 }
 
 export function clearSession() {
-  sessionStorage.removeItem(SESSION_KEY)
+  removeSessionStorageItem(SESSION_KEY)
 }
