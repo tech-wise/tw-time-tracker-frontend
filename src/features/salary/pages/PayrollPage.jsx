@@ -48,7 +48,7 @@ const Status = styled('p')({
 
 const FormError = styled('p')({
   margin: 0,
-  color: tokens.red,
+  color: tokens.redForeground,
   fontSize: 13,
 })
 

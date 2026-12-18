@@ -26,7 +26,7 @@ const Back = styled('button')({
 })
 
 const FormError = styled('p')({
-  color: tokens.red,
+  color: tokens.redForeground,
   fontSize: 13,
   lineHeight: 1.5,
 })

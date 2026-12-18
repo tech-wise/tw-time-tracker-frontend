@@ -44,8 +44,8 @@ const System = styled('span', {
   borderRadius: 999,
   fontSize: 12,
   fontWeight: 650,
-  background: system ? tokens.brandSoft : '#f3f4f6',
-  color: system ? tokens.brandForeground : '#6b7280',
+  background: system ? tokens.brandSoft : tokens.neutralSoft,
+  color: system ? tokens.brandForeground : tokens.neutralForeground,
 }))
 
 const Actions = styled('span')({

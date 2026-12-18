@@ -6,7 +6,7 @@ import { statusLabels } from '../services/employeeService'
 
 const badgeTones = {
   present: { background: tokens.brand, color: '#fff' },
-  absent: { background: tokens.redSoft, color: '#e11d48' },
+  absent: { background: tokens.redSoft, color: tokens.redForeground },
   'day-off': { background: tokens.surfaceMuted, color: tokens.textSecondary },
 }
 
@@ -98,7 +98,7 @@ const Field = styled('div')({
 const Value = styled('dd', {
   shouldForwardProp: (prop) => prop !== 'negative',
 })(({ negative }) => ({
-  ...(negative ? { color: tokens.red, fontWeight: 600 } : {}),
+  ...(negative ? { color: tokens.redForeground, fontWeight: 600 } : {}),
 }))
 
 export default function EmployeeProfile({ employee }) {

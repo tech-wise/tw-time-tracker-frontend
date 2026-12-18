@@ -67,7 +67,7 @@ const Note = styled('textarea')({
   font: 'inherit',
   color: tokens.text,
   '&:focus': { outline: 'none', borderColor: tokens.brand },
-  '&::placeholder': { color: '#b0b6c0' },
+  '&::placeholder': { color: tokens.textMuted },
   '&:disabled': {
     background: tokens.surfaceMuted,
     color: tokens.textMuted,
@@ -85,11 +85,11 @@ const Field = styled('div')({
 const ErrorText = styled('p')({
   margin: 0,
   fontSize: 12,
-  color: tokens.red,
+  color: tokens.redForeground,
 })
 
 const FormError = styled('p')({
-  '&&': { margin: 0, color: tokens.red, fontSize: 13 },
+  '&&': { margin: 0, color: tokens.redForeground, fontSize: 13 },
 })
 
 const Groups = styled('div')({

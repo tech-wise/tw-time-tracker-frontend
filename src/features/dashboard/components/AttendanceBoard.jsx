@@ -134,7 +134,7 @@ const Muted = styled('span')({
 
 const FormError = styled('p')({
   margin: 0,
-  color: tokens.red,
+  color: tokens.redForeground,
   fontSize: 13,
 })
 
@@ -161,7 +161,7 @@ const SkeletonTable = styled('div')({
 const SkeletonRow = styled('div')({
   height: 44,
   borderRadius: 10,
-  background: `linear-gradient(90deg, ${tokens.line} 0%, #f7fafc 45%, ${tokens.line} 100%)`,
+  background: `linear-gradient(90deg, ${tokens.line} 0%, ${tokens.surfaceMuted} 45%, ${tokens.line} 100%)`,
   backgroundSize: '200% 100%',
   animation: `${shimmer} 1.2s ease-in-out infinite`,
 })

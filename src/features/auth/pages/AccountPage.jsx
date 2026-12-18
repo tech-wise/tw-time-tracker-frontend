@@ -74,7 +74,7 @@ const Notice = styled('p')({
 })
 
 const FormError = styled('p')({
-  color: tokens.red,
+  color: tokens.redForeground,
   fontSize: 13,
 })
 
@@ -125,7 +125,7 @@ const DeleteIconButton = styled('button')({
   border: 0,
   borderRadius: 8,
   background: 'transparent',
-  color: tokens.red,
+  color: tokens.redForeground,
   cursor: 'pointer',
   lineHeight: 0,
   '&:hover': { background: tokens.redSoft },

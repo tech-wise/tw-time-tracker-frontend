@@ -5,8 +5,8 @@ import { groupNotifications } from '../services/notificationService'
 
 const iconTones = {
   in: { background: tokens.brandSoft, color: tokens.brandForeground },
-  out: { background: '#fde8e8', color: '#ef4444' },
-  project: { background: '#e8f1fe', color: '#3b82f6' },
+  out: { background: tokens.redSoft, color: tokens.redForeground },
+  project: { background: tokens.infoSoft, color: tokens.infoForeground },
 }
 
 const tabs = [

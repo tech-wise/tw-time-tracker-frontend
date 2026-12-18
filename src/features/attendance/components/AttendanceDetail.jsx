@@ -6,9 +6,9 @@ import { avatarTones, tokens } from '../../../theme'
 
 const pillTones = {
   in: { background: tokens.brandSoft, color: tokens.brandForeground },
-  out: { background: '#fde8e8', color: '#ef4444' },
+  out: { background: tokens.redSoft, color: tokens.redForeground },
   weekend: { background: tokens.surfaceMuted, color: tokens.textMuted, fontWeight: 600 },
-  project: { background: '#e8f1fe', color: '#3b82f6' },
+  project: { background: tokens.infoSoft, color: tokens.infoForeground },
 }
 
 const hourRows = [
@@ -93,7 +93,7 @@ const Hour = styled('div')({
 const Value = styled('dd', {
   shouldForwardProp: (prop) => prop !== 'negative',
 })(({ negative }) => ({
-  ...(negative ? { color: tokens.red, fontWeight: 600 } : {}),
+  ...(negative ? { color: tokens.redForeground, fontWeight: 600 } : {}),
 }))
 
 const WeekBar = styled('div')({

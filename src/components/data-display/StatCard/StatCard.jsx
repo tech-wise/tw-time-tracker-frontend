@@ -54,7 +54,7 @@ const Hint = styled('p', {
     tone === 'positive'
       ? tokens.brandForeground
       : tone === 'negative'
-        ? tokens.red
+        ? tokens.redForeground
         : tone === 'warning'
           ? '#d97706'
           : tokens.textMuted,
@@ -66,7 +66,7 @@ const Delta = styled('p', {
   margin: '2px 0 0',
   fontSize: 11,
   fontWeight: 650,
-  color: tone === 'positive' ? tokens.brandForeground : tone === 'negative' ? tokens.red : tokens.textMuted,
+  color: tone === 'positive' ? tokens.brandForeground : tone === 'negative' ? tokens.redForeground : tokens.textMuted,
 }))
 
 function formatDelta(delta) {

@@ -14,7 +14,7 @@ const Form = styled('form')({
 })
 
 const FormError = styled('p')({
-  color: tokens.red,
+  color: tokens.redForeground,
   fontSize: 13,
 })
 

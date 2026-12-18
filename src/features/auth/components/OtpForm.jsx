@@ -50,7 +50,7 @@ const Digits = styled('div')({
 const ErrorText = styled('p')({
   marginTop: 6,
   fontSize: 12,
-  color: tokens.red,
+  color: tokens.redForeground,
 })
 
 const Trust = styled('label')({

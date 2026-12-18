@@ -6,7 +6,7 @@ import { statusLabels } from '../services/employeeService'
 
 const statusTones = {
   present: { background: tokens.brandSoft, color: tokens.brandForeground },
-  absent: { background: tokens.redSoft, color: '#e11d48' },
+  absent: { background: tokens.redSoft, color: tokens.redForeground },
   'day-off': { background: tokens.surfaceMuted, color: tokens.textSecondary },
 }
 

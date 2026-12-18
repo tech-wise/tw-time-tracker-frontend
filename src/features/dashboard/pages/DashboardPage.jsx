@@ -253,7 +253,7 @@ const Badge = styled('span', {
   padding: '2px 8px',
   borderRadius: 999,
   background: tone === 'extra' ? tokens.brandSoft : tokens.redSoft,
-  color: tone === 'extra' ? tokens.brandForeground : tokens.red,
+  color: tone === 'extra' ? tokens.brandForeground : tokens.redForeground,
   fontSize: 11,
   fontWeight: 650,
 }))
@@ -299,7 +299,7 @@ const SkeletonBar = styled('div', {
   width,
   height,
   borderRadius: 8,
-  background: `linear-gradient(90deg, ${tokens.line} 0%, #f7fafc 45%, ${tokens.line} 100%)`,
+  background: `linear-gradient(90deg, ${tokens.line} 0%, ${tokens.surfaceMuted} 45%, ${tokens.line} 100%)`,
   backgroundSize: '200% 100%',
   animation: `${shimmer} 1.2s ease-in-out infinite`,
 }))
@@ -351,7 +351,7 @@ const Status = styled('p')({
 
 const FormError = styled('p')({
   margin: 0,
-  color: tokens.red,
+  color: tokens.redForeground,
   fontSize: 12,
 })
 

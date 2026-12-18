@@ -15,8 +15,8 @@ const Tip = styled('div')({
   transform: 'translate(-50%, calc(-100% - 10px))',
   padding: '5px 8px',
   borderRadius: 8,
-  background: tokens.text,
-  color: '#fff',
+  background: tokens.tooltipBg,
+  color: tokens.tooltipText,
   fontSize: 11,
   fontWeight: 650,
   lineHeight: 1.3,
@@ -25,7 +25,7 @@ const Tip = styled('div')({
   '& span': {
     display: 'block',
     fontWeight: 500,
-    color: 'rgba(255,255,255,0.78)',
+    color: tokens.tooltipMuted,
   },
 })
 
@@ -147,7 +147,7 @@ export default function InsightChart({ series = [], valueKey, kind = 'time' }) {
                 cy={point.y}
                 r={isActive ? 5 : 3.5}
                 fill={tokens.brandForeground}
-                stroke="#fff"
+                stroke={tokens.surface}
                 strokeWidth={isActive ? 2 : 0}
               />
               <circle

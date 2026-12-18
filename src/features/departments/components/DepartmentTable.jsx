@@ -49,7 +49,7 @@ const Actions = styled('span')({
 })
 
 const Delete = styled('button')({
-  color: `${tokens.red} !important`,
+  color: `${tokens.redForeground} !important`,
   '&:hover': { background: `${tokens.redSoft} !important` },
 })
 

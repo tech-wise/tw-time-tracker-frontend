@@ -93,12 +93,12 @@ const FileField = styled('div')({
 const ErrorText = styled('p')({
   margin: 0,
   fontSize: 12,
-  color: tokens.red,
+  color: tokens.redForeground,
 })
 
 const FormError = styled('p')({
   margin: 0,
-  color: tokens.red,
+  color: tokens.redForeground,
   fontSize: 13,
 })
 

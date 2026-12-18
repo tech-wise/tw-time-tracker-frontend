@@ -98,7 +98,7 @@ const Footer = styled('p', {
   minHeight: 16,
   fontSize: 11,
   lineHeight: 1.3,
-  color: tone === 'error' ? tokens.red : tokens.textMuted,
+  color: tone === 'error' ? tokens.redForeground : tokens.textMuted,
 }))
 
 export default function Input({

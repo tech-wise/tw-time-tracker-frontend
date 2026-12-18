@@ -40,7 +40,7 @@ const Root = styled(MuiButton, {
     }),
     ...(appVariant === 'danger' && {
       background: 'transparent',
-      color: tokens.red,
+      color: tokens.redForeground,
       '&:hover': { background: tokens.redSoft },
     }),
     ...(onDark && {
