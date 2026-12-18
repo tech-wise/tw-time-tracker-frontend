@@ -74,13 +74,14 @@ export default function HolidaysPage() {
   const canManage = hasPermission(user, 'attendance.manage')
   const currentYear = Number(todayInZone().slice(0, 4))
   const [year, setYear] = useState(String(currentYear))
-  const yearOptions = useMemo(() => {
-    const options = []
-    for (let value = currentYear - 2; value <= currentYear + 2; value += 1) {
-      options.push({ value: String(value), label: String(value) })
-    }
-    return options
-  }, [currentYear])
+  const yearOptions = useMemo(
+    () =>
+      [currentYear - 1, currentYear, currentYear + 1].map((value) => ({
+        value: String(value),
+        label: String(value),
+      })),
+    [currentYear],
+  )
   const [editing, setEditing] = useState(null)
   const [removing, setRemoving] = useState(null)
   const [formError, setFormError] = useState('')

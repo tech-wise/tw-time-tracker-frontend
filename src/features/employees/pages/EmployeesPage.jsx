@@ -4,10 +4,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '../../../components/common/Button'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Icon from '../../../components/common/Icon'
-import Input from '../../../components/common/Input'
+import { PanelSearch } from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
-import RefreshButton from '../../../components/common/RefreshButton'
+import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import Select from '../../../components/common/Select'
 import DataTable from '../../../components/data-display/DataTable'
 import ListPanel, { ListTopBar } from '../../../components/data-display/ListPanel'
@@ -232,19 +232,6 @@ export default function EmployeesPage() {
       </Stats>
 
       <Filters>
-        <Input
-          id="employee-search"
-          name="search"
-          label="Search"
-          value={searchInput}
-          onChange={(event) => {
-            setSearchInput(event.target.value)
-            setPage(1)
-          }}
-          placeholder="Name, email, or employee ID"
-          maxLength={100}
-          autoComplete="off"
-        />
         <Select
           id="employee-status-filter"
           label="Status"
@@ -291,7 +278,19 @@ export default function EmployeesPage() {
 
       <ListPanel
         title={employeesQuery.isSuccess ? `${total} ${total === 1 ? 'employee' : 'employees'}` : 'Employees'}
-        actions={<RefreshButton onClick={() => employeesQuery.refetch()} fetching={employeesQuery.isFetching} />}
+        actions={
+          <ToolbarActions>
+            <PanelSearch
+              id="employee-search"
+              value={searchInput}
+              onChange={(event) => {
+                setSearchInput(event.target.value)
+                setPage(1)
+              }}
+            />
+            <RefreshButton onClick={() => employeesQuery.refetch()} fetching={employeesQuery.isFetching} />
+          </ToolbarActions>
+        }
       >
         {employeesQuery.isPending ? <Status>Loading employees.</Status> : null}
         {employeesQuery.isSuccess ? (

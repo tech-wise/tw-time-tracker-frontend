@@ -454,16 +454,19 @@ export default function DashboardPage() {
   )
   const extraDaysCard = (summaryQuery.data?.cards ?? []).find((card) => card.key === 'extra_days')
   const mix = summaryQuery.data?.mix ?? []
+  const mixVisible = mix.filter((slice) => (slice.count || 0) > 0)
   const extraDays = summaryQuery.data?.extraDays
   // Extra days is weekend/holiday work — omit for a single weekday (e.g. Today).
   const showExtraDays = extraDays != null
+  // Mix only beside Extra days (≥2 non-zero categories); avoid a lone full-width bar.
+  const showMix = showExtraDays && mixVisible.length >= 2
   const insights = insightsQuery.data
   const summaryLoading = cardReady && summaryQuery.isPending && !summaryQuery.data
   const summaryRefreshing = cardReady && summaryQuery.isFetching && Boolean(summaryQuery.data)
   const insightsLoading = insightReady && insightsQuery.isPending && !insightsQuery.data
   const insightsRefreshing = insightReady && insightsQuery.isFetching && Boolean(insightsQuery.data)
   const rangeHint = periodHint(summaryQuery.data?.from, summaryQuery.data?.to)
-  const mixTotal = mix.reduce((sum, slice) => sum + (slice.count || 0), 0)
+  const mixTotal = mixVisible.reduce((sum, slice) => sum + (slice.count || 0), 0)
 
   const cardColumns = useMemo(() => {
     const columns = [
@@ -625,37 +628,8 @@ export default function DashboardPage() {
                 </GridCell>
               ))}
 
-              <GridCell span={showExtraDays ? 3 : 6} spanTablet={showExtraDays ? 2 : 4}>
-                <Panel>
-                  <PanelTitle>
-                    <h3>Attendance mix</h3>
-                    <span>{rangeHint || 'Selected period'}</span>
-                  </PanelTitle>
-                  <MixBar aria-hidden="true">
-                    {mix.map((slice) => (
-                      <MixSeg
-                        key={slice.key}
-                        color={MIX_COLORS[slice.key] || tokens.textMuted}
-                        flex={mixTotal > 0 ? slice.count / mixTotal : 0}
-                      />
-                    ))}
-                  </MixBar>
-                  <MixLegend>
-                    {mix.map((slice) => (
-                      <LegendItem key={slice.key}>
-                        <Dot color={MIX_COLORS[slice.key] || tokens.textMuted} />
-                        <span>
-                          {slice.label} · {slice.count}
-                          {slice.percent != null ? ` (${formatPercent(slice.percent)})` : ''}
-                        </span>
-                      </LegendItem>
-                    ))}
-                  </MixLegend>
-                </Panel>
-              </GridCell>
-
               {showExtraDays ? (
-                <GridCell span={3} spanTablet={2}>
+                <GridCell span={showMix ? 3 : 6} spanTablet={showMix ? 2 : 4}>
                   <Panel>
                     <PanelTitle>
                       <h3>
@@ -683,6 +657,37 @@ export default function DashboardPage() {
                         ))}
                       </AwayList>
                     )}
+                  </Panel>
+                </GridCell>
+              ) : null}
+
+              {showMix ? (
+                <GridCell span={3} spanTablet={2}>
+                  <Panel>
+                    <PanelTitle>
+                      <h3>Attendance mix</h3>
+                      <span>{rangeHint || 'Selected period'}</span>
+                    </PanelTitle>
+                    <MixBar aria-hidden="true">
+                      {mixVisible.map((slice) => (
+                        <MixSeg
+                          key={slice.key}
+                          color={MIX_COLORS[slice.key] || tokens.textMuted}
+                          flex={mixTotal > 0 ? slice.count / mixTotal : 0}
+                        />
+                      ))}
+                    </MixBar>
+                    <MixLegend>
+                      {mixVisible.map((slice) => (
+                        <LegendItem key={slice.key}>
+                          <Dot color={MIX_COLORS[slice.key] || tokens.textMuted} />
+                          <span>
+                            {slice.label} · {slice.count}
+                            {slice.percent != null ? ` (${formatPercent(slice.percent)})` : ''}
+                          </span>
+                        </LegendItem>
+                      ))}
+                    </MixLegend>
                   </Panel>
                 </GridCell>
               ) : null}
