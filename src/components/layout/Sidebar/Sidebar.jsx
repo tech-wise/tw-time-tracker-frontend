@@ -1,9 +1,11 @@
 import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined'
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined'
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
+import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined'
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
 import EventBusyOutlinedIcon from '@mui/icons-material/EventBusyOutlined'
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined'
+import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined'
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined'
 import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNoneOutlined'
 import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined'
@@ -14,6 +16,7 @@ import { styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { managementNav, otherNav, primaryNav } from '../../../constants/navigation'
+import { useColorMode } from '../../../contexts/ColorModeContext'
 import { useAuth } from '../../../features/auth/hooks/useAuth'
 import { hasPermission } from '../../../features/auth/permissions'
 import { getProfile } from '../../../features/auth/services/authService'
@@ -192,8 +195,8 @@ const Badge = styled('span')({
   height: 20,
   padding: '0 6px',
   borderRadius: 999,
-  background: tokens.brandSoft,
-  color: tokens.nav,
+  background: 'rgba(255, 255, 255, 0.16)',
+  color: '#fff',
   fontSize: 12,
   fontWeight: 600,
   display: 'grid',
@@ -261,6 +264,7 @@ function NavGroup({ label, items, onNavigate }) {
 
 export default function Sidebar({ open, onClose }) {
   const { user, logout } = useAuth()
+  const { mode, toggleMode } = useColorMode()
   const navigate = useNavigate()
   const isMobileNav = useMediaQuery('(max-width: 960px)')
   const drawerClosed = isMobileNav && !open
@@ -305,6 +309,19 @@ export default function Sidebar({ open, onClose }) {
         </Nav>
 
         <Bottom>
+          <ItemButton
+            type="button"
+            role="switch"
+            aria-label="Dark mode"
+            aria-checked={mode === 'dark'}
+            onClick={toggleMode}
+          >
+            <NavIcon aria-hidden="true">
+              {mode === 'dark' ? <DarkModeOutlinedIcon fontSize="inherit" /> : <LightModeOutlinedIcon fontSize="inherit" />}
+            </NavIcon>
+            <span>Dark mode</span>
+            <Badge>{mode === 'dark' ? 'On' : 'Off'}</Badge>
+          </ItemButton>
           <Button
             variant="danger"
             onDark
