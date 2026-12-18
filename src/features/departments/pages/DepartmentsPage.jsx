@@ -97,7 +97,9 @@ export default function DepartmentsPage() {
   const departments = departmentsQuery.data ?? []
   const filteredDepartments = useMemo(() => {
     if (!search) return departments
-    return departments.filter((department) => String(department.name ?? '').toLowerCase().includes(search))
+    return departments.filter((department) =>
+      `${department.name ?? ''} ${department.code ?? ''}`.toLowerCase().includes(search),
+    )
   }, [departments, search])
 
   function openCreate() {
@@ -161,7 +163,7 @@ export default function DepartmentsPage() {
               id="department-search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search by name"
+              placeholder="Search by name or code"
             />
             <RefreshButton
               onClick={() => departmentsQuery.refetch()}
