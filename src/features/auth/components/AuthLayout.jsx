@@ -12,12 +12,12 @@ const highlights = [
   {
     icon: 'calendar',
     title: 'The working week',
-    text: 'Hours, overtime, and negative time stay on one weekly record.',
+    text: 'Track hours, overtime and work-from-home days in one place.',
   },
   {
     icon: 'bell',
     title: 'Daily activity',
-    text: 'Check-ins, check-outs, and project updates from desktop devices.',
+    text: 'See when people arrive and leave, how long they work on average and how often they’re on time.',
   },
 ]
 
@@ -53,12 +53,6 @@ const Copy = styled('div')({
     letterSpacing: '-0.045em',
     fontWeight: 650,
     '@media (max-width: 980px)': { fontSize: 32 },
-  },
-  '& p': {
-    maxWidth: 460,
-    marginTop: 14,
-    color: 'rgba(255, 255, 255, 0.82)',
-    fontSize: 16,
   },
 })
 
@@ -119,10 +113,7 @@ export default function AuthLayout({ children }) {
       <Hero>
         <Logo src={logo} alt="Technology Wisdom" />
         <Copy>
-          <h1>Attendance for the whole company, in one view.</h1>
-          <p>
-            The Technology Wisdom time tracker. See who is in, review the week, and keep hours clear.
-          </p>
+          <h1>Track every employees’ workday from check-in to check-out</h1>
         </Copy>
         <Highlights>
           {highlights.map((item) => (

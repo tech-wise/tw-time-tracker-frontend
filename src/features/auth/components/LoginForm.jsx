@@ -41,12 +41,6 @@ const FormError = styled('p')({
   lineHeight: 1.5,
 })
 
-const Note = styled('p')({
-  color: tokens.textMuted,
-  fontSize: 12,
-  lineHeight: 1.5,
-})
-
 export default function LoginForm() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -115,9 +109,6 @@ export default function LoginForm() {
         {submitting ? 'Signing in' : 'Sign in'}
       </Button>
 
-      <Note>
-        A trusted device opens the dashboard. Every other sign-in emails a 6-character code.
-      </Note>
     </Form>
   )
 }
