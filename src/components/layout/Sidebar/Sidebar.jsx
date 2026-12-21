@@ -310,18 +310,11 @@ export default function Sidebar({ open, onClose }) {
         </Nav>
 
         <Bottom>
-          <ItemButton
-            type="button"
-            role="switch"
-            aria-label="Dark mode"
-            aria-checked={mode === 'dark'}
-            onClick={toggleMode}
-          >
+          <ItemButton type="button" aria-label={mode === 'dark' ? 'Light mode' : 'Dark mode'} onClick={toggleMode}>
             <NavIcon aria-hidden="true">
-              {mode === 'dark' ? <DarkModeOutlinedIcon fontSize="inherit" /> : <LightModeOutlinedIcon fontSize="inherit" />}
+              {mode === 'dark' ? <LightModeOutlinedIcon fontSize="inherit" /> : <DarkModeOutlinedIcon fontSize="inherit" />}
             </NavIcon>
-            <span>Dark mode</span>
-            <Badge>{mode === 'dark' ? 'On' : 'Off'}</Badge>
+            <span>{mode === 'dark' ? 'Light mode' : 'Dark mode'}</span>
           </ItemButton>
           <Button
             variant="danger"
