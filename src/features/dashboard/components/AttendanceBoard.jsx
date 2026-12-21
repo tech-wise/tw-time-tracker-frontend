@@ -1,6 +1,7 @@
 import { styled } from '@mui/material/styles'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
+import Loader from '../../../components/common/Loader'
 import Modal from '../../../components/common/Modal'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import DataTable from '../../../components/data-display/DataTable'
@@ -162,7 +163,6 @@ export default function AttendanceBoard() {
   const employeesQuery = useQuery({
     queryKey: queryKeys.attendanceDashboardEmployees({ period: 'today', card: active.card }),
     queryFn: () => getDashboardCardEmployees({ period: 'today', card: active.card }),
-    placeholderData: keepPreviousData,
   })
 
   const statusesQuery = useQuery({
@@ -217,10 +217,11 @@ export default function AttendanceBoard() {
   )
 
   const rows = employeesQuery.data?.items ?? []
+  const showTableLoader = employeesQuery.isPending
   const tableRefreshing = employeesQuery.isFetching && Boolean(employeesQuery.data)
 
   return (
-    <Board aria-label="Today's attendance" aria-busy={employeesQuery.isFetching && !employeesQuery.data ? true : undefined}>
+    <Board aria-label="Today's attendance" aria-busy={showTableLoader || tableRefreshing || undefined}>
       <Head>
         <div>
           <h2>Today's attendance</h2>
@@ -248,6 +249,7 @@ export default function AttendanceBoard() {
               aria-selected={selectedTab}
               active={selectedTab}
               onClick={() => {
+                if (item.id === tab) return
                 setSelected(null)
                 setTab(item.id)
               }}
@@ -263,7 +265,9 @@ export default function AttendanceBoard() {
         <FormError>{employeesQuery.error.message || 'Could not load employees'}</FormError>
       ) : null}
 
-      {employeesQuery.data ? (
+      {showTableLoader ? <Loader label={`Loading ${active.label.toLowerCase()} employees`} /> : null}
+
+      {!showTableLoader && employeesQuery.data ? (
         <TableBody dimmed={tableRefreshing} aria-busy={tableRefreshing || undefined}>
           <DataTable
             columns={columns}
