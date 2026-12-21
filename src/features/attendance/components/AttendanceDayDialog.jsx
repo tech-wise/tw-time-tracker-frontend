@@ -160,7 +160,7 @@ function inclusiveDays(from, to) {
   return Math.round((end - start) / 86400000) + 1
 }
 
-export default function AttendanceDayDialog({ employee, date, statuses, canManage, onClose, showExceptions = true }) {
+export default function AttendanceDayDialog({ employee, date, statuses, canManage, onClose, showExceptions = true, showLoader = true }) {
   const { user } = useAuth()
   const canManageEmployees = hasPermission(user, 'employees.manage')
   const dispatch = useDispatchDialog()
@@ -230,7 +230,7 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
         {employee.department?.name ? ` · ${employee.department.name}` : ''}
       </Intro>
 
-      {dialogLoading ? <Loader label="Loading attendance" /> : null}
+      {dialogLoading && showLoader ? <Loader label="Loading attendance" /> : null}
 
       {dialogLoading ? null : (
       <>
@@ -291,7 +291,7 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
           ) : null}
         </RangeFilters>
         {rangeError ? <ErrorText>{rangeError}</ErrorText> : null}
-        {historyLoading ? <Loader label="Loading attendance" /> : null}
+        {historyLoading && showLoader ? <Loader label="Loading attendance" /> : null}
         {historyQuery.isError ? <ErrorText>{historyQuery.error.message || 'Could not load attendance'}</ErrorText> : null}
         {historyQuery.data ? <AttendanceHistory history={historyQuery.data} statuses={statuses} /> : null}
       </Section>

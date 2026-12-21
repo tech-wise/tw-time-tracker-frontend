@@ -2,7 +2,6 @@ import { styled } from '@mui/material/styles'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Input from '../../../components/common/Input'
-import Loader from '../../../components/common/Loader'
 import Modal from '../../../components/common/Modal'
 import Select from '../../../components/common/Select'
 import StatCard from '../../../components/data-display/StatCard'
@@ -434,9 +433,7 @@ export default function DashboardPage() {
   // Mix only beside Extra days (≥2 non-zero categories); avoid a lone full-width bar.
   const showMix = showExtraDays && mixVisible.length >= 2
   const insights = insightsQuery.data
-  const summaryLoading = cardReady && summaryQuery.isPending && !summaryQuery.data
   const summaryRefreshing = cardReady && summaryQuery.isFetching && Boolean(summaryQuery.data)
-  const insightsLoading = insightReady && insightsQuery.isPending && !insightsQuery.data
   const insightsRefreshing = insightReady && insightsQuery.isFetching && Boolean(insightsQuery.data)
   const rangeHint = periodHint(summaryQuery.data?.from, summaryQuery.data?.to)
   const mixTotal = mixVisible.reduce((sum, slice) => sum + (slice.count || 0), 0)
@@ -491,7 +488,7 @@ export default function DashboardPage() {
 
   return (
     <Page>
-      <Section aria-label="Attendance summary">
+      <Section aria-label="Attendance summary" aria-busy={cardReady && summaryQuery.isFetching && !summaryQuery.data ? true : undefined}>
         <SectionHead>
           <div>
             <h2 style={{ fontSize: '17px' }}>Attendance overview</h2>
@@ -533,8 +530,6 @@ export default function DashboardPage() {
 
         {!cardReady ? <Status>Choose a from and to date.</Status> : null}
         {summaryQuery.isError ? <FormError>{summaryQuery.error.message || 'Could not load attendance summary'}</FormError> : null}
-
-        {summaryLoading ? <Loader label="Loading attendance summary" /> : null}
 
         {summaryQuery.data ? (
           <SectionBody dimmed={summaryRefreshing} aria-busy={summaryRefreshing || undefined}>
@@ -652,7 +647,7 @@ export default function DashboardPage() {
         ) : null}
       </Section>
 
-      <Section aria-label="Key insights">
+      <Section aria-label="Key insights" aria-busy={insightReady && insightsQuery.isFetching && !insightsQuery.data ? true : undefined}>
         <SectionHead>
           <div>
             <h2 style={{ fontSize: '17px' }}>Key insights</h2>
@@ -695,8 +690,6 @@ export default function DashboardPage() {
         {!insightReady ? <Status>Choose a from and to date.</Status> : null}
         {insightsQuery.isError ? <FormError>{insightsQuery.error.message || 'Could not load insights'}</FormError> : null}
 
-        {insightsLoading ? <Loader label="Loading insights" /> : null}
-
         {insightsQuery.data ? (
           <SectionBody dimmed={insightsRefreshing} aria-busy={insightsRefreshing || undefined}>
             <InsightGrid>
@@ -735,7 +728,6 @@ export default function DashboardPage() {
         title={cardDialog ? `${cardDialog.label}` : 'Attendance'}
         onClose={() => setCardDialog(null)}
       >
-        {cardEmployeesQuery.isPending && !cardEmployeesQuery.data ? <Loader label="Loading marks" /> : null}
         {cardEmployeesQuery.isError ? (
           <FormError>{cardEmployeesQuery.error.message || 'Could not load marks'}</FormError>
         ) : null}
@@ -756,7 +748,6 @@ export default function DashboardPage() {
         title={insightDialog ? insightDialog.label : 'Employees'}
         onClose={() => setInsightDialog(null)}
       >
-        {insightEmployeesQuery.isPending && !insightEmployeesQuery.data ? <Loader label="Loading employees" /> : null}
         {insightEmployeesQuery.isError ? (
           <FormError>{insightEmployeesQuery.error.message || 'Could not load employees'}</FormError>
         ) : null}

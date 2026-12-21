@@ -1,7 +1,6 @@
 import { styled } from '@mui/material/styles'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
-import Loader from '../../../components/common/Loader'
 import Modal from '../../../components/common/Modal'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import DataTable from '../../../components/data-display/DataTable'
@@ -218,11 +217,10 @@ export default function AttendanceBoard() {
   )
 
   const rows = employeesQuery.data?.items ?? []
-  const tableLoading = employeesQuery.isPending && !employeesQuery.data
   const tableRefreshing = employeesQuery.isFetching && Boolean(employeesQuery.data)
 
   return (
-    <Board aria-label="Today's attendance">
+    <Board aria-label="Today's attendance" aria-busy={employeesQuery.isFetching && !employeesQuery.data ? true : undefined}>
       <Head>
         <div>
           <h2>Today's attendance</h2>
@@ -265,8 +263,6 @@ export default function AttendanceBoard() {
         <FormError>{employeesQuery.error.message || 'Could not load employees'}</FormError>
       ) : null}
 
-      {tableLoading ? <Loader label="Loading employees" /> : null}
-
       {employeesQuery.data ? (
         <TableBody dimmed={tableRefreshing} aria-busy={tableRefreshing || undefined}>
           <DataTable
@@ -299,6 +295,7 @@ export default function AttendanceBoard() {
             statuses={statusesQuery.data ?? []}
             canManage={canManage}
             showExceptions={false}
+            showLoader={false}
             onClose={() => setSelected(null)}
           />
         ) : null}
