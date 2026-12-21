@@ -123,7 +123,7 @@ export default function Header() {
   const { user } = useAuth()
   const { pathname } = useLocation()
   const now = new Date()
-  const firstName = user?.name?.split(' ')[0] ?? 'there'
+  const firstName = user?.firstName?.trim() || 'there'
   const pageTitle = {
     [routes.account]: 'Account',
     [routes.departments]: 'Departments',

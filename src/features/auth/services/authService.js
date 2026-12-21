@@ -29,6 +29,8 @@ export function toAppUser(session) {
   if (!person) return null
   return {
     id: person.id,
+    firstName: person.firstName ?? '',
+    lastName: person.lastName ?? '',
     name: `${person.firstName ?? ''} ${person.lastName ?? ''}`.trim(),
     email: person.email,
     role: person.role?.name ?? 'Employee',
