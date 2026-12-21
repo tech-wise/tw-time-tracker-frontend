@@ -181,7 +181,7 @@ export default function AccountPage() {
   const [values, setValues] = useState({ currentPassword: '', password: '', confirmPassword: '' })
   const [errors, setErrors] = useState({})
   const [notice, setNotice] = useState('')
-  const [visible, setVisible] = useState({ currentPassword: false, password: false })
+  const [visible, setVisible] = useState({ currentPassword: false, password: false, confirmPassword: false })
   const [removingDevice, setRemovingDevice] = useState(null)
   const [revokeError, setRevokeError] = useState('')
   const devicesQuery = useQuery({
@@ -297,13 +297,18 @@ export default function AccountPage() {
         <Input
           id="account-confirm"
           name="confirmPassword"
-          type="password"
+          type={visible.confirmPassword ? 'text' : 'password'}
           label="Confirm password"
           autoComplete="new-password"
           value={values.confirmPassword}
           onChange={handleChange}
           error={errors.confirmPassword}
           icon={<Icon name="lock" size={16} />}
+          trailing={
+            <Toggle type="button" onClick={() => setVisible((current) => ({ ...current, confirmPassword: !current.confirmPassword }))}>
+              {visible.confirmPassword ? 'Hide' : 'Show'}
+            </Toggle>
+          }
         />
         <Submit>
           <Button type="submit" disabled={passwordMutation.isPending}>
