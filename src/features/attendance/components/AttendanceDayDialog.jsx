@@ -2,6 +2,7 @@ import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
+import { CommentComposer, CommentItem, CommentThread } from '../../../components/common/CommentThread'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Input from '../../../components/common/Input'
 import Select from '../../../components/common/Select'
@@ -26,7 +27,7 @@ import EmployeeExceptionsSection from '../../employees/components/EmployeeExcept
 import { exceptionIsActiveOn } from '../../employees/labels'
 import { listEmployeeExceptions } from '../../employees/services/employeeApi'
 import { useAuth } from '../../auth/hooks/useAuth'
-import { hasPermission } from '../../auth/permissions'
+import { canAddAttendanceComment, canDeleteAttendanceComment, hasPermission } from '../../auth/permissions'
 import {
   addAttendanceComment,
   deleteAttendanceComment,
@@ -120,20 +121,6 @@ const Day = styled('li')({
   '& > span:not(:nth-child(2))': { color: tokens.textSecondary, fontSize: 12 },
 })
 
-const Note = styled('textarea')({
-  width: '100%',
-  minHeight: 72,
-  padding: '10px 12px',
-  border: `1px solid ${tokens.border}`,
-  borderRadius: 12,
-  background: tokens.surface,
-  resize: 'vertical',
-  font: 'inherit',
-  color: tokens.text,
-  '&:focus': { outline: 'none', borderColor: tokens.brand },
-  '&::placeholder': { color: tokens.textMuted },
-})
-
 const Form = styled('form')({
   display: 'flex',
   flexDirection: 'column',
@@ -168,32 +155,6 @@ const Actions = styled('div')({
   justifyContent: 'flex-end',
   flexWrap: 'wrap',
   gap: 10,
-})
-
-const Comments = styled('ul')({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 8,
-  margin: 0,
-  padding: 0,
-  listStyle: 'none',
-})
-
-const Comment = styled('li')({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 6,
-  padding: '10px 12px',
-  border: `1px solid ${tokens.border}`,
-  borderRadius: 12,
-  '& p': { margin: 0, color: tokens.text, fontSize: 13, lineHeight: 1.5 },
-  '& header': { display: 'flex', justifyContent: 'space-between', gap: 8, color: tokens.textSecondary, fontSize: 12 },
-})
-
-const CommentActions = styled('div')({
-  display: 'flex',
-  justifyContent: 'flex-end',
-  gap: 8,
 })
 
 const MAX_RANGE_DAYS = 366
@@ -290,7 +251,7 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
         marked={Boolean(mark)}
         comments={mark ? (commentsQuery.data ?? []) : []}
         loading={Boolean(mark) && commentsQuery.isPending}
-        error={commentsQuery.isError ? commentsQuery.error.message : ''}
+        error={mark && commentsQuery.isError ? commentsQuery.error.message : ''}
         onChanged={refresh}
       />
 
@@ -610,12 +571,26 @@ function MarkFormFields({ employeeId, date, mark, statuses, canManage, exception
   )
 }
 
+function commentWasEdited(comment) {
+  if (!comment?.createdAt || !comment?.updatedAt) return false
+  return new Date(comment.updatedAt).getTime() - new Date(comment.createdAt).getTime() > 1000
+}
+
 function CommentList({ employeeId, date, canManage, marked, comments, loading, error, onChanged }) {
+  const { user } = useAuth()
   const dispatch = useDispatchDialog()
   const [body, setBody] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [draft, setDraft] = useState('')
   const [formError, setFormError] = useState('')
+  const canAdd = canManage && canAddAttendanceComment(user)
+  const orderedComments = useMemo(() => {
+    return [...comments].sort((left, right) => {
+      const leftTime = new Date(left.createdAt || left.updatedAt || 0).getTime()
+      const rightTime = new Date(right.createdAt || right.updatedAt || 0).getTime()
+      return rightTime - leftTime
+    })
+  }, [comments])
 
   const addMutation = useMutation({
     mutationFn: () => addAttendanceComment({ employeeId, date, body: body.trim() }),
@@ -630,6 +605,10 @@ function CommentList({ employeeId, date, canManage, marked, comments, loading, e
   async function handleAdd(event) {
     event.preventDefault()
     setFormError('')
+    if (!canAdd) {
+      setFormError('Only an administrator or the CEO can add a comment.')
+      return
+    }
     if (!body.trim()) {
       setFormError('Write a comment')
       return
@@ -664,10 +643,14 @@ function CommentList({ employeeId, date, canManage, marked, comments, loading, e
     }
   }
 
-  async function handleDelete(commentId) {
+  async function handleDelete(comment) {
     setFormError('')
+    if (!canDeleteAttendanceComment(user, comment, { canManage })) {
+      setFormError('You can delete your comment only within 24 hours.')
+      return
+    }
     try {
-      const result = await deleteMutation.mutateAsync(commentId)
+      const result = await deleteMutation.mutateAsync(comment.id)
       await onChanged()
       dispatch.success(result.message || 'Deletion successful.')
     } catch (caught) {
@@ -676,79 +659,59 @@ function CommentList({ employeeId, date, canManage, marked, comments, loading, e
   }
 
   return (
-    <Section>
-      <h3>Comments</h3>
-      {!marked ? <Status>Mark this day before adding a comment.</Status> : null}
-      {loading ? <Status>Loading comments.</Status> : null}
-      {error ? <ErrorText>{error}</ErrorText> : null}
-      {formError ? <ErrorText>{formError}</ErrorText> : null}
-      {comments.length ? (
-        <Comments>
-          {comments.map((comment) => (
-            <Comment key={comment.id}>
-              <header>
-                <span>{comment.author?.name}</span>
-                <span>{formatStamp(comment.updatedAt || comment.createdAt)}</span>
-              </header>
-              {editingId === comment.id ? (
-                <Form onSubmit={handleUpdate}>
-                  <Note value={draft} maxLength={1000} onChange={(event) => setDraft(event.target.value)} />
-                  <CommentActions>
-                    <Button type="button" size="sm" variant="secondary" onClick={() => setEditingId(null)}>
-                      Cancel
-                    </Button>
-                    <Button type="submit" size="sm" disabled={updateMutation.isPending}>
-                      {updateMutation.isPending ? 'Saving' : 'Save'}
-                    </Button>
-                  </CommentActions>
-                </Form>
-              ) : (
-                <p>{comment.body}</p>
-              )}
-              {canManage && editingId !== comment.id ? (
-                <CommentActions>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => {
-                      setEditingId(comment.id)
-                      setDraft(comment.body)
-                      setFormError('')
-                    }}
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="danger"
-                    onClick={() => handleDelete(comment.id)}
-                    disabled={deleteMutation.isPending}
-                  >
-                    Delete
-                  </Button>
-                </CommentActions>
-              ) : null}
-            </Comment>
-          ))}
-        </Comments>
-      ) : null}
-      {canManage && marked ? (
-        <Form onSubmit={handleAdd}>
-          <Note
+    <CommentThread
+      hint={!marked ? 'Mark this day before adding a comment.' : ''}
+      loading={loading}
+      error={error}
+      formError={formError}
+      emptyLabel={marked && !loading && !error && comments.length === 0 ? 'No comments yet.' : ''}
+      composer={
+        canAdd && marked ? (
+          <CommentComposer
+            id="attendance-comment"
+            author={user}
             value={body}
-            maxLength={1000}
-            placeholder="Add a comment"
             onChange={(event) => setBody(event.target.value)}
+            onSubmit={handleAdd}
+            onCancel={() => {
+              setBody('')
+              setFormError('')
+            }}
+            pending={addMutation.isPending}
+            placeholder="Add a comment"
+            submitLabel="Comment"
+            pendingLabel="Adding"
           />
-          <Actions>
-            <Button type="submit" disabled={addMutation.isPending}>
-              {addMutation.isPending ? 'Adding' : 'Add comment'}
-            </Button>
-          </Actions>
-        </Form>
-      ) : null}
-    </Section>
+        ) : null
+      }
+    >
+      {orderedComments.map((comment) => (
+        <CommentItem
+          key={comment.id}
+          author={comment.author}
+          timestamp={formatStamp(comment.createdAt || comment.updatedAt)}
+          edited={commentWasEdited(comment)}
+          body={comment.body}
+          canEdit={canManage}
+          canDelete={canDeleteAttendanceComment(user, comment, { canManage })}
+          editing={editingId === comment.id}
+          editValue={draft}
+          onEditChange={(event) => setDraft(event.target.value)}
+          onStartEdit={() => {
+            setEditingId(comment.id)
+            setDraft(comment.body)
+            setFormError('')
+          }}
+          onCancelEdit={() => {
+            setEditingId(null)
+            setDraft('')
+          }}
+          onSaveEdit={handleUpdate}
+          onDelete={() => handleDelete(comment)}
+          saving={updateMutation.isPending}
+          deleting={deleteMutation.isPending}
+        />
+      ))}
+    </CommentThread>
   )
 }

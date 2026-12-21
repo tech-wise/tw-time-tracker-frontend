@@ -1,0 +1,5 @@
+export { default } from './CommentThread.jsx'
+export { default as CommentThread } from './CommentThread.jsx'
+export { default as CommentItem } from './CommentItem.jsx'
+export { default as CommentComposer } from './CommentComposer.jsx'
+export { default as CommentAvatar } from './CommentAvatar.jsx'
