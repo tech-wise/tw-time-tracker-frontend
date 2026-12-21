@@ -117,7 +117,7 @@ export default function EmployeesPage() {
   const [departmentIds, setDepartmentIds] = useState([])
   const [employmentStatus, setEmploymentStatus] = useState('')
   const [page, setPage] = useState(1)
-  const { sortKey, sortDirection, onSortChange } = useTableSort({ defaultKey: 'employeeId', defaultDirection: 'asc' })
+  const { sortKey, sortDirection, onSortChange } = useTableSort()
   const [editing, setEditing] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
   const [formError, setFormError] = useState('')
@@ -128,8 +128,7 @@ export default function EmployeesPage() {
     search,
     page,
     pageSize: PAGE_SIZE,
-    sortBy: sortKey,
-    sortDir: sortDirection,
+    ...(sortKey ? { sortBy: sortKey, sortDir: sortDirection } : {}),
   }
   const employeesQuery = useQuery({
     queryKey: queryKeys.employees(filters),

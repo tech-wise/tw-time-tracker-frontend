@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { nextSortDirection } from './sort'
 
-export default function useTableSort({ defaultKey = '', defaultDirection = 'asc' } = {}) {
+export default function useTableSort({ defaultKey = '', defaultDirection = '' } = {}) {
   const [sortKey, setSortKey] = useState(defaultKey)
   const [sortDirection, setSortDirection] = useState(defaultDirection)
 

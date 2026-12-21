@@ -83,7 +83,7 @@ export default function UnmarkedAttendancePage() {
   const [searchInput, setSearchInput] = useState('')
   const search = useDebouncedValue(searchInput.trim(), 300)
   const [page, setPage] = useState(1)
-  const { sortKey, sortDirection, onSortChange } = useTableSort({ defaultKey: 'employeeId', defaultDirection: 'asc' })
+  const { sortKey, sortDirection, onSortChange } = useTableSort()
   const [selected, setSelected] = useState(null)
 
   const isCustom = duration === 'custom'
@@ -109,7 +109,16 @@ export default function UnmarkedAttendancePage() {
   })
 
   const filters = useMemo(
-    () => ({ from, to, departmentIds, employeeIds, search, page, pageSize: PAGE_SIZE, sortBy: sortKey, sortDir: sortDirection }),
+    () => ({
+      from,
+      to,
+      departmentIds,
+      employeeIds,
+      search,
+      page,
+      pageSize: PAGE_SIZE,
+      ...(sortKey ? { sortBy: sortKey, sortDir: sortDirection } : {}),
+    }),
     [from, to, departmentIds, employeeIds, search, page, sortKey, sortDirection],
   )
   const unmarkedQuery = useQuery({

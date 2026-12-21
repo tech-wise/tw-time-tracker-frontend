@@ -1,8 +1,11 @@
+import useMediaQuery from '@mui/material/useMediaQuery'
 import { styled } from '@mui/material/styles'
 import { useMemo, useState } from 'react'
 import Icon from '../../common/Icon'
 import { tokens } from '../../../theme'
 import { isSortableColumn, nextSortDirection, sortRows } from './sort'
+
+const compactQuery = '@media (max-width: 960px)'
 
 const Wrap = styled('div')({
   overflow: 'auto',
@@ -82,6 +85,86 @@ const Empty = styled('td')({
   textAlign: 'center',
 })
 
+const CardList = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 12,
+})
+
+const Card = styled('article', {
+  shouldForwardProp: (prop) => prop !== 'clickable' && prop !== 'selected',
+})(({ clickable, selected }) => ({
+  overflow: 'hidden',
+  background: tokens.surface,
+  border: `1px solid ${tokens.border}`,
+  borderRadius: 10,
+  ...(clickable ? { cursor: 'pointer' } : {}),
+  ...(clickable || selected
+    ? {
+        '&:hover, &[data-selected="true"]': { background: tokens.hover },
+      }
+    : {}),
+  ...(selected ? { background: tokens.hover } : {}),
+  '&:focus-visible': { outline: `2px solid ${tokens.brand}`, outlineOffset: 2 },
+}))
+
+const Field = styled('div')({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(92px, 36%) minmax(0, 1fr)',
+  gap: 12,
+  alignItems: 'center',
+  padding: '14px 16px',
+  borderBottom: `1px solid ${tokens.line}`,
+  '&:last-child': { borderBottom: 0 },
+})
+
+const FieldLabel = styled('div')({
+  color: tokens.text,
+  fontSize: 13,
+  fontWeight: 700,
+  lineHeight: 1.35,
+})
+
+const FieldValue = styled('div')({
+  minWidth: 0,
+  color: tokens.text,
+  fontSize: 13,
+  lineHeight: 1.35,
+  overflowWrap: 'anywhere',
+})
+
+const EmptyCard = styled('div')({
+  padding: '28px 16px',
+  color: tokens.textSecondary,
+  textAlign: 'center',
+  background: tokens.surface,
+  border: `1px solid ${tokens.border}`,
+  borderRadius: 10,
+})
+
+function columnLabel(column) {
+  return typeof column.header === 'string' && column.header ? column.header : column.key
+}
+
+function cellValue(column, row) {
+  return column.render ? column.render(row) : row[column.key]
+}
+
+function rowHandlers(clickable, onRowClick, row) {
+  if (!clickable) return {}
+  return {
+    role: 'button',
+    tabIndex: 0,
+    onClick: () => onRowClick(row),
+    onKeyDown: (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        onRowClick(row)
+      }
+    },
+  }
+}
+
 export default function DataTable({
   columns,
   rows,
@@ -95,6 +178,7 @@ export default function DataTable({
   sortDirection,
   onSortChange,
 }) {
+  const compact = useMediaQuery(compactQuery.replace('@media ', ''), { noSsr: true })
   const controlled = typeof onSortChange === 'function'
   const [internalKey, setInternalKey] = useState('')
   const [internalDirection, setInternalDirection] = useState('asc')
@@ -115,6 +199,57 @@ export default function DataTable({
     setInternalDirection(nextDirection)
   }
 
+  function renderSortControl(column) {
+    const sortable = isSortableColumn(column)
+    const active = sortable && activeKey === column.key
+    const label = columnLabel(column)
+    if (!sortable) return column.header
+    return (
+      <SortButton
+        type="button"
+        active={active}
+        onClick={() => handleSort(column.key)}
+        aria-label={`Sort by ${label}`}
+      >
+        {column.header}
+        <SortIcon active={active} direction={active ? activeDirection : 'desc'}>
+          <Icon name="chevron-down" size={14} />
+        </SortIcon>
+      </SortButton>
+    )
+  }
+
+  if (compact) {
+    return (
+      <CardList>
+        {visibleRows.length === 0 ? (
+          <EmptyCard>{emptyLabel}</EmptyCard>
+        ) : (
+          visibleRows.map((row) => {
+            const key = getRowKey(row)
+            const clickable = Boolean(onRowClick)
+            return (
+              <Card
+                key={key}
+                clickable={clickable}
+                selected={selectedKey === key}
+                data-selected={selectedKey === key ? 'true' : undefined}
+                {...rowHandlers(clickable, onRowClick, row)}
+              >
+                {columns.map((column) => (
+                  <Field key={column.key}>
+                    <FieldLabel>{column.header}</FieldLabel>
+                    <FieldValue>{cellValue(column, row)}</FieldValue>
+                  </Field>
+                ))}
+              </Card>
+            )
+          })
+        )}
+      </CardList>
+    )
+  }
+
   return (
     <Wrap>
       <Table dense={dense} minWidth={minWidth}>
@@ -130,21 +265,7 @@ export default function DataTable({
                   style={column.width ? { width: column.width } : undefined}
                   aria-sort={ariaSort}
                 >
-                  {sortable ? (
-                    <SortButton
-                      type="button"
-                      active={active}
-                      onClick={() => handleSort(column.key)}
-                      aria-label={`Sort by ${typeof column.header === 'string' ? column.header : column.key}`}
-                    >
-                      {column.header}
-                      <SortIcon active={active} direction={active ? activeDirection : 'desc'}>
-                        <Icon name="chevron-down" size={14} />
-                      </SortIcon>
-                    </SortButton>
-                  ) : (
-                    column.header
-                  )}
+                  {renderSortControl(column)}
                 </th>
               )
             })}
@@ -165,22 +286,10 @@ export default function DataTable({
                   clickable={clickable}
                   selected={selectedKey === key}
                   data-selected={selectedKey === key ? 'true' : undefined}
-                  role={clickable ? 'button' : undefined}
-                  tabIndex={clickable ? 0 : undefined}
-                  onClick={clickable ? () => onRowClick(row) : undefined}
-                  onKeyDown={
-                    clickable
-                      ? (event) => {
-                          if (event.key === 'Enter' || event.key === ' ') {
-                            event.preventDefault()
-                            onRowClick(row)
-                          }
-                        }
-                      : undefined
-                  }
+                  {...rowHandlers(clickable, onRowClick, row)}
                 >
                   {columns.map((column) => (
-                    <td key={column.key}>{column.render ? column.render(row) : row[column.key]}</td>
+                    <td key={column.key}>{cellValue(column, row)}</td>
                   ))}
                 </Row>
               )

@@ -105,7 +105,7 @@ export default function AttendanceLogPage() {
   const [searchInput, setSearchInput] = useState('')
   const search = useDebouncedValue(searchInput.trim(), 300)
   const [page, setPage] = useState(1)
-  const { sortKey, sortDirection, onSortChange } = useTableSort({ defaultKey: 'date', defaultDirection: 'desc' })
+  const { sortKey, sortDirection, onSortChange } = useTableSort()
   const [selected, setSelected] = useState(null)
 
   const isCustom = duration === 'custom'
@@ -120,8 +120,7 @@ export default function AttendanceLogPage() {
       search,
       page,
       pageSize: PAGE_SIZE,
-      sortBy: sortKey,
-      sortDir: sortDirection,
+      ...(sortKey ? { sortBy: sortKey, sortDir: sortDirection } : {}),
     }),
     [from, to, departmentIds, employeeIds, statuses, search, page, sortKey, sortDirection],
   )
