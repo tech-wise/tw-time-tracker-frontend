@@ -236,12 +236,13 @@ function NavItem({ item, onNavigate }) {
 }
 
 function personFromSession(user) {
-  const parts = (user?.name ?? '').trim().split(/\s+/).filter(Boolean)
-  if (!parts.length) return null
+  const firstName = user?.firstName?.trim() ?? ''
+  const lastName = user?.lastName?.trim() ?? ''
+  if (!firstName && !lastName) return null
   return {
     id: user.id,
-    firstName: parts[0],
-    lastName: parts.slice(1).join(' '),
+    firstName,
+    lastName,
   }
 }
 
