@@ -7,6 +7,7 @@ import Input from '../../../components/common/Input'
 import { routes } from '../../../routes/routeConfig'
 import { tokens } from '../../../theme'
 import { useLogin } from '../hooks/useLogin'
+import PasswordVisibilityToggle from './PasswordVisibilityToggle'
 
 const Form = styled('form')({
   display: 'flex',
@@ -16,16 +17,6 @@ const Form = styled('form')({
 
 const Intro = styled('div')({
   '& h2': { fontSize: 24, fontWeight: 650, letterSpacing: '-0.03em' },
-  '& p': { marginTop: 4, color: tokens.textSecondary },
-})
-
-const Toggle = styled('button')({
-  border: 0,
-  background: 'transparent',
-  color: tokens.textSecondary,
-  fontSize: 12,
-  fontWeight: 600,
-  padding: 0,
 })
 
 const Notice = styled('p')({
@@ -52,7 +43,6 @@ export default function LoginForm() {
     <Form onSubmit={handleSubmit} noValidate>
       <Intro>
         <h2>Sign in</h2>
-        <p>Technology Wisdom staff access for attendance.</p>
       </Intro>
 
       {notice ? <Notice>{notice}</Notice> : null}
@@ -95,13 +85,7 @@ export default function LoginForm() {
           </Link>
         }
         trailing={
-          <Toggle
-            type="button"
-            onClick={() => setShowPassword((current) => !current)}
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
-          >
-            {showPassword ? 'Hide' : 'Show'}
-          </Toggle>
+          <PasswordVisibilityToggle visible={showPassword} label="password" onClick={() => setShowPassword((current) => !current)} />
         }
       />
 

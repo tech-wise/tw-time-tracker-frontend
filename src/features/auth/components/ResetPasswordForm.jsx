@@ -5,6 +5,7 @@ import Icon from '../../../components/common/Icon'
 import Input from '../../../components/common/Input'
 import { tokens } from '../../../theme'
 import { useResetPassword } from '../hooks/useResetPassword'
+import PasswordVisibilityToggle from './PasswordVisibilityToggle'
 
 const Form = styled('form')({
   display: 'flex',
@@ -16,15 +17,6 @@ const Intro = styled('div')({
   '& h2': { fontSize: 24, fontWeight: 650, letterSpacing: '-0.03em' },
   '& p': { marginTop: 4, color: tokens.textSecondary },
   '& strong': { color: tokens.text, fontWeight: 650 },
-})
-
-const Toggle = styled('button')({
-  border: 0,
-  background: 'transparent',
-  padding: 0,
-  color: tokens.textSecondary,
-  fontSize: 12,
-  fontWeight: 600,
 })
 
 const Back = styled('button')({
@@ -99,13 +91,7 @@ export default function ResetPasswordForm({ email, notice }) {
         error={errors.password}
         icon={<Icon name="lock" size={16} />}
         trailing={
-          <Toggle
-            type="button"
-            onClick={() => toggle('password')}
-            aria-label={visible.password ? 'Hide new password' : 'Show new password'}
-          >
-            {visible.password ? 'Hide' : 'Show'}
-          </Toggle>
+          <PasswordVisibilityToggle visible={visible.password} label="new password" onClick={() => toggle('password')} />
         }
       />
 
@@ -121,13 +107,7 @@ export default function ResetPasswordForm({ email, notice }) {
         error={errors.confirmPassword}
         icon={<Icon name="lock" size={16} />}
         trailing={
-          <Toggle
-            type="button"
-            onClick={() => toggle('confirmPassword')}
-            aria-label={visible.confirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-          >
-            {visible.confirmPassword ? 'Hide' : 'Show'}
-          </Toggle>
+          <PasswordVisibilityToggle visible={visible.confirmPassword} label="confirm password" onClick={() => toggle('confirmPassword')} />
         }
       />
 

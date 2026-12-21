@@ -29,6 +29,7 @@ import {
   uploadOwnAvatar,
 } from '../services/authService'
 import { validateNewPassword } from '../validations/resetPasswordSchema'
+import PasswordVisibilityToggle from '../components/PasswordVisibilityToggle'
 
 function formatWhen(value) {
   if (!value) return ''
@@ -83,15 +84,6 @@ const Empty = styled('p')({
   color: tokens.textSecondary,
   fontSize: 13,
   lineHeight: 1.5,
-})
-
-const Toggle = styled('button')({
-  border: 0,
-  background: 'transparent',
-  color: tokens.textSecondary,
-  fontSize: 12,
-  fontWeight: 600,
-  padding: 0,
 })
 
 const Devices = styled('ul')({
@@ -273,9 +265,7 @@ export default function AccountPage() {
           error={errors.currentPassword}
           icon={<Icon name="lock" size={16} />}
           trailing={
-            <Toggle type="button" onClick={() => setVisible((current) => ({ ...current, currentPassword: !current.currentPassword }))}>
-              {visible.currentPassword ? 'Hide' : 'Show'}
-            </Toggle>
+            <PasswordVisibilityToggle visible={visible.currentPassword} label="current password" onClick={() => setVisible((current) => ({ ...current, currentPassword: !current.currentPassword }))} />
           }
         />
         <Input
@@ -290,9 +280,7 @@ export default function AccountPage() {
           error={errors.password}
           icon={<Icon name="lock" size={16} />}
           trailing={
-            <Toggle type="button" onClick={() => setVisible((current) => ({ ...current, password: !current.password }))}>
-              {visible.password ? 'Hide' : 'Show'}
-            </Toggle>
+            <PasswordVisibilityToggle visible={visible.password} label="new password" onClick={() => setVisible((current) => ({ ...current, password: !current.password }))} />
           }
         />
         <Input
@@ -306,9 +294,7 @@ export default function AccountPage() {
           error={errors.confirmPassword}
           icon={<Icon name="lock" size={16} />}
           trailing={
-            <Toggle type="button" onClick={() => setVisible((current) => ({ ...current, confirmPassword: !current.confirmPassword }))}>
-              {visible.confirmPassword ? 'Hide' : 'Show'}
-            </Toggle>
+            <PasswordVisibilityToggle visible={visible.confirmPassword} label="confirm password" onClick={() => setVisible((current) => ({ ...current, confirmPassword: !current.confirmPassword }))} />
           }
         />
         <Submit>
