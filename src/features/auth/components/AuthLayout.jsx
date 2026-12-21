@@ -1,6 +1,8 @@
 import { styled } from '@mui/material/styles'
 import logo from '../../../assets/images/tw_logo.svg'
+import logoOnLight from '../../../assets/images/tw_logo_on_light.svg'
 import Icon from '../../../components/common/Icon'
+import { useColorMode } from '../../../contexts/ColorModeContext'
 import { tokens } from '../../../theme'
 
 const highlights = [
@@ -26,7 +28,10 @@ const Page = styled('main')({
   gridTemplateColumns: '1fr 1fr',
   minHeight: '100%',
   background: tokens.bg,
-  '@media (max-width: 980px)': { gridTemplateColumns: '1fr' },
+  '@media (max-width: 980px)': {
+    gridTemplateColumns: '1fr',
+    background: tokens.bg,
+  },
 })
 
 const Hero = styled('section')({
@@ -37,7 +42,7 @@ const Hero = styled('section')({
   padding: '48px 64px',
   color: '#fff',
   background: tokens.hero,
-  '@media (max-width: 980px)': { gap: 20, padding: '28px 24px 24px' },
+  '@media (max-width: 980px)': { display: 'none' },
 })
 
 const Logo = styled('img')({
@@ -91,10 +96,25 @@ const IconMark = styled('span')({
 
 const Aside = styled('section')({
   display: 'flex',
+  flexDirection: 'column',
   alignItems: 'center',
   justifyContent: 'center',
+  gap: 20,
   padding: 48,
-  '@media (max-width: 980px)': { padding: 20 },
+  '@media (max-width: 980px)': {
+    minHeight: '100%',
+    padding: '28px 20px',
+    background: tokens.bg,
+  },
+})
+
+const MobileLogo = styled('img')({
+  display: 'none',
+  '@media (max-width: 980px)': {
+    display: 'block',
+    width: 'min(240px, 70%)',
+    height: 'auto',
+  },
 })
 
 const Panel = styled('div')({
@@ -108,6 +128,8 @@ const Panel = styled('div')({
 })
 
 export default function AuthLayout({ children }) {
+  const { mode } = useColorMode()
+
   return (
     <Page>
       <Hero>
@@ -130,6 +152,7 @@ export default function AuthLayout({ children }) {
         </Highlights>
       </Hero>
       <Aside>
+        <MobileLogo src={mode === 'dark' ? logo : logoOnLight} alt="Technology Wisdom" />
         <Panel>{children}</Panel>
       </Aside>
     </Page>
