@@ -2,6 +2,7 @@ import { styled } from '@mui/material/styles'
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '../../../components/common/Button'
+import Loader from '../../../components/common/Loader'
 import Icon from '../../../components/common/Icon'
 import Input from '../../../components/common/Input'
 import Select from '../../../components/common/Select'
@@ -357,7 +358,7 @@ export default function EmployeeDetail({ employee, canManage, onEdit, onChanged 
 
           <Section>
             <h3 style={{ fontSize: '16px' }}>Status history</h3>
-            {historyQuery.isPending ? <Status>Loading history.</Status> : null}
+            {historyQuery.isPending ? <Loader label="Loading history" compact /> : null}
             {historyQuery.isError ? <ErrorText>{historyQuery.error.message || 'Could not load status history'}</ErrorText> : null}
             {historyQuery.data?.length ? (
               <Days>
@@ -438,7 +439,7 @@ export default function EmployeeDetail({ employee, canManage, onEdit, onChanged 
               ) : null}
             </RangeFilters>
             {historyRangeError ? <ErrorText>{historyRangeError}</ErrorText> : null}
-            {attendanceHistoryQuery.isLoading ? <Status>Loading attendance.</Status> : null}
+            {attendanceHistoryQuery.isLoading ? <Loader label="Loading attendance" compact /> : null}
             {attendanceHistoryQuery.isError ? (
               <ErrorText>{attendanceHistoryQuery.error.message || 'Could not load attendance'}</ErrorText>
             ) : null}

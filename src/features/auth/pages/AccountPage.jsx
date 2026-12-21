@@ -5,6 +5,7 @@ import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import Button from '../../../components/common/Button'
+import Loader from '../../../components/common/Loader'
 import FilePicker from '../../../components/common/FilePicker'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Icon from '../../../components/common/Icon'
@@ -344,6 +345,7 @@ export default function AccountPage() {
           <h2>Trusted devices</h2>
           <p>These browsers can sign in with the password and skip the email code. Signing out keeps this trust.</p>
           {devicesError ? <FormError>{devicesError}</FormError> : null}
+          {devicesQuery.isPending ? <Loader label="Loading trusted devices" compact /> : null}
           {devicesQuery.isSuccess && devices.length === 0 ? <Empty>No trusted devices yet.</Empty> : null}
           <Devices>
             {devices.map((device) => (
@@ -497,7 +499,7 @@ function ProfileCard() {
   return (
     <Card>
       <h2>Profile</h2>
-      {profileQuery.isPending ? <Empty>Loading profile.</Empty> : null}
+      {profileQuery.isPending ? <Loader label="Loading profile" compact /> : null}
       {profileQuery.isError ? <FormError>{profileQuery.error.message || 'Could not load the profile'}</FormError> : null}
       {profile ? (
         <>

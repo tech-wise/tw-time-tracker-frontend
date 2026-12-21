@@ -2,6 +2,7 @@ import { styled } from '@mui/material/styles'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '../../../components/common/Button'
+import Loader from '../../../components/common/Loader'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Input from '../../../components/common/Input'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
@@ -182,7 +183,7 @@ export default function PayrollPage() {
       </Toolbar>
 
       {error ? <FormError>{error}</FormError> : null}
-      {periodsQuery.isPending ? <Status>Loading payroll periods.</Status> : null}
+      {periodsQuery.isPending ? <Loader label="Loading payroll periods" /> : null}
       {periodsQuery.isError ? <FormError>{periodsQuery.error.message || 'Could not load payroll periods'}</FormError> : null}
       {periodsQuery.isSuccess && periods.length === 0 ? <Status>No payroll periods yet.</Status> : null}
       {periods.length ? (
@@ -195,7 +196,7 @@ export default function PayrollPage() {
         </Periods>
       ) : null}
 
-      {periodQuery.isPending && selectedId ? <Status>Loading payslips.</Status> : null}
+      {periodQuery.isPending && selectedId ? <Loader label="Loading payslips" /> : null}
       {periodQuery.isError ? <FormError>{periodQuery.error.message || 'Could not load the period'}</FormError> : null}
       {detail ? (
         <>

@@ -178,19 +178,21 @@ export default function MultiSelect({
     return options.filter((option) => String(option.label).toLowerCase().includes(needle))
   }, [options, query, searchable])
 
+  function closeMenu() {
+    setOpen(false)
+    setQuery('')
+  }
+
   useEffect(() => {
-    if (!open) {
-      setQuery('')
-      return undefined
-    }
+    if (!open) return undefined
     if (searchable) {
       requestAnimationFrame(() => searchRef.current?.focus())
     }
     function onPointerDown(event) {
-      if (!rootRef.current?.contains(event.target)) setOpen(false)
+      if (!rootRef.current?.contains(event.target)) closeMenu()
     }
     function onKeyDown(event) {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') closeMenu()
     }
     document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
@@ -221,7 +223,9 @@ export default function MultiSelect({
           aria-haspopup="listbox"
           aria-expanded={open}
           onClick={() => {
-            if (!disabled) setOpen((current) => !current)
+            if (disabled) return
+            if (open) closeMenu()
+            else setOpen(true)
           }}
         >
           <span>{summaryLabel(values, options, emptyLabel)}</span>

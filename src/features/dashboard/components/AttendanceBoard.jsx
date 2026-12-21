@@ -1,6 +1,7 @@
-import { keyframes, styled } from '@mui/material/styles'
+import { styled } from '@mui/material/styles'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
+import Loader from '../../../components/common/Loader'
 import Modal from '../../../components/common/Modal'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import DataTable from '../../../components/data-display/DataTable'
@@ -138,11 +139,6 @@ const FormError = styled('p')({
   fontSize: 13,
 })
 
-const shimmer = keyframes({
-  '0%': { backgroundPosition: '100% 0' },
-  '100%': { backgroundPosition: '-100% 0' },
-})
-
 const TableBody = styled('div', {
   shouldForwardProp: (prop) => prop !== 'dimmed',
 })(({ dimmed }) => ({
@@ -150,21 +146,6 @@ const TableBody = styled('div', {
   opacity: dimmed ? 0.55 : 1,
   pointerEvents: dimmed ? 'none' : 'auto',
 }))
-
-const SkeletonTable = styled('div')({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 10,
-  paddingTop: 8,
-})
-
-const SkeletonRow = styled('div')({
-  height: 44,
-  borderRadius: 10,
-  background: `linear-gradient(90deg, ${tokens.line} 0%, ${tokens.surfaceMuted} 45%, ${tokens.line} 100%)`,
-  backgroundSize: '200% 100%',
-  animation: `${shimmer} 1.2s ease-in-out infinite`,
-})
 
 export default function AttendanceBoard() {
   const { user } = useAuth()
@@ -284,13 +265,7 @@ export default function AttendanceBoard() {
         <FormError>{employeesQuery.error.message || 'Could not load employees'}</FormError>
       ) : null}
 
-      {tableLoading ? (
-        <SkeletonTable aria-busy="true" aria-label="Loading employees">
-          {Array.from({ length: 5 }, (_, index) => (
-            <SkeletonRow key={index} />
-          ))}
-        </SkeletonTable>
-      ) : null}
+      {tableLoading ? <Loader label="Loading employees" /> : null}
 
       {employeesQuery.data ? (
         <TableBody dimmed={tableRefreshing} aria-busy={tableRefreshing || undefined}>

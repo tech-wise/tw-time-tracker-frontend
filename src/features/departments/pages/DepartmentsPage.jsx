@@ -2,6 +2,7 @@ import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
+import Loader from '../../../components/common/Loader'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import { PanelSearch } from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
@@ -27,12 +28,6 @@ const Page = styled('section')({
   display: 'flex',
   flexDirection: 'column',
   gap: 14,
-})
-
-const Status = styled('p')({
-  margin: 0,
-  color: tokens.textSecondary,
-  fontSize: 13,
 })
 
 const FormError = styled('p')({
@@ -94,13 +89,13 @@ export default function DepartmentsPage() {
     },
   })
 
-  const departments = departmentsQuery.data ?? []
   const filteredDepartments = useMemo(() => {
+    const departments = departmentsQuery.data ?? []
     if (!search) return departments
     return departments.filter((department) =>
       `${department.name ?? ''} ${department.code ?? ''}`.toLowerCase().includes(search),
     )
-  }, [departments, search])
+  }, [departmentsQuery.data, search])
 
   function openCreate() {
     setFormError('')
@@ -172,7 +167,7 @@ export default function DepartmentsPage() {
           </ToolbarActions>
         }
       >
-        {departmentsQuery.isPending ? <Status>Loading departments.</Status> : null}
+        {departmentsQuery.isPending ? <Loader label="Loading departments" /> : null}
         {departmentsQuery.isSuccess ? (
           <DepartmentTable
             departments={filteredDepartments}

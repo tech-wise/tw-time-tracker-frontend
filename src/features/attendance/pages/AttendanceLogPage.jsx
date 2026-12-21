@@ -1,8 +1,9 @@
 import { styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
-import { PanelSearch } from '../../../components/common/Input'
+import Loader from '../../../components/common/Loader'
+import Input, { PanelSearch } from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
@@ -51,12 +52,6 @@ const Filters = styled('div')({
   '@media (max-width: 560px)': {
     '& > *': { flex: '1 1 100%', minWidth: 0 },
   },
-})
-
-const Status = styled('p')({
-  margin: 0,
-  color: tokens.textSecondary,
-  fontSize: 13,
 })
 
 const FormError = styled('p')({
@@ -114,10 +109,6 @@ export default function AttendanceLogPage() {
   const [selected, setSelected] = useState(null)
 
   const isCustom = duration === 'custom'
-
-  useEffect(() => {
-    setPage(1)
-  }, [search])
 
   const filters = useMemo(
     () => ({
@@ -349,14 +340,17 @@ export default function AttendanceLogPage() {
             <PanelSearch
               id="attendance-log-search"
               value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
+              onChange={(event) => {
+                setSearchInput(event.target.value)
+                setPage(1)
+              }}
               placeholder="Name or employee ID"
             />
             <RefreshButton onClick={() => logQuery.refetch()} fetching={logQuery.isFetching} />
           </ToolbarActions>
         }
       >
-        {logQuery.isPending ? <Status>Loading marked attendance logs.</Status> : null}
+        {logQuery.isPending ? <Loader label="Loading marked attendance logs" /> : null}
         {logQuery.isSuccess ? (
           <DataTable
             columns={columns}

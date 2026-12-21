@@ -41,13 +41,6 @@ const Root = styled('button', {
     : undefined,
 }))
 
-export const ToolbarActions = styled('div')({
-  display: 'flex',
-  alignItems: 'center',
-  gap: 10,
-  flexShrink: 0,
-})
-
 export default function RefreshButton({ onClick, fetching = false, disabled = false, label = 'Refresh list' }) {
   return (
     <Root

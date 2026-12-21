@@ -1,7 +1,8 @@
 import { styled } from '@mui/material/styles'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '../../../components/common/Button'
+import Loader from '../../../components/common/Loader'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Icon from '../../../components/common/Icon'
 import { PanelSearch } from '../../../components/common/Input'
@@ -63,12 +64,6 @@ const Filters = styled('div')({
   },
 })
 
-const Status = styled('p')({
-  margin: 0,
-  color: tokens.textSecondary,
-  fontSize: 13,
-})
-
 const FormError = styled('p')({
   margin: 0,
   color: tokens.redForeground,
@@ -126,10 +121,6 @@ export default function EmployeesPage() {
   const [editing, setEditing] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
   const [formError, setFormError] = useState('')
-
-  useEffect(() => {
-    setPage(1)
-  }, [search])
 
   const filters = {
     departmentIds: departmentIds.length > 0 ? departmentIds : undefined,
@@ -286,14 +277,17 @@ export default function EmployeesPage() {
             <PanelSearch
               id="employee-search"
               value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
+              onChange={(event) => {
+                setSearchInput(event.target.value)
+                setPage(1)
+              }}
               placeholder="Name or employee ID"
             />
             <RefreshButton onClick={() => employeesQuery.refetch()} fetching={employeesQuery.isFetching} />
           </ToolbarActions>
         }
       >
-        {employeesQuery.isPending ? <Status>Loading employees.</Status> : null}
+        {employeesQuery.isPending ? <Loader label="Loading employees" /> : null}
         {employeesQuery.isSuccess ? (
           <DataTable
             columns={columns}
@@ -341,7 +335,7 @@ export default function EmployeesPage() {
       </Modal>
 
       <Modal open={Boolean(selectedId)} title="Employee" onClose={() => setSelectedId(null)}>
-        {selectedQuery.isPending ? <Status>Loading employee.</Status> : null}
+        {selectedQuery.isPending ? <Loader label="Loading employee" /> : null}
         {selectedQuery.isError ? <FormError>{selectedQuery.error.message || 'Could not load the employee'}</FormError> : null}
         {selectedQuery.data ? (
           <EmployeeDetail

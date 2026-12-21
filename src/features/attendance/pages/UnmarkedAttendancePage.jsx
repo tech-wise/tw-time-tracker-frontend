@@ -1,7 +1,8 @@
 import { styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
+import Loader from '../../../components/common/Loader'
 import Input, { PanelSearch } from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
@@ -86,10 +87,6 @@ export default function UnmarkedAttendancePage() {
   const [selected, setSelected] = useState(null)
 
   const isCustom = duration === 'custom'
-
-  useEffect(() => {
-    setPage(1)
-  }, [search])
 
   const statusesQuery = useQuery({
     queryKey: queryKeys.attendanceStatuses,
@@ -244,14 +241,17 @@ export default function UnmarkedAttendancePage() {
             <PanelSearch
               id="unmarked-attendance-search"
               value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
+              onChange={(event) => {
+                setSearchInput(event.target.value)
+                setPage(1)
+              }}
               placeholder="Name or employee ID"
             />
             <RefreshButton onClick={() => unmarkedQuery.refetch()} fetching={unmarkedQuery.isFetching} />
           </ToolbarActions>
         }
       >
-        {unmarkedQuery.isPending ? <Status>Loading Unmarked Attendances.</Status> : null}
+        {unmarkedQuery.isPending ? <Loader label="Loading unmarked attendances" /> : null}
         {unmarkedQuery.isSuccess ? (
           <AttendanceTable
             rows={rows}
