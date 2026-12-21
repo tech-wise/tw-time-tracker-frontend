@@ -2,7 +2,6 @@ import { styled } from '@mui/material/styles'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import Button from '../../../components/common/Button'
-import Loader from '../../../components/common/Loader'
 import Input from '../../../components/common/Input'
 import Select from '../../../components/common/Select'
 import { ApiError } from '../../../services/api/api-client'
@@ -83,7 +82,7 @@ const Actions = styled('div')({
   gap: 10,
 })
 
-export default function EmployeeExceptionsSection({ employeeId, items, loading, error, canManage, onChanged }) {
+export default function EmployeeExceptionsSection({ employeeId, items, error, canManage, onChanged }) {
   const [type, setType] = useState('ATTENDANCE_WITHOUT_TIMES')
   const [startsOn, setStartsOn] = useState('')
   const [endsOn, setEndsOn] = useState('')
@@ -154,9 +153,8 @@ export default function EmployeeExceptionsSection({ employeeId, items, loading, 
         attendance required allows leave marks only; payroll then uses leave deductions (first leave free) and a one-day bonus when there
         is no leave.
       </Status>
-      {loading ? <Loader label="Loading exceptions" compact /> : null}
       {error ? <ErrorText>{error.message || 'Could not load exceptions'}</ErrorText> : null}
-      {!loading && !error && items.length === 0 ? <Status>No exceptions.</Status> : null}
+      {!error && items.length === 0 ? <Status>No exceptions.</Status> : null}
       {items.length ? (
         <Days>
           {items.map((item) => (

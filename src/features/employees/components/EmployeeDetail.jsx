@@ -256,6 +256,9 @@ export default function EmployeeDetail({ employee, canManage, onEdit, onChanged 
   })
 
   const mark = (dayQuery.data?.items ?? []).find((item) => item.date === markDate) ?? null
+  const attendanceLoading =
+    exceptionsQuery.isPending || statusesQuery.isLoading || dayQuery.isLoading
+  const historyLoading = !attendanceLoading && attendanceHistoryQuery.isLoading && !attendanceHistoryQuery.data
 
   useEffect(() => {
     if (!employee.avatarUrl) return undefined
@@ -358,7 +361,7 @@ export default function EmployeeDetail({ employee, canManage, onEdit, onChanged 
 
           <Section>
             <h3 style={{ fontSize: '16px' }}>Status history</h3>
-            {historyQuery.isPending ? <Loader label="Loading history" compact /> : null}
+            {historyQuery.isPending ? <Loader label="Loading employee" /> : null}
             {historyQuery.isError ? <ErrorText>{historyQuery.error.message || 'Could not load status history'}</ErrorText> : null}
             {historyQuery.data?.length ? (
               <Days>
@@ -379,11 +382,13 @@ export default function EmployeeDetail({ employee, canManage, onEdit, onChanged 
       ) : null}
 
       {tab === 'attendance' && canReadAttendance ? (
+        attendanceLoading ? (
+          <Loader label="Loading attendance" />
+        ) : (
         <>
           <EmployeeExceptionsSection
             employeeId={employee.id}
             items={exceptionsQuery.data ?? []}
-            loading={exceptionsQuery.isPending}
             error={exceptionsQuery.error}
             canManage={canManage}
             onChanged={onChanged}
@@ -439,7 +444,7 @@ export default function EmployeeDetail({ employee, canManage, onEdit, onChanged 
               ) : null}
             </RangeFilters>
             {historyRangeError ? <ErrorText>{historyRangeError}</ErrorText> : null}
-            {attendanceHistoryQuery.isLoading ? <Loader label="Loading attendance" compact /> : null}
+            {historyLoading ? <Loader label="Loading attendance" /> : null}
             {attendanceHistoryQuery.isError ? (
               <ErrorText>{attendanceHistoryQuery.error.message || 'Could not load attendance'}</ErrorText>
             ) : null}
@@ -448,6 +453,7 @@ export default function EmployeeDetail({ employee, canManage, onEdit, onChanged 
             ) : null}
           </Section>
         </>
+        )
       ) : null}
 
       {tab === 'attendance' && !canReadAttendance ? <Status>You do not have permission to view attendance.</Status> : null}

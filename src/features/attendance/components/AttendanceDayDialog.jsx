@@ -252,6 +252,11 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
     queryFn: () => listAttendanceComments(employee.id, date),
     enabled: Boolean(mark),
   })
+  const dialogLoading =
+    dayQuery.isPending ||
+    (showExceptions && exceptionsQuery.isPending) ||
+    (Boolean(mark) && commentsQuery.isLoading && !commentsQuery.data)
+  const historyLoading = !dialogLoading && historyQuery.isLoading && !historyQuery.data
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ['attendance'] })
@@ -270,6 +275,10 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
         {employee.department?.name ? ` · ${employee.department.name}` : ''}
       </Intro>
 
+      {dialogLoading ? <Loader label="Loading attendance" /> : null}
+
+      {dialogLoading ? null : (
+      <>
       <AttendanceMarkForm
         key={`${employee.id}-${date}-${mark?.updatedAt ?? 'empty'}-${mark?.status ?? ''}-${statuses.length}`}
         employeeId={employee.id}
@@ -290,7 +299,6 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
         canManage={canManage}
         marked={Boolean(mark)}
         comments={mark ? (commentsQuery.data ?? []) : []}
-        loading={Boolean(mark) && commentsQuery.isPending}
         error={commentsQuery.isError ? commentsQuery.error.message : ''}
         onChanged={refresh}
       />
@@ -327,7 +335,7 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
           ) : null}
         </RangeFilters>
         {rangeError ? <ErrorText>{rangeError}</ErrorText> : null}
-        {historyQuery.isLoading ? <Loader label="Loading attendance" compact /> : null}
+        {historyLoading ? <Loader label="Loading attendance" /> : null}
         {historyQuery.isError ? <ErrorText>{historyQuery.error.message || 'Could not load attendance'}</ErrorText> : null}
         {historyQuery.data ? <AttendanceHistory history={historyQuery.data} statuses={statuses} /> : null}
       </Section>
@@ -336,12 +344,13 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
         <EmployeeExceptionsSection
           employeeId={employee.id}
           items={exceptionsQuery.data ?? []}
-          loading={exceptionsQuery.isPending}
           error={exceptionsQuery.error}
           canManage={canManageEmployees}
           onChanged={refreshExceptions}
         />
       ) : null}
+      </>
+      )}
     </Stack>
   )
 }
@@ -404,14 +413,7 @@ export function AttendanceMarkForm({ employeeId, date, mark, statuses, canManage
     queryFn: () => listEmployeeExceptions(employeeId),
   })
 
-  if (exceptionsQuery.isPending) {
-    return (
-      <Section>
-        <h3 style={{ fontSize: '16px' }}>Marked attendance</h3>
-        <Loader label="Loading attendance rules" compact />
-      </Section>
-    )
-  }
+  if (exceptionsQuery.isPending) return null
 
   return (
     <MarkFormFields
@@ -611,7 +613,7 @@ function MarkFormFields({ employeeId, date, mark, statuses, canManage, exception
   )
 }
 
-function CommentList({ employeeId, date, canManage, marked, comments, loading, error, onChanged }) {
+function CommentList({ employeeId, date, canManage, marked, comments, error, onChanged }) {
   const dispatch = useDispatchDialog()
   const [body, setBody] = useState('')
   const [editingId, setEditingId] = useState(null)
@@ -680,7 +682,6 @@ function CommentList({ employeeId, date, canManage, marked, comments, loading, e
     <Section>
       <h3>Comments</h3>
       {!marked ? <Status>Mark this day before adding a comment.</Status> : null}
-      {loading ? <Loader label="Loading comments" compact /> : null}
       {error ? <ErrorText>{error}</ErrorText> : null}
       {formError ? <ErrorText>{formError}</ErrorText> : null}
       {comments.length ? (
