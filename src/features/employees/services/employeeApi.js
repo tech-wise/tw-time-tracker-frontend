@@ -26,9 +26,9 @@ function withQuery(path, params) {
   return query ? `${path}?${query}` : path
 }
 
-export async function listEmployees({ page, pageSize, departmentId, departmentIds, employmentStatus, search } = {}) {
+export async function listEmployees({ page, pageSize, departmentId, departmentIds, employmentStatus, search, sortBy, sortDir } = {}) {
   const { data } = await apiClient(
-    withQuery(endpoints.employees, { page, pageSize, departmentId, departmentIds, employmentStatus, search }),
+    withQuery(endpoints.employees, { page, pageSize, departmentId, departmentIds, employmentStatus, search, sortBy, sortDir }),
   )
   return data ?? { items: [], page, pageSize, total: 0 }
 }

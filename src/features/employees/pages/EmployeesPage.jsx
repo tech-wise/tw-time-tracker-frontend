@@ -1,7 +1,8 @@
 import { styled } from '@mui/material/styles'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '../../../components/common/Button'
+import Loader from '../../../components/common/Loader'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Icon from '../../../components/common/Icon'
 import { PanelSearch } from '../../../components/common/Input'
@@ -9,7 +10,7 @@ import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import Select from '../../../components/common/Select'
-import DataTable from '../../../components/data-display/DataTable'
+import DataTable, { useTableSort } from '../../../components/data-display/DataTable'
 import ListPanel, { ListTopBar } from '../../../components/data-display/ListPanel'
 import StatCard from '../../../components/data-display/StatCard'
 import useDebouncedValue from '../../../hooks/useDebouncedValue'
@@ -61,12 +62,6 @@ const Filters = styled('div')({
   '@media (max-width: 560px)': {
     '& > *': { flex: '1 1 100%', minWidth: 0 },
   },
-})
-
-const Status = styled('p')({
-  margin: 0,
-  color: tokens.textSecondary,
-  fontSize: 13,
 })
 
 const FormError = styled('p')({
@@ -122,13 +117,10 @@ export default function EmployeesPage() {
   const [departmentIds, setDepartmentIds] = useState([])
   const [employmentStatus, setEmploymentStatus] = useState('')
   const [page, setPage] = useState(1)
+  const { sortKey, sortDirection, onSortChange } = useTableSort({ defaultKey: 'employeeId', defaultDirection: 'asc' })
   const [editing, setEditing] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
   const [formError, setFormError] = useState('')
-
-  useEffect(() => {
-    setPage(1)
-  }, [search])
 
   const filters = {
     departmentIds: departmentIds.length > 0 ? departmentIds : undefined,
@@ -136,6 +128,8 @@ export default function EmployeesPage() {
     search,
     page,
     pageSize: PAGE_SIZE,
+    sortBy: sortKey,
+    sortDir: sortDirection,
   }
   const employeesQuery = useQuery({
     queryKey: queryKeys.employees(filters),
@@ -283,16 +277,32 @@ export default function EmployeesPage() {
             <PanelSearch
               id="employee-search"
               value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
+              onChange={(event) => {
+                setSearchInput(event.target.value)
+                setPage(1)
+              }}
               placeholder="Name or employee ID"
             />
             <RefreshButton onClick={() => employeesQuery.refetch()} fetching={employeesQuery.isFetching} />
           </ToolbarActions>
         }
       >
-        {employeesQuery.isPending ? <Status>Loading employees.</Status> : null}
+        {employeesQuery.isPending ? <Loader label="Loading employees" /> : null}
         {employeesQuery.isSuccess ? (
-          <DataTable columns={columns} rows={rows} getRowKey={(employee) => employee.id} onRowClick={(employee) => setSelectedId(employee.id)} emptyLabel="No employees match." minWidth="860px" />
+          <DataTable
+            columns={columns}
+            rows={rows}
+            getRowKey={(employee) => employee.id}
+            onRowClick={(employee) => setSelectedId(employee.id)}
+            emptyLabel="No employees match."
+            minWidth="860px"
+            sortKey={sortKey}
+            sortDirection={sortDirection}
+            onSortChange={(key, direction) => {
+              onSortChange(key, direction)
+              setPage(1)
+            }}
+          />
         ) : null}
         {employeesQuery.isSuccess && total > PAGE_SIZE ? (
           <Pager>
@@ -325,7 +335,7 @@ export default function EmployeesPage() {
       </Modal>
 
       <Modal open={Boolean(selectedId)} title="Employee" onClose={() => setSelectedId(null)}>
-        {selectedQuery.isPending ? <Status>Loading employee.</Status> : null}
+        {selectedQuery.isPending ? <Loader label="Loading employee" /> : null}
         {selectedQuery.isError ? <FormError>{selectedQuery.error.message || 'Could not load the employee'}</FormError> : null}
         {selectedQuery.data ? (
           <EmployeeDetail

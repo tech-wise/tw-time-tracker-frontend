@@ -1,7 +1,8 @@
-import { keyframes, styled } from '@mui/material/styles'
+import { styled } from '@mui/material/styles'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Input from '../../../components/common/Input'
+import Loader from '../../../components/common/Loader'
 import Modal from '../../../components/common/Modal'
 import Select from '../../../components/common/Select'
 import StatCard from '../../../components/data-display/StatCard'
@@ -120,11 +121,6 @@ const FilterBlock = styled('div')({
     '& > *': { flex: '1 1 130px', width: 'auto', minWidth: 130 },
     '& > *:first-of-type': { flex: '1 1 100%', width: '100%', minWidth: 0 },
   },
-})
-
-const shimmer = keyframes({
-  '0%': { backgroundPosition: '100% 0' },
-  '100%': { backgroundPosition: '-100% 0' },
 })
 
 const OverviewGrid = styled('div')({
@@ -279,29 +275,6 @@ const SectionBody = styled('div', {
   transition: 'opacity 160ms ease',
   opacity: dimmed ? 0.55 : 1,
   pointerEvents: dimmed ? 'none' : 'auto',
-}))
-
-const SkeletonCard = styled('div')({
-  minHeight: 72,
-  padding: '12px 14px',
-  background: tokens.surface,
-  border: `1px solid ${tokens.border}`,
-  borderRadius: 12,
-  boxShadow: tokens.shadowSm,
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 8,
-})
-
-const SkeletonBar = styled('div', {
-  shouldForwardProp: (prop) => prop !== 'width' && prop !== 'height',
-})(({ width = '40%', height = 12 }) => ({
-  width,
-  height,
-  borderRadius: 8,
-  background: `linear-gradient(90deg, ${tokens.line} 0%, ${tokens.surfaceMuted} 45%, ${tokens.line} 100%)`,
-  backgroundSize: '200% 100%',
-  animation: `${shimmer} 1.2s ease-in-out infinite`,
 }))
 
 const InsightCard = styled('button')({
@@ -473,6 +446,7 @@ export default function DashboardPage() {
       {
         key: 'name',
         header: 'Employee',
+        sortValue: (row) => employeeName(row),
         render: (row) => (
           <span>
             <Name>{employeeName(row)}</Name>
@@ -486,7 +460,7 @@ export default function DashboardPage() {
         render: (row) => (row.date ? formatIsoDate(row.date) : '—'),
       },
       { key: 'designation', header: 'Designation', render: (row) => row.designation || '—' },
-      { key: 'department', header: 'Department', render: (row) => row.departmentName || '—' },
+      { key: 'department', header: 'Department', sortValue: (row) => row.departmentName || '', render: (row) => row.departmentName || '—' },
       { key: 'detail', header: 'Status', render: (row) => row.detail || '—' },
     ]
     if (cardDialog?.card === 'total') {
@@ -500,6 +474,7 @@ export default function DashboardPage() {
       {
         key: 'name',
         header: 'Employee',
+        sortValue: (row) => employeeName(row),
         render: (row) => (
           <span>
             <Name>{employeeName(row)}</Name>
@@ -508,8 +483,8 @@ export default function DashboardPage() {
         ),
       },
       { key: 'designation', header: 'Designation', render: (row) => row.designation || '—' },
-      { key: 'department', header: 'Department', render: (row) => row.departmentName || '—' },
-      { key: 'value', header: 'Usual', render: (row) => row.valueLabel || '—' },
+      { key: 'department', header: 'Department', sortValue: (row) => row.departmentName || '', render: (row) => row.departmentName || '—' },
+      { key: 'value', header: 'Usual', sortValue: (row) => row.valueMinutes, render: (row) => row.valueLabel || '—' },
     ],
     [],
   )
@@ -559,26 +534,7 @@ export default function DashboardPage() {
         {!cardReady ? <Status>Choose a from and to date.</Status> : null}
         {summaryQuery.isError ? <FormError>{summaryQuery.error.message || 'Could not load attendance summary'}</FormError> : null}
 
-        {summaryLoading ? (
-          <OverviewGrid aria-busy="true">
-            {Array.from({ length: 3 }, (_, index) => (
-              <GridCell key={`kpi-skel-${index}`} span={2}>
-                <SkeletonCard>
-                  <SkeletonBar width="42%" height={10} />
-                  <SkeletonBar width="28%" height={20} />
-                </SkeletonCard>
-              </GridCell>
-            ))}
-            {Array.from({ length: 6 }, (_, index) => (
-              <GridCell key={`card-skel-${index}`} span={1}>
-                <SkeletonCard>
-                  <SkeletonBar width="50%" height={10} />
-                  <SkeletonBar width="30%" height={18} />
-                </SkeletonCard>
-              </GridCell>
-            ))}
-          </OverviewGrid>
-        ) : null}
+        {summaryLoading ? <Loader label="Loading attendance summary" /> : null}
 
         {summaryQuery.data ? (
           <SectionBody dimmed={summaryRefreshing} aria-busy={summaryRefreshing || undefined}>
@@ -739,17 +695,7 @@ export default function DashboardPage() {
         {!insightReady ? <Status>Choose a from and to date.</Status> : null}
         {insightsQuery.isError ? <FormError>{insightsQuery.error.message || 'Could not load insights'}</FormError> : null}
 
-        {insightsLoading ? (
-          <InsightGrid aria-busy="true" aria-label="Loading insights">
-            {Array.from({ length: 3 }, (_, index) => (
-              <SkeletonCard key={index}>
-                <SkeletonBar width="48%" height={10} />
-                <SkeletonBar width="34%" height={22} />
-                <SkeletonBar width="100%" height={48} />
-              </SkeletonCard>
-            ))}
-          </InsightGrid>
-        ) : null}
+        {insightsLoading ? <Loader label="Loading insights" /> : null}
 
         {insightsQuery.data ? (
           <SectionBody dimmed={insightsRefreshing} aria-busy={insightsRefreshing || undefined}>
@@ -789,7 +735,7 @@ export default function DashboardPage() {
         title={cardDialog ? `${cardDialog.label}` : 'Attendance'}
         onClose={() => setCardDialog(null)}
       >
-        {cardEmployeesQuery.isPending && !cardEmployeesQuery.data ? <Status>Loading marks.</Status> : null}
+        {cardEmployeesQuery.isPending && !cardEmployeesQuery.data ? <Loader label="Loading marks" /> : null}
         {cardEmployeesQuery.isError ? (
           <FormError>{cardEmployeesQuery.error.message || 'Could not load marks'}</FormError>
         ) : null}
@@ -810,7 +756,7 @@ export default function DashboardPage() {
         title={insightDialog ? insightDialog.label : 'Employees'}
         onClose={() => setInsightDialog(null)}
       >
-        {insightEmployeesQuery.isPending && !insightEmployeesQuery.data ? <Status>Loading employees.</Status> : null}
+        {insightEmployeesQuery.isPending && !insightEmployeesQuery.data ? <Loader label="Loading employees" /> : null}
         {insightEmployeesQuery.isError ? (
           <FormError>{insightEmployeesQuery.error.message || 'Could not load employees'}</FormError>
         ) : null}

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Button from '../../../components/common/Button'
+import Loader from '../../../components/common/Loader'
 import Input from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import RefreshButton from '../../../components/common/RefreshButton'
@@ -35,12 +36,6 @@ const Page = styled('section')({
   display: 'flex',
   flexDirection: 'column',
   gap: 14,
-})
-
-const Status = styled('p')({
-  margin: 0,
-  color: tokens.textSecondary,
-  fontSize: 13,
 })
 
 const FormError = styled('p')({
@@ -216,14 +211,14 @@ export default function RolesPage() {
         title={title}
         actions={<RefreshButton onClick={() => rolesQuery.refetch()} fetching={rolesQuery.isFetching} />}
       >
-        {rolesQuery.isPending ? <Status>Loading roles.</Status> : null}
+        {rolesQuery.isPending ? <Loader label="Loading roles" /> : null}
         {rolesQuery.isSuccess ? (
           <RoleTable roles={roles} onEdit={openEdit} onDelete={(role) => { setDeleteError(''); setRemoving(role) }} canDelete={canManage} showActions={showActions} />
         ) : null}
       </ListPanel>
 
       <Modal open={Boolean(editingId)} title="Edit role" onClose={closeEdit}>
-        {roleQuery.isPending || (canReadPermissions && !permissionsQuery.isFetched) ? <Status>Loading role.</Status> : null}
+        {roleQuery.isPending || (canReadPermissions && !permissionsQuery.isFetched) ? <Loader label="Loading role" /> : null}
         {roleQuery.isError ? <FormError>{roleQuery.error.message || 'Could not load the role'}</FormError> : null}
         {canReadPermissions && permissionsQuery.isError ? (
           <FormError>{permissionsQuery.error.message || 'Could not load permissions'}</FormError>

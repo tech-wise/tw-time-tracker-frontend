@@ -2,6 +2,7 @@ import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
+import Loader from '../../../components/common/Loader'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Modal from '../../../components/common/Modal'
 import RefreshButton from '../../../components/common/RefreshButton'
@@ -34,12 +35,6 @@ const TopBar = styled('div')({
 const YearField = styled('div')({
   width: 160,
   flex: '0 0 auto',
-})
-
-const Status = styled('p')({
-  margin: 0,
-  color: tokens.textSecondary,
-  fontSize: 13,
 })
 
 const FormError = styled('p')({
@@ -179,7 +174,7 @@ export default function HolidaysPage() {
         title={title}
         actions={<RefreshButton onClick={() => holidaysQuery.refetch()} fetching={holidaysQuery.isFetching} />}
       >
-        {holidaysQuery.isPending ? <Status>Loading holidays.</Status> : null}
+        {holidaysQuery.isPending ? <Loader label="Loading holidays" /> : null}
         {holidaysQuery.isSuccess ? (
           <HolidayTable
             holidays={holidays}

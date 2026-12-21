@@ -2,6 +2,7 @@ import { styled } from '@mui/material/styles'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '../../../components/common/Button'
+import Loader from '../../../components/common/Loader'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Input from '../../../components/common/Input'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
@@ -182,7 +183,7 @@ export default function PayrollPage() {
       </Toolbar>
 
       {error ? <FormError>{error}</FormError> : null}
-      {periodsQuery.isPending ? <Status>Loading payroll periods.</Status> : null}
+      {periodsQuery.isPending ? <Loader label="Loading payroll periods" /> : null}
       {periodsQuery.isError ? <FormError>{periodsQuery.error.message || 'Could not load payroll periods'}</FormError> : null}
       {periodsQuery.isSuccess && periods.length === 0 ? <Status>No payroll periods yet.</Status> : null}
       {periods.length ? (
@@ -195,7 +196,7 @@ export default function PayrollPage() {
         </Periods>
       ) : null}
 
-      {periodQuery.isPending && selectedId ? <Status>Loading payslips.</Status> : null}
+      {periodQuery.isPending && selectedId ? <Loader label="Loading payslips" /> : null}
       {periodQuery.isError ? <FormError>{periodQuery.error.message || 'Could not load the period'}</FormError> : null}
       {detail ? (
         <>
@@ -204,12 +205,17 @@ export default function PayrollPage() {
           </Status>
           <DataTable
             columns={[
-              { key: 'employee', header: 'Employee', render: (payslip) => <Name>{payslip.employee.employeeId} · {payslip.employee.firstName} {payslip.employee.lastName}</Name> },
-              { key: 'base', header: 'Base', render: (payslip) => `${payslip.currencyCode} ${payslip.baseAmount}` },
-              { key: 'days', header: 'Payable days', render: (payslip) => `${payslip.payableDays} / ${payslip.workingDays}` },
-              { key: 'extra', header: 'Extra days', render: (payslip) => String(payslip.extraDays ?? 0) },
-              { key: 'unpaid', header: 'Unpaid', render: (payslip) => String(payslip.unpaidDays) },
-              { key: 'net', header: 'Net', render: (payslip) => `${payslip.currencyCode} ${payslip.netAmount}` },
+              {
+                key: 'employee',
+                header: 'Employee',
+                sortValue: (payslip) => `${payslip.employee.employeeId} ${payslip.employee.firstName} ${payslip.employee.lastName}`,
+                render: (payslip) => <Name>{payslip.employee.employeeId} · {payslip.employee.firstName} {payslip.employee.lastName}</Name>,
+              },
+              { key: 'base', header: 'Base', sortValue: (payslip) => Number(payslip.baseAmount), render: (payslip) => `${payslip.currencyCode} ${payslip.baseAmount}` },
+              { key: 'days', header: 'Payable days', sortValue: (payslip) => Number(payslip.payableDays), render: (payslip) => `${payslip.payableDays} / ${payslip.workingDays}` },
+              { key: 'extra', header: 'Extra days', sortValue: (payslip) => Number(payslip.extraDays ?? 0), render: (payslip) => String(payslip.extraDays ?? 0) },
+              { key: 'unpaid', header: 'Unpaid', sortValue: (payslip) => Number(payslip.unpaidDays), render: (payslip) => String(payslip.unpaidDays) },
+              { key: 'net', header: 'Net', sortValue: (payslip) => Number(payslip.netAmount), render: (payslip) => `${payslip.currencyCode} ${payslip.netAmount}` },
             ]}
             rows={payslips}
             getRowKey={(payslip) => payslip.id}

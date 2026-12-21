@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
 import { CommentComposer, CommentItem, CommentThread } from '../../../components/common/CommentThread'
+import Loader from '../../../components/common/Loader'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Input from '../../../components/common/Input'
 import Select from '../../../components/common/Select'
@@ -287,7 +288,7 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
           ) : null}
         </RangeFilters>
         {rangeError ? <ErrorText>{rangeError}</ErrorText> : null}
-        {historyQuery.isLoading ? <Status>Loading attendance.</Status> : null}
+        {historyQuery.isLoading ? <Loader label="Loading attendance" compact /> : null}
         {historyQuery.isError ? <ErrorText>{historyQuery.error.message || 'Could not load attendance'}</ErrorText> : null}
         {historyQuery.data ? <AttendanceHistory history={historyQuery.data} statuses={statuses} /> : null}
       </Section>
@@ -368,7 +369,7 @@ export function AttendanceMarkForm({ employeeId, date, mark, statuses, canManage
     return (
       <Section>
         <h3 style={{ fontSize: '16px' }}>Marked attendance</h3>
-        <Status>Loading attendance rules.</Status>
+        <Loader label="Loading attendance rules" compact />
       </Section>
     )
   }

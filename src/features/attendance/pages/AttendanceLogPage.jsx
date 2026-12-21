@@ -1,13 +1,14 @@
 import { styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
-import { PanelSearch } from '../../../components/common/Input'
+import Loader from '../../../components/common/Loader'
+import Input, { PanelSearch } from '../../../components/common/Input'
 import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import Select from '../../../components/common/Select'
-import DataTable from '../../../components/data-display/DataTable'
+import DataTable, { useTableSort } from '../../../components/data-display/DataTable'
 import ListPanel from '../../../components/data-display/ListPanel'
 import useDebouncedValue from '../../../hooks/useDebouncedValue'
 import { queryKeys } from '../../../services/api/queryKeys'
@@ -51,12 +52,6 @@ const Filters = styled('div')({
   '@media (max-width: 560px)': {
     '& > *': { flex: '1 1 100%', minWidth: 0 },
   },
-})
-
-const Status = styled('p')({
-  margin: 0,
-  color: tokens.textSecondary,
-  fontSize: 13,
 })
 
 const FormError = styled('p')({
@@ -110,13 +105,10 @@ export default function AttendanceLogPage() {
   const [searchInput, setSearchInput] = useState('')
   const search = useDebouncedValue(searchInput.trim(), 300)
   const [page, setPage] = useState(1)
+  const { sortKey, sortDirection, onSortChange } = useTableSort({ defaultKey: 'date', defaultDirection: 'desc' })
   const [selected, setSelected] = useState(null)
 
   const isCustom = duration === 'custom'
-
-  useEffect(() => {
-    setPage(1)
-  }, [search])
 
   const filters = useMemo(
     () => ({
@@ -128,8 +120,10 @@ export default function AttendanceLogPage() {
       search,
       page,
       pageSize: PAGE_SIZE,
+      sortBy: sortKey,
+      sortDir: sortDirection,
     }),
-    [from, to, departmentIds, employeeIds, statuses, search, page],
+    [from, to, departmentIds, employeeIds, statuses, search, page, sortKey, sortDirection],
   )
 
   const statusesQuery = useQuery({
@@ -346,14 +340,17 @@ export default function AttendanceLogPage() {
             <PanelSearch
               id="attendance-log-search"
               value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
+              onChange={(event) => {
+                setSearchInput(event.target.value)
+                setPage(1)
+              }}
               placeholder="Name or employee ID"
             />
             <RefreshButton onClick={() => logQuery.refetch()} fetching={logQuery.isFetching} />
           </ToolbarActions>
         }
       >
-        {logQuery.isPending ? <Status>Loading marked attendance logs.</Status> : null}
+        {logQuery.isPending ? <Loader label="Loading marked attendance logs" /> : null}
         {logQuery.isSuccess ? (
           <DataTable
             columns={columns}
@@ -362,6 +359,12 @@ export default function AttendanceLogPage() {
             onRowClick={(row) => setSelected({ employee: row.employee, date: row.attendance.date })}
             emptyLabel="No attendance records match these filters."
             minWidth="1040px"
+            sortKey={sortKey}
+            sortDirection={sortDirection}
+            onSortChange={(key, direction) => {
+              onSortChange(key, direction)
+              setPage(1)
+            }}
           />
         ) : null}
         {total > PAGE_SIZE ? (

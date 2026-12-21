@@ -220,6 +220,7 @@ const dayColumns = [
   {
     key: 'clocked',
     header: 'Clocked hours',
+    sortValue: (day) => day.clockIn || '',
     render: (day) => <ClockedHours day={day} />,
   },
   { key: 'negative', header: 'Negative hours', render: () => '---' },

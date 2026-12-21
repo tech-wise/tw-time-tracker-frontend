@@ -1,5 +1,8 @@
 import { styled } from '@mui/material/styles'
+import { useMemo, useState } from 'react'
+import Icon from '../../common/Icon'
 import { tokens } from '../../../theme'
+import { isSortableColumn, nextSortDirection, sortRows } from './sort'
 
 const Wrap = styled('div')({
   overflow: 'auto',
@@ -33,6 +36,33 @@ const Table = styled('table', {
   '& tbody tr:last-child td': { borderBottom: 0 },
 }))
 
+const SortButton = styled('button', {
+  shouldForwardProp: (prop) => prop !== 'active',
+})(({ active }) => ({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
+  margin: 0,
+  padding: 0,
+  border: 0,
+  background: 'transparent',
+  color: active ? tokens.brandForeground : 'inherit',
+  font: 'inherit',
+  fontWeight: active ? 650 : 500,
+  cursor: 'pointer',
+  '&:hover': { color: tokens.brandForeground },
+  '&:focus-visible': { outline: `2px solid ${tokens.brand}`, outlineOffset: 2, borderRadius: 4 },
+}))
+
+const SortIcon = styled('span', {
+  shouldForwardProp: (prop) => prop !== 'direction' && prop !== 'active',
+})(({ direction, active }) => ({
+  display: 'inline-flex',
+  color: active ? tokens.brandForeground : tokens.textMuted,
+  opacity: active ? 1 : 0.55,
+  transform: direction === 'asc' ? 'rotate(180deg)' : 'none',
+}))
+
 const Row = styled('tr', {
   shouldForwardProp: (prop) => prop !== 'clickable' && prop !== 'selected',
 })(({ clickable, selected }) => ({
@@ -61,26 +91,72 @@ export default function DataTable({
   emptyLabel = 'Nothing to show.',
   dense = false,
   minWidth,
+  sortKey,
+  sortDirection,
+  onSortChange,
 }) {
+  const controlled = typeof onSortChange === 'function'
+  const [internalKey, setInternalKey] = useState('')
+  const [internalDirection, setInternalDirection] = useState('asc')
+  const activeKey = controlled ? sortKey : internalKey
+  const activeDirection = controlled ? sortDirection : internalDirection
+  const visibleRows = useMemo(
+    () => (controlled ? rows : sortRows(rows, columns, activeKey, activeDirection)),
+    [controlled, rows, columns, activeKey, activeDirection],
+  )
+
+  function handleSort(columnKey) {
+    const nextDirection = nextSortDirection(activeKey, activeDirection, columnKey)
+    if (controlled) {
+      onSortChange(columnKey, nextDirection)
+      return
+    }
+    setInternalKey(columnKey)
+    setInternalDirection(nextDirection)
+  }
+
   return (
     <Wrap>
       <Table dense={dense} minWidth={minWidth}>
         <thead>
           <tr>
-            {columns.map((column) => (
-              <th key={column.key} style={column.width ? { width: column.width } : undefined}>
-                {column.header}
-              </th>
-            ))}
+            {columns.map((column) => {
+              const sortable = isSortableColumn(column)
+              const active = sortable && activeKey === column.key
+              const ariaSort = !sortable ? undefined : active ? (activeDirection === 'desc' ? 'descending' : 'ascending') : 'none'
+              return (
+                <th
+                  key={column.key}
+                  style={column.width ? { width: column.width } : undefined}
+                  aria-sort={ariaSort}
+                >
+                  {sortable ? (
+                    <SortButton
+                      type="button"
+                      active={active}
+                      onClick={() => handleSort(column.key)}
+                      aria-label={`Sort by ${typeof column.header === 'string' ? column.header : column.key}`}
+                    >
+                      {column.header}
+                      <SortIcon active={active} direction={active ? activeDirection : 'desc'}>
+                        <Icon name="chevron-down" size={14} />
+                      </SortIcon>
+                    </SortButton>
+                  ) : (
+                    column.header
+                  )}
+                </th>
+              )
+            })}
           </tr>
         </thead>
         <tbody>
-          {rows.length === 0 ? (
+          {visibleRows.length === 0 ? (
             <tr>
               <Empty colSpan={columns.length}>{emptyLabel}</Empty>
             </tr>
           ) : (
-            rows.map((row) => {
+            visibleRows.map((row) => {
               const key = getRowKey(row)
               const clickable = Boolean(onRowClick)
               return (
