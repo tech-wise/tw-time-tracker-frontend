@@ -83,12 +83,6 @@ const Sent = styled('p')({
   lineHeight: 1.5,
 })
 
-const Note = styled('p')({
-  color: tokens.textMuted,
-  fontSize: 12,
-  lineHeight: 1.5,
-})
-
 export default function OtpForm({ email, otpId, destination }) {
   const {
     digits,
@@ -165,7 +159,6 @@ export default function OtpForm({ email, otpId, destination }) {
 
       {resent ? <Sent>A new code was emailed.</Sent> : null}
 
-      <Note>The code can include letters. A trusted device skips this step next time.</Note>
     </Form>
   )
 }
