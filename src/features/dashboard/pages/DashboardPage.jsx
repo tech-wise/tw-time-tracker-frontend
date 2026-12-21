@@ -473,6 +473,7 @@ export default function DashboardPage() {
       {
         key: 'name',
         header: 'Employee',
+        sortValue: (row) => employeeName(row),
         render: (row) => (
           <span>
             <Name>{employeeName(row)}</Name>
@@ -486,7 +487,7 @@ export default function DashboardPage() {
         render: (row) => (row.date ? formatIsoDate(row.date) : '—'),
       },
       { key: 'designation', header: 'Designation', render: (row) => row.designation || '—' },
-      { key: 'department', header: 'Department', render: (row) => row.departmentName || '—' },
+      { key: 'department', header: 'Department', sortValue: (row) => row.departmentName || '', render: (row) => row.departmentName || '—' },
       { key: 'detail', header: 'Status', render: (row) => row.detail || '—' },
     ]
     if (cardDialog?.card === 'total') {
@@ -500,6 +501,7 @@ export default function DashboardPage() {
       {
         key: 'name',
         header: 'Employee',
+        sortValue: (row) => employeeName(row),
         render: (row) => (
           <span>
             <Name>{employeeName(row)}</Name>
@@ -508,8 +510,8 @@ export default function DashboardPage() {
         ),
       },
       { key: 'designation', header: 'Designation', render: (row) => row.designation || '—' },
-      { key: 'department', header: 'Department', render: (row) => row.departmentName || '—' },
-      { key: 'value', header: 'Usual', render: (row) => row.valueLabel || '—' },
+      { key: 'department', header: 'Department', sortValue: (row) => row.departmentName || '', render: (row) => row.departmentName || '—' },
+      { key: 'value', header: 'Usual', sortValue: (row) => row.valueMinutes, render: (row) => row.valueLabel || '—' },
     ],
     [],
   )

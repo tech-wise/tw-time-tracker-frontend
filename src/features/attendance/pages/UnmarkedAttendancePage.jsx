@@ -7,6 +7,7 @@ import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import Select from '../../../components/common/Select'
+import { useTableSort } from '../../../components/data-display/DataTable'
 import ListPanel from '../../../components/data-display/ListPanel'
 import useDebouncedValue from '../../../hooks/useDebouncedValue'
 import { queryKeys } from '../../../services/api/queryKeys'
@@ -81,6 +82,7 @@ export default function UnmarkedAttendancePage() {
   const [searchInput, setSearchInput] = useState('')
   const search = useDebouncedValue(searchInput.trim(), 300)
   const [page, setPage] = useState(1)
+  const { sortKey, sortDirection, onSortChange } = useTableSort({ defaultKey: 'employeeId', defaultDirection: 'asc' })
   const [selected, setSelected] = useState(null)
 
   const isCustom = duration === 'custom'
@@ -110,8 +112,8 @@ export default function UnmarkedAttendancePage() {
   })
 
   const filters = useMemo(
-    () => ({ from, to, departmentIds, employeeIds, search, page, pageSize: PAGE_SIZE }),
-    [from, to, departmentIds, employeeIds, search, page],
+    () => ({ from, to, departmentIds, employeeIds, search, page, pageSize: PAGE_SIZE, sortBy: sortKey, sortDir: sortDirection }),
+    [from, to, departmentIds, employeeIds, search, page, sortKey, sortDirection],
   )
   const unmarkedQuery = useQuery({
     queryKey: queryKeys.attendanceUnmarked(filters),
@@ -256,6 +258,12 @@ export default function UnmarkedAttendancePage() {
             showDate
             onSelect={setSelected}
             emptyLabel="No Unmarked Attendances in this range."
+            sortKey={sortKey}
+            sortDirection={sortDirection}
+            onSortChange={(key, direction) => {
+              onSortChange(key, direction)
+              setPage(1)
+            }}
           />
         ) : null}
         {total > PAGE_SIZE ? (

@@ -38,16 +38,16 @@ export async function listDailyAttendance({ date, departmentIds, employeeIds, st
   return data ?? { date: date ?? '', items: [], page, pageSize, total: 0 }
 }
 
-export async function listUnmarkedAttendance({ from, to, departmentIds, employeeIds, search, page, pageSize } = {}) {
+export async function listUnmarkedAttendance({ from, to, departmentIds, employeeIds, search, page, pageSize, sortBy, sortDir } = {}) {
   const { data } = await apiClient(
-    withQuery(endpoints.attendanceUnmarked, { from, to, departmentIds, employeeIds, search, page, pageSize }),
+    withQuery(endpoints.attendanceUnmarked, { from, to, departmentIds, employeeIds, search, page, pageSize, sortBy, sortDir }),
   )
   return data ?? { from: from ?? '', to: to ?? '', items: [], page, pageSize, total: 0 }
 }
 
-export async function listAttendanceLog({ from, to, departmentIds, employeeIds, statuses, search, page, pageSize } = {}) {
+export async function listAttendanceLog({ from, to, departmentIds, employeeIds, statuses, search, page, pageSize, sortBy, sortDir } = {}) {
   const { data } = await apiClient(
-    withQuery(endpoints.attendanceLog, { from, to, departmentIds, employeeIds, statuses, search, page, pageSize }),
+    withQuery(endpoints.attendanceLog, { from, to, departmentIds, employeeIds, statuses, search, page, pageSize, sortBy, sortDir }),
   )
   return data ?? { from: from ?? '', to: to ?? '', items: [], page, pageSize, total: 0 }
 }

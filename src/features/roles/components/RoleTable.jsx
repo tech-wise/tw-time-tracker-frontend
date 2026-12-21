@@ -94,6 +94,7 @@ export default function RoleTable({ roles, onEdit, onDelete, canDelete = false, 
       key: 'updatedAt',
       header: 'Updated',
       width: '140px',
+      sortValue: (role) => role.updatedAt,
       render: (role) => formatWhen(role.updatedAt),
     },
   ]

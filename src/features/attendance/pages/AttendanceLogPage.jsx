@@ -7,7 +7,7 @@ import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import Select from '../../../components/common/Select'
-import DataTable from '../../../components/data-display/DataTable'
+import DataTable, { useTableSort } from '../../../components/data-display/DataTable'
 import ListPanel from '../../../components/data-display/ListPanel'
 import useDebouncedValue from '../../../hooks/useDebouncedValue'
 import { queryKeys } from '../../../services/api/queryKeys'
@@ -110,6 +110,7 @@ export default function AttendanceLogPage() {
   const [searchInput, setSearchInput] = useState('')
   const search = useDebouncedValue(searchInput.trim(), 300)
   const [page, setPage] = useState(1)
+  const { sortKey, sortDirection, onSortChange } = useTableSort({ defaultKey: 'date', defaultDirection: 'desc' })
   const [selected, setSelected] = useState(null)
 
   const isCustom = duration === 'custom'
@@ -128,8 +129,10 @@ export default function AttendanceLogPage() {
       search,
       page,
       pageSize: PAGE_SIZE,
+      sortBy: sortKey,
+      sortDir: sortDirection,
     }),
-    [from, to, departmentIds, employeeIds, statuses, search, page],
+    [from, to, departmentIds, employeeIds, statuses, search, page, sortKey, sortDirection],
   )
 
   const statusesQuery = useQuery({
@@ -362,6 +365,12 @@ export default function AttendanceLogPage() {
             onRowClick={(row) => setSelected({ employee: row.employee, date: row.attendance.date })}
             emptyLabel="No attendance records match these filters."
             minWidth="1040px"
+            sortKey={sortKey}
+            sortDirection={sortDirection}
+            onSortChange={(key, direction) => {
+              onSortChange(key, direction)
+              setPage(1)
+            }}
           />
         ) : null}
         {total > PAGE_SIZE ? (

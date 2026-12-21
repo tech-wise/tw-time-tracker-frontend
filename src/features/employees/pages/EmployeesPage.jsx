@@ -9,7 +9,7 @@ import Modal from '../../../components/common/Modal'
 import MultiSelect from '../../../components/common/MultiSelect'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import Select from '../../../components/common/Select'
-import DataTable from '../../../components/data-display/DataTable'
+import DataTable, { useTableSort } from '../../../components/data-display/DataTable'
 import ListPanel, { ListTopBar } from '../../../components/data-display/ListPanel'
 import StatCard from '../../../components/data-display/StatCard'
 import useDebouncedValue from '../../../hooks/useDebouncedValue'
@@ -122,6 +122,7 @@ export default function EmployeesPage() {
   const [departmentIds, setDepartmentIds] = useState([])
   const [employmentStatus, setEmploymentStatus] = useState('')
   const [page, setPage] = useState(1)
+  const { sortKey, sortDirection, onSortChange } = useTableSort({ defaultKey: 'employeeId', defaultDirection: 'asc' })
   const [editing, setEditing] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
   const [formError, setFormError] = useState('')
@@ -136,6 +137,8 @@ export default function EmployeesPage() {
     search,
     page,
     pageSize: PAGE_SIZE,
+    sortBy: sortKey,
+    sortDir: sortDirection,
   }
   const employeesQuery = useQuery({
     queryKey: queryKeys.employees(filters),
@@ -292,7 +295,20 @@ export default function EmployeesPage() {
       >
         {employeesQuery.isPending ? <Status>Loading employees.</Status> : null}
         {employeesQuery.isSuccess ? (
-          <DataTable columns={columns} rows={rows} getRowKey={(employee) => employee.id} onRowClick={(employee) => setSelectedId(employee.id)} emptyLabel="No employees match." minWidth="860px" />
+          <DataTable
+            columns={columns}
+            rows={rows}
+            getRowKey={(employee) => employee.id}
+            onRowClick={(employee) => setSelectedId(employee.id)}
+            emptyLabel="No employees match."
+            minWidth="860px"
+            sortKey={sortKey}
+            sortDirection={sortDirection}
+            onSortChange={(key, direction) => {
+              onSortChange(key, direction)
+              setPage(1)
+            }}
+          />
         ) : null}
         {employeesQuery.isSuccess && total > PAGE_SIZE ? (
           <Pager>

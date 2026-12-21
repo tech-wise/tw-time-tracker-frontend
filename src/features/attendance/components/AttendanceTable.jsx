@@ -23,7 +23,15 @@ const Pill = styled('span', {
   whiteSpace: 'nowrap',
 }))
 
-export default function AttendanceTable({ rows, onSelect, showDate = false, emptyLabel = 'No employees match this day.' }) {
+export default function AttendanceTable({
+  rows,
+  onSelect,
+  showDate = false,
+  emptyLabel = 'No employees match this day.',
+  sortKey,
+  sortDirection,
+  onSortChange,
+}) {
   const columns = [
     ...(showDate
       ? [
@@ -95,6 +103,9 @@ export default function AttendanceTable({ rows, onSelect, showDate = false, empt
       onRowClick={onSelect}
       emptyLabel={emptyLabel}
       minWidth="980px"
+      sortKey={sortKey}
+      sortDirection={sortDirection}
+      onSortChange={onSortChange}
     />
   )
 }

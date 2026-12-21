@@ -204,12 +204,17 @@ export default function PayrollPage() {
           </Status>
           <DataTable
             columns={[
-              { key: 'employee', header: 'Employee', render: (payslip) => <Name>{payslip.employee.employeeId} · {payslip.employee.firstName} {payslip.employee.lastName}</Name> },
-              { key: 'base', header: 'Base', render: (payslip) => `${payslip.currencyCode} ${payslip.baseAmount}` },
-              { key: 'days', header: 'Payable days', render: (payslip) => `${payslip.payableDays} / ${payslip.workingDays}` },
-              { key: 'extra', header: 'Extra days', render: (payslip) => String(payslip.extraDays ?? 0) },
-              { key: 'unpaid', header: 'Unpaid', render: (payslip) => String(payslip.unpaidDays) },
-              { key: 'net', header: 'Net', render: (payslip) => `${payslip.currencyCode} ${payslip.netAmount}` },
+              {
+                key: 'employee',
+                header: 'Employee',
+                sortValue: (payslip) => `${payslip.employee.employeeId} ${payslip.employee.firstName} ${payslip.employee.lastName}`,
+                render: (payslip) => <Name>{payslip.employee.employeeId} · {payslip.employee.firstName} {payslip.employee.lastName}</Name>,
+              },
+              { key: 'base', header: 'Base', sortValue: (payslip) => Number(payslip.baseAmount), render: (payslip) => `${payslip.currencyCode} ${payslip.baseAmount}` },
+              { key: 'days', header: 'Payable days', sortValue: (payslip) => Number(payslip.payableDays), render: (payslip) => `${payslip.payableDays} / ${payslip.workingDays}` },
+              { key: 'extra', header: 'Extra days', sortValue: (payslip) => Number(payslip.extraDays ?? 0), render: (payslip) => String(payslip.extraDays ?? 0) },
+              { key: 'unpaid', header: 'Unpaid', sortValue: (payslip) => Number(payslip.unpaidDays), render: (payslip) => String(payslip.unpaidDays) },
+              { key: 'net', header: 'Net', sortValue: (payslip) => Number(payslip.netAmount), render: (payslip) => `${payslip.currencyCode} ${payslip.netAmount}` },
             ]}
             rows={payslips}
             getRowKey={(payslip) => payslip.id}

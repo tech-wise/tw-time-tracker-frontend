@@ -157,7 +157,7 @@ const columns = [
     header: 'Status',
     render: (employee) => <Status tone={employee.status}>{statusLabels[employee.status]}</Status>,
   },
-  { key: 'hours', header: 'Hours this week', render: (employee) => employee.hoursWorked },
+  { key: 'hours', header: 'Hours this week', sortValue: (employee) => employee.hoursWorked, render: (employee) => employee.hoursWorked },
 ]
 
 export default function EmployeeDirectory({

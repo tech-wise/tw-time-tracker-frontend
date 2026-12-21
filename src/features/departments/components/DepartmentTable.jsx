@@ -76,6 +76,7 @@ export default function DepartmentTable({
       key: 'updatedAt',
       header: 'Updated',
       width: '160px',
+      sortValue: (department) => department.updatedAt,
       render: (department) => formatWhen(department.updatedAt),
     },
   ]

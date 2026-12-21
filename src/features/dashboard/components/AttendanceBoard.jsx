@@ -206,6 +206,7 @@ export default function AttendanceBoard() {
       {
         key: 'name',
         header: 'Name',
+        sortValue: (row) => employeeName(row),
         render: (row) => (
           <Person>
             <Avatar tone={toneFor(row.id)}>{initials(row)}</Avatar>
@@ -223,6 +224,7 @@ export default function AttendanceBoard() {
       {
         key: 'department',
         header: 'Department',
+        sortValue: (row) => row.departmentName || '',
         render: (row) => row.departmentName || '—',
       },
       {
