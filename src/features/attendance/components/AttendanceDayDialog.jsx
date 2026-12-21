@@ -204,7 +204,7 @@ function inclusiveDays(from, to) {
   return Math.round((end - start) / 86400000) + 1
 }
 
-export default function AttendanceDayDialog({ employee, date, statuses, canManage, onClose }) {
+export default function AttendanceDayDialog({ employee, date, statuses, canManage, onClose, showExceptions = true }) {
   const { user } = useAuth()
   const canManageEmployees = hasPermission(user, 'employees.manage')
   const dispatch = useDispatchDialog()
@@ -225,6 +225,7 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
   const exceptionsQuery = useQuery({
     queryKey: queryKeys.employeeExceptions(employee.id),
     queryFn: () => listEmployeeExceptions(employee.id),
+    enabled: showExceptions,
   })
   const historyQuery = useQuery({
     queryKey: queryKeys.employeeAttendance(employee.id, { from, to }),
@@ -267,15 +268,6 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
         {employee.designation ? ` · ${employee.designation}` : ''}
         {employee.department?.name ? ` · ${employee.department.name}` : ''}
       </Intro>
-
-      <EmployeeExceptionsSection
-        employeeId={employee.id}
-        items={exceptionsQuery.data ?? []}
-        loading={exceptionsQuery.isPending}
-        error={exceptionsQuery.error}
-        canManage={canManageEmployees}
-        onChanged={refreshExceptions}
-      />
 
       <AttendanceMarkForm
         key={`${employee.id}-${date}-${mark?.updatedAt ?? 'empty'}-${mark?.status ?? ''}-${statuses.length}`}
@@ -338,6 +330,17 @@ export default function AttendanceDayDialog({ employee, date, statuses, canManag
         {historyQuery.isError ? <ErrorText>{historyQuery.error.message || 'Could not load attendance'}</ErrorText> : null}
         {historyQuery.data ? <AttendanceHistory history={historyQuery.data} statuses={statuses} /> : null}
       </Section>
+
+      {showExceptions ? (
+        <EmployeeExceptionsSection
+          employeeId={employee.id}
+          items={exceptionsQuery.data ?? []}
+          loading={exceptionsQuery.isPending}
+          error={exceptionsQuery.error}
+          canManage={canManageEmployees}
+          onChanged={refreshExceptions}
+        />
+      ) : null}
     </Stack>
   )
 }

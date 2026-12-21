@@ -75,7 +75,8 @@ const PageHeader = styled('div')({
   gap: 16,
   flexWrap: 'wrap',
   width: '100%',
-  marginBottom: 12,
+  marginTop: 12,
+  marginBottom: 20,
   '& h1': {
     margin: 0,
     fontSize: 26,

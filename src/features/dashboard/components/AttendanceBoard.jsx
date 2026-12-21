@@ -321,6 +321,7 @@ export default function AttendanceBoard() {
             date={today}
             statuses={statusesQuery.data ?? []}
             canManage={canManage}
+            showExceptions={false}
             onClose={() => setSelected(null)}
           />
         ) : null}
