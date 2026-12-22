@@ -7,13 +7,14 @@ import Input from '../../../components/common/Input'
 import Select from '../../../components/common/Select'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
+import { todayInZone } from '../../attendance/format'
 import { startingStatuses, statusLabel } from '../labels'
 import { getNextEmployeeId } from '../services/employeeApi'
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024
 const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
-function validate(values, { creating, file }) {
+function validate(values, { creating, file, today }) {
   const errors = {}
   if (creating) {
     const employeeId = values.employeeId.trim().toUpperCase()
@@ -28,6 +29,7 @@ function validate(values, { creating, file }) {
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) errors.email = 'Enter a valid email'
   if (!values.departmentId) errors.departmentId = 'Department is required'
   if (!values.joiningDate) errors.joiningDate = 'Joining date is required'
+  else if (values.joiningDate > today) errors.joiningDate = 'Joining date cannot be in the future'
   if (values.phoneNumber.trim() && !/^\+?[0-9]{7,15}$/.test(values.phoneNumber.trim())) {
     errors.phoneNumber = 'Use 7 to 15 digits, with an optional leading +'
   }
@@ -113,6 +115,7 @@ const Actions = styled('div')({
 
 export default function EmployeeForm({ employee, departments, departmentsReady = true, submitting, serverError, onSubmit, onCancel }) {
   const creating = !employee
+  const today = todayInZone()
   const [values, setValues] = useState({
     employeeId: employee?.employeeId ?? '',
     firstName: employee?.firstName ?? '',
@@ -154,7 +157,7 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
 
   function handleSubmit(event) {
     event.preventDefault()
-    const nextErrors = validate(values, { creating, file })
+    const nextErrors = validate(values, { creating, file, today })
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
     onSubmit(values, file)
@@ -165,6 +168,32 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
       {creating ? null : <p>The employee ID stays the same. Change employment status from the employee record.</p>}
       {creating && departmentsReady && departments.length === 0 ? <FormError>Departments are unavailable for this account, so a new employee cannot be saved yet.</FormError> : null}
       {serverError ? <FormError>{serverError}</FormError> : null}
+      <Grid>
+        <Input
+          id="employee-id"
+          name="employeeId"
+          label="Employee ID"
+          value={values.employeeId}
+          onChange={change}
+          error={errors.employeeId}
+          disabled={!creating}
+          autoComplete="off"
+          maxLength={20}
+        />
+        <Input
+          id="employee-joining"
+          name="joiningDate"
+          label="Joining date"
+          type="date"
+          value={values.joiningDate}
+          onChange={change}
+          error={errors.joiningDate}
+          max={today}
+        />
+        <Input id="employee-first" name="firstName" label="First name" value={values.firstName} onChange={change} error={errors.firstName} maxLength={100} autoComplete="off" />
+        <Input id="employee-last" name="lastName" label="Last name" value={values.lastName} onChange={change} error={errors.lastName} maxLength={100} autoComplete="off" />
+      </Grid>
+      <Input id="employee-email" name="email" label="Email" type="email" value={values.email} onChange={change} error={errors.email} maxLength={254} autoComplete="off" />
       <Select
         id="employee-department"
         label="Department"
