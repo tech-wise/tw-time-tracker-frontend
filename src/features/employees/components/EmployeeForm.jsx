@@ -165,7 +165,6 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
 
   return (
     <Form onSubmit={handleSubmit} noValidate>
-      {creating ? null : <p>The employee ID stays the same. Change employment status from the employee record.</p>}
       {creating && departmentsReady && departments.length === 0 ? <FormError>Departments are unavailable for this account, so a new employee cannot be saved yet.</FormError> : null}
       {serverError ? <FormError>{serverError}</FormError> : null}
       <Grid>
