@@ -66,7 +66,7 @@ export default function LoginForm() {
         name="password"
         type={showPassword ? 'text' : 'password'}
         label="Password"
-        placeholder="Pasword"
+        placeholder="Password"
         autoComplete="current-password"
         value={values.password}
         onChange={handleChange}
