@@ -5,12 +5,13 @@ import FilePicker from '../../../components/common/FilePicker'
 import Input from '../../../components/common/Input'
 import Select from '../../../components/common/Select'
 import { tokens } from '../../../theme'
+import { todayInZone } from '../../attendance/format'
 import { startingStatuses, statusLabel } from '../labels'
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024
 const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
-function validate(values, { creating, file }) {
+function validate(values, { creating, file, today }) {
   const errors = {}
   if (creating) {
     const employeeId = values.employeeId.trim().toUpperCase()
@@ -25,6 +26,7 @@ function validate(values, { creating, file }) {
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) errors.email = 'Enter a valid email'
   if (!values.departmentId) errors.departmentId = 'Department is required'
   if (!values.joiningDate) errors.joiningDate = 'Joining date is required'
+  else if (values.joiningDate > today) errors.joiningDate = 'Joining date cannot be in the future'
   if (values.phoneNumber.trim() && !/^\+?[0-9]{7,15}$/.test(values.phoneNumber.trim())) {
     errors.phoneNumber = 'Use 7 to 15 digits, with an optional leading +'
   }
@@ -110,6 +112,7 @@ const Actions = styled('div')({
 
 export default function EmployeeForm({ employee, departments, departmentsReady = true, submitting, serverError, onSubmit, onCancel }) {
   const creating = !employee
+  const today = todayInZone()
   const [values, setValues] = useState({
     employeeId: employee?.employeeId ?? '',
     firstName: employee?.firstName ?? '',
@@ -137,7 +140,7 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
 
   function handleSubmit(event) {
     event.preventDefault()
-    const nextErrors = validate(values, { creating, file })
+    const nextErrors = validate(values, { creating, file, today })
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
     onSubmit(values, file)
@@ -172,6 +175,7 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
           value={values.joiningDate}
           onChange={change}
           error={errors.joiningDate}
+          max={today}
         />
         <Input id="employee-first" name="firstName" label="First name" value={values.firstName} onChange={change} error={errors.firstName} maxLength={100} autoComplete="off" />
         <Input id="employee-last" name="lastName" label="Last name" value={values.lastName} onChange={change} error={errors.lastName} maxLength={100} autoComplete="off" />
