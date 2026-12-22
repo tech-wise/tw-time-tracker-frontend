@@ -42,9 +42,10 @@ const Page = styled('section')({
 
 const Stats = styled('section')({
   display: 'grid',
-  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+  gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
   gap: 14,
-  '@media (max-width: 1100px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+  '@media (max-width: 1100px)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
+  '@media (max-width: 800px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
   '@media (max-width: 640px)': { gridTemplateColumns: '1fr' },
 })
 
@@ -146,6 +147,7 @@ export default function EmployeesPage() {
   })
   const totalCount = useEmployeeTotal({}, true)
   const permanentCount = useEmployeeTotal({ employmentStatus: 'PERMANENT' }, true)
+  const contractCount = useEmployeeTotal({ employmentStatus: 'CONTRACT' }, true)
   const probationCount = useEmployeeTotal({ employmentStatus: 'PROBATION' }, true)
   const resignedCount = useEmployeeTotal({ employmentStatus: 'RESIGNED' }, true)
   const terminatedCount = useEmployeeTotal({ employmentStatus: 'TERMINATED' }, true)
@@ -220,6 +222,7 @@ export default function EmployeesPage() {
       <Stats>
         <StatCard label="Employees" value={totalCount.data ?? '—'} />
         <StatCard label="Permanent" value={permanentCount.data ?? '—'} />
+        <StatCard label="Contract" value={contractCount.data ?? '—'} />
         <StatCard label="Probation" value={probationCount.data ?? '—'} />
         <StatCard label="Left" value={resignedCount.isSuccess && terminatedCount.isSuccess ? left : '—'} />
       </Stats>
