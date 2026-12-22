@@ -26,6 +26,8 @@ const CARD_TONES = {
   wfh: 'default',
   unknown: 'warning',
   extra_days: 'positive',
+  overtime: 'warning',
+  late_sitting: 'negative',
 }
 
 const MIX_COLORS = {
@@ -37,7 +39,14 @@ const MIX_COLORS = {
 
 function cardHint(card) {
   if (card.key === 'total') return 'Active roster'
+  if (card.key === 'overtime') return 'After 9 hours'
+  if (card.key === 'late_sitting') return 'Out after 18:00'
   return null
+}
+
+function cardValue(card) {
+  if (card.key === 'overtime') return formatDurationMinutes(card.minutes ?? 0)
+  return card.count
 }
 
 function formatPercent(value) {
@@ -131,6 +140,26 @@ const OverviewGrid = styled('div')({
     gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
   },
   '@media (max-width: 560px)': {
+    gridTemplateColumns: '1fr',
+  },
+})
+
+const MetricGrid = styled('div')({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+  gap: 8,
+  alignItems: 'stretch',
+  '@media (max-width: 640px)': {
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  },
+})
+
+const PanelGrid = styled('div')({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  gap: 8,
+  alignItems: 'stretch',
+  '@media (max-width: 1100px)': {
     gridTemplateColumns: '1fr',
   },
 })
@@ -532,7 +561,7 @@ export default function DashboardPage() {
         {summaryQuery.isError ? <FormError>{summaryQuery.error.message || 'Could not load attendance summary'}</FormError> : null}
 
         {summaryQuery.data ? (
-          <SectionBody dimmed={summaryRefreshing} aria-busy={summaryRefreshing || undefined}>
+          <SectionBody dimmed={summaryRefreshing} aria-busy={summaryRefreshing || undefined} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <OverviewGrid>
               <GridCell span={2}>
                 <StatCard
@@ -558,29 +587,32 @@ export default function DashboardPage() {
                   tone="positive"
                 />
               </GridCell>
+            </OverviewGrid>
 
+            <MetricGrid>
               {cards.map((card) => (
-                <GridCell key={card.key} span={1}>
-                  <StatCard
-                    label={card.label}
-                    value={card.count}
-                    hint={cardHint(card)}
-                    tone={CARD_TONES[card.key] ?? 'default'}
-                    onClick={() =>
-                      setCardDialog({
-                        period: cardPeriod,
-                        card: card.key,
-                        label: card.label,
-                        from: cardFrom,
-                        to: cardTo,
-                      })
-                    }
-                  />
-                </GridCell>
+                <StatCard
+                  key={card.key}
+                  label={card.label}
+                  value={cardValue(card)}
+                  hint={cardHint(card)}
+                  tone={CARD_TONES[card.key] ?? 'default'}
+                  onClick={() =>
+                    setCardDialog({
+                      period: cardPeriod,
+                      card: card.key,
+                      label: card.label,
+                      from: cardFrom,
+                      to: cardTo,
+                    })
+                  }
+                />
               ))}
+            </MetricGrid>
 
-              {showExtraDays ? (
-                <GridCell span={showMix ? 3 : 6} spanTablet={showMix ? 2 : 4}>
+            {showExtraDays || showMix ? (
+              <PanelGrid>
+                {showExtraDays ? (
                   <Panel>
                     <PanelTitle>
                       <h3>
@@ -609,11 +641,9 @@ export default function DashboardPage() {
                       </AwayList>
                     )}
                   </Panel>
-                </GridCell>
-              ) : null}
+                ) : null}
 
-              {showMix ? (
-                <GridCell span={3} spanTablet={2}>
+                {showMix ? (
                   <Panel>
                     <PanelTitle>
                       <h3>Attendance mix</h3>
@@ -640,9 +670,9 @@ export default function DashboardPage() {
                       ))}
                     </MixLegend>
                   </Panel>
-                </GridCell>
-              ) : null}
-            </OverviewGrid>
+                ) : null}
+              </PanelGrid>
+            ) : null}
           </SectionBody>
         ) : null}
       </Section>

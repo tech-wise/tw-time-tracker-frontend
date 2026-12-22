@@ -22,7 +22,7 @@ const TABS = [
   { id: 'absent', label: 'Unknown status', card: 'unknown' },
   { id: 'wfh', label: 'Work from home', card: 'wfh' },
   { id: 'on_leave', label: 'On leave', card: 'on_leave' },
-  { id: 'late', label: 'Late', card: 'late' },
+  { id: 'late', label: 'Late arrivals', card: 'late' },
 ]
 
 const TONE_KEYS = Object.keys(avatarTones)
@@ -265,7 +265,15 @@ export default function AttendanceBoard() {
         <FormError>{employeesQuery.error.message || 'Could not load employees'}</FormError>
       ) : null}
 
-      {showTableLoader ? <Loader label={`Loading ${active.label.toLowerCase()} employees`} /> : null}
+      {showTableLoader ? (
+        <Loader
+          label={
+            active.id === 'late'
+              ? 'Loading late arrivals'
+              : `Loading ${active.label.toLowerCase()} employees`
+          }
+        />
+      ) : null}
 
       {!showTableLoader && employeesQuery.data ? (
         <TableBody dimmed={tableRefreshing} aria-busy={tableRefreshing || undefined}>
@@ -275,7 +283,11 @@ export default function AttendanceBoard() {
             getRowKey={(row) => row.id}
             onRowClick={setSelected}
             selectedKey={selected?.id}
-            emptyLabel={`No ${active.label.toLowerCase()} employees today.`}
+            emptyLabel={
+              active.id === 'late'
+                ? 'No late arrivals today.'
+                : `No ${active.label.toLowerCase()} employees today.`
+            }
           />
         </TableBody>
       ) : null}
