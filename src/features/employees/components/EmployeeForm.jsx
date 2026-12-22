@@ -1,11 +1,14 @@
 import { styled } from '@mui/material/styles'
-import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import Button from '../../../components/common/Button'
 import FilePicker from '../../../components/common/FilePicker'
 import Input from '../../../components/common/Input'
 import Select from '../../../components/common/Select'
+import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { startingStatuses, statusLabel } from '../labels'
+import { getNextEmployeeId } from '../services/employeeApi'
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024
 const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -128,9 +131,23 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
   })
   const [file, setFile] = useState(null)
   const [errors, setErrors] = useState({})
+  const [employeeIdTouched, setEmployeeIdTouched] = useState(false)
+  const canSuggestId = creating && Boolean(values.departmentId && values.joiningDate)
+  const nextIdQuery = useQuery({
+    queryKey: queryKeys.employeeNextId(values.departmentId, values.joiningDate),
+    queryFn: () => getNextEmployeeId({ departmentId: values.departmentId, joiningDate: values.joiningDate }),
+    enabled: canSuggestId,
+  })
+
+  useEffect(() => {
+    if (!creating || employeeIdTouched || !nextIdQuery.data) return
+    setValues((current) => (current.employeeId === nextIdQuery.data ? current : { ...current, employeeId: nextIdQuery.data }))
+    setErrors((current) => ({ ...current, employeeId: undefined }))
+  }, [creating, employeeIdTouched, nextIdQuery.data])
 
   function change(event) {
     const { name, value, type, checked } = event.target
+    if (name === 'employeeId') setEmployeeIdTouched(value.trim() !== '')
     setValues((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }))
     setErrors((current) => ({ ...current, [name]: undefined }))
   }
@@ -145,38 +162,9 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
 
   return (
     <Form onSubmit={handleSubmit} noValidate>
-      <p>
-        {creating
-          ? 'An administrator login is created only when the checkbox is on. The CEO account cannot be created here.'
-          : 'The employee ID stays the same. Change employment status from the employee record.'}
-      </p>
+      {creating ? null : <p>The employee ID stays the same. Change employment status from the employee record.</p>}
       {creating && departmentsReady && departments.length === 0 ? <FormError>Departments are unavailable for this account, so a new employee cannot be saved yet.</FormError> : null}
       {serverError ? <FormError>{serverError}</FormError> : null}
-      <Grid>
-        <Input
-          id="employee-id"
-          name="employeeId"
-          label="Employee ID"
-          value={values.employeeId}
-          onChange={change}
-          error={errors.employeeId}
-          disabled={!creating}
-          autoComplete="off"
-          maxLength={20}
-        />
-        <Input
-          id="employee-joining"
-          name="joiningDate"
-          label="Joining date"
-          type="date"
-          value={values.joiningDate}
-          onChange={change}
-          error={errors.joiningDate}
-        />
-        <Input id="employee-first" name="firstName" label="First name" value={values.firstName} onChange={change} error={errors.firstName} maxLength={100} autoComplete="off" />
-        <Input id="employee-last" name="lastName" label="Last name" value={values.lastName} onChange={change} error={errors.lastName} maxLength={100} autoComplete="off" />
-      </Grid>
-      <Input id="employee-email" name="email" label="Email" type="email" value={values.email} onChange={change} error={errors.email} maxLength={254} autoComplete="off" />
       <Select
         id="employee-department"
         label="Department"
@@ -188,6 +176,33 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
         options={[{ value: '', label: 'Select a department' }, ...departments.map((department) => ({ value: department.id, label: department.name }))]}
       />
       {errors.departmentId ? <ErrorText>{errors.departmentId}</ErrorText> : null}
+      <Grid>
+        <Input
+          id="employee-joining"
+          name="joiningDate"
+          label="Joining date"
+          type="date"
+          value={values.joiningDate}
+          onChange={change}
+          error={errors.joiningDate}
+        />
+        <Input
+          id="employee-id"
+          name="employeeId"
+          label="Employee ID"
+          value={values.employeeId}
+          onChange={change}
+          error={errors.employeeId}
+          hint={creating && nextIdQuery.isError ? 'Could not generate an ID. Enter one yourself.' : undefined}
+          disabled={!creating}
+          autoComplete="off"
+          maxLength={20}
+          placeholder={creating && !canSuggestId ? 'Select department and joining date' : undefined}
+        />
+        <Input id="employee-first" name="firstName" label="First name" value={values.firstName} onChange={change} error={errors.firstName} maxLength={100} autoComplete="off" />
+        <Input id="employee-last" name="lastName" label="Last name" value={values.lastName} onChange={change} error={errors.lastName} maxLength={100} autoComplete="off" />
+      </Grid>
+      <Input id="employee-email" name="email" label="Email" type="email" value={values.email} onChange={change} error={errors.email} maxLength={254} autoComplete="off" />
       {creating ? (
         <Select
           id="employee-status"

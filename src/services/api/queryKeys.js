@@ -16,6 +16,7 @@ export const queryKeys = {
   employeeAttendance: (id, range) => ['attendance', 'employee', id, range],
   attendanceComments: (id, date) => ['attendance', 'comments', id, date],
   employees: (filters) => ['employees', filters],
+  employeeNextId: (departmentId, joiningDate) => ['employees', 'next-id', departmentId, joiningDate],
   employee: (id) => ['employees', id],
   employeeStatusHistory: (id) => ['employees', id, 'status-history'],
   employeeExceptions: (id) => ['employees', id, 'exceptions'],

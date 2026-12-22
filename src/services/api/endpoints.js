@@ -27,6 +27,7 @@ export const endpoints = {
   attendanceComments: (id, date) => `/api/v1/employees/${id}/attendance/${date}/comments`,
   attendanceComment: (id, date, commentId) => `/api/v1/employees/${id}/attendance/${date}/comments/${commentId}`,
   employees: '/api/v1/employees',
+  employeeNextId: '/api/v1/employees/next-id',
   employee: (id) => `/api/v1/employees/${id}`,
   employeeAvatar: (id) => `/api/v1/employees/${id}/avatar`,
   employeeStatus: (id) => `/api/v1/employees/${id}/status`,

@@ -38,6 +38,11 @@ export async function getEmployee(id) {
   return data
 }
 
+export async function getNextEmployeeId({ departmentId, joiningDate }) {
+  const { data } = await apiClient(withQuery(endpoints.employeeNextId, { departmentId, joiningDate }))
+  return data?.employeeId ?? ''
+}
+
 export async function listStatusHistory(id) {
   const { data } = await apiClient(endpoints.employeeStatusHistory(id))
   return Array.isArray(data?.items) ? data.items : []
