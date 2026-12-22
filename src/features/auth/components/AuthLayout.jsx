@@ -135,7 +135,7 @@ export default function AuthLayout({ children }) {
       <Hero>
         <Logo src={logo} alt="Technology Wisdom" />
         <Copy>
-          <h1>Track every employees’ workday from check-in to check-out</h1>
+          <h1>Track every employee’s workday from check-in to check-out</h1>
         </Copy>
         <Highlights>
           {highlights.map((item) => (
