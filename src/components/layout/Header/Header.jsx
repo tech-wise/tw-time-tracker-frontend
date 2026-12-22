@@ -1,4 +1,5 @@
 import { styled } from '@mui/material/styles'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import appLogo from '../../../assets/images/finallogo.svg'
 import companyLogo from '../../../assets/images/tw_logo.svg'
@@ -122,8 +123,22 @@ export function BrandBar({ navOpen = false, onMenuClick }) {
 export default function Header() {
   const { user } = useAuth()
   const { pathname } = useLocation()
-  const now = new Date()
+  const [now, setNow] = useState(() => new Date())
   const firstName = user?.firstName?.trim() || 'there'
+
+  useEffect(() => {
+    const tick = () => setNow(new Date())
+    const msUntilNextMinute = 60_000 - (Date.now() % 60_000)
+    let intervalId = 0
+    const timeoutId = window.setTimeout(() => {
+      tick()
+      intervalId = window.setInterval(tick, 60_000)
+    }, msUntilNextMinute)
+    return () => {
+      window.clearTimeout(timeoutId)
+      window.clearInterval(intervalId)
+    }
+  }, [])
   const pageTitle = {
     [routes.account]: 'Account',
     [routes.departments]: 'Departments',
