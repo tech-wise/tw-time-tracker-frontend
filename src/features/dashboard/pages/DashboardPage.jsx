@@ -155,12 +155,9 @@ const shimmer = keyframes({
 
 const OverviewGrid = styled('div')({
   display: 'grid',
-  gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
+  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
   gap: 8,
   alignItems: 'stretch',
-  '@media (max-width: 1100px)': {
-    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-  },
   '@media (max-width: 560px)': {
     gridTemplateColumns: '1fr',
   },
@@ -667,7 +664,7 @@ export default function DashboardPage() {
           <SkeletonStack aria-busy="true" aria-label="Loading attendance summary">
             <OverviewGrid>
               {Array.from({ length: 3 }, (_, index) => (
-                <GridCell key={`kpi-skel-${index}`} span={2}>
+                <GridCell key={`kpi-skel-${index}`}>
                   <SkeletonCard>
                     <SkeletonBar width="42%" height={10} />
                     <SkeletonBar width="28%" height={20} />
@@ -689,7 +686,7 @@ export default function DashboardPage() {
         {summaryQuery.data ? (
           <SectionBody dimmed={summaryRefreshing} aria-busy={summaryRefreshing || undefined} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <OverviewGrid>
-              <GridCell span={2}>
+              <GridCell>
                 <StatCard
                   label="Coverage"
                   value={formatPercent(summaryQuery.data.coveragePercent)}
@@ -697,7 +694,7 @@ export default function DashboardPage() {
                   tone="positive"
                 />
               </GridCell>
-              <GridCell span={2}>
+              <GridCell>
                 <StatCard
                   label="Punctuality"
                   value={formatPercent(summaryQuery.data.punctualityPercent)}
@@ -705,7 +702,7 @@ export default function DashboardPage() {
                   tone="default"
                 />
               </GridCell>
-              <GridCell span={2}>
+              <GridCell>
                 <StatCard
                   label="Attendance health"
                   value={formatPercent(summaryQuery.data.healthPercent)}
