@@ -2,7 +2,7 @@ import { styled } from '@mui/material/styles'
 import DataTable from '../../../components/data-display/DataTable'
 import { tokens } from '../../../theme'
 import EmployeeName from '../../employees/components/EmployeeName'
-import { formatClock, formatIsoDate, sourceLabel, statusTone } from '../format'
+import { formatIsoDate, statusTone } from '../format'
 
 const Muted = styled('span')({
   color: tokens.textSecondary,
@@ -68,30 +68,13 @@ export default function AttendanceTable({
       key: 'status',
       header: 'Status',
       width: '200px',
+      sortable: false,
       render: (row) =>
         row.attendance ? (
           <Pill tone={statusTone(row.attendance.status)}>{row.attendance.label}</Pill>
         ) : (
           <Muted>Not marked</Muted>
         ),
-    },
-    {
-      key: 'checkIn',
-      header: 'Check in',
-      width: '100px',
-      render: (row) => formatClock(row.attendance?.checkInAt),
-    },
-    {
-      key: 'checkOut',
-      header: 'Check out',
-      width: '110px',
-      render: (row) => formatClock(row.attendance?.checkOutAt),
-    },
-    {
-      key: 'source',
-      header: 'Source',
-      width: '100px',
-      render: (row) => sourceLabel(row.attendance?.source) || <Muted>—</Muted>,
     },
   ]
 
@@ -102,7 +85,7 @@ export default function AttendanceTable({
       getRowKey={(row) => (row.date ? `${row.employee.id}-${row.date}` : row.employee.id)}
       onRowClick={onSelect}
       emptyLabel={emptyLabel}
-      minWidth="980px"
+      minWidth="760px"
       sortKey={sortKey}
       sortDirection={sortDirection}
       onSortChange={onSortChange}
