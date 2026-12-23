@@ -5,7 +5,7 @@ import Button from '../../../components/common/Button'
 import Loader from '../../../components/common/Loader'
 import Modal from '../../../components/common/Modal'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
-import DataTable from '../../../components/data-display/DataTable'
+import DataTable, { useTableSort } from '../../../components/data-display/DataTable'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { avatarTones, tokens } from '../../../theme'
 import { useAuth } from '../../auth/hooks/useAuth'
@@ -165,6 +165,7 @@ export default function AttendanceBoard() {
   const today = todayInZone()
   const [tab, setTab] = useState('present')
   const [page, setPage] = useState(1)
+  const { sortKey, sortDirection, onSortChange } = useTableSort()
   const [selected, setSelected] = useState(null)
   const active = TABS.find((item) => item.id === tab) ?? TABS[0]
 
@@ -174,11 +175,30 @@ export default function AttendanceBoard() {
   })
 
   const employeesQuery = useQuery({
-    queryKey: queryKeys.attendanceDashboardEmployees({ period: 'today', card: active.card, page, pageSize: PAGE_SIZE }),
-    queryFn: () => getDashboardCardEmployees({ period: 'today', card: active.card, page, pageSize: PAGE_SIZE }),
+    queryKey: queryKeys.attendanceDashboardEmployees({
+      period: 'today',
+      card: active.card,
+      page,
+      pageSize: PAGE_SIZE,
+      ...(sortKey ? { sortBy: sortKey, sortDir: sortDirection } : {}),
+    }),
+    queryFn: () =>
+      getDashboardCardEmployees({
+        period: 'today',
+        card: active.card,
+        page,
+        pageSize: PAGE_SIZE,
+        ...(sortKey ? { sortBy: sortKey, sortDir: sortDirection } : {}),
+      }),
     placeholderData: (previousData, previousQuery) => {
       const previous = previousQuery?.queryKey?.[3]
-      return previousData && previous?.card === active.card && previous?.period === 'today' ? previousData : undefined
+      return previousData &&
+        previous?.card === active.card &&
+        previous?.period === 'today' &&
+        previous?.sortBy === (sortKey || undefined) &&
+        previous?.sortDir === (sortKey ? sortDirection : undefined)
+        ? previousData
+        : undefined
     },
   })
 
@@ -271,6 +291,7 @@ export default function AttendanceBoard() {
                 if (item.id === tab) return
                 setSelected(null)
                 setPage(1)
+                onSortChange('', '')
                 setTab(item.id)
               }}
             >
@@ -308,6 +329,12 @@ export default function AttendanceBoard() {
                 ? 'No late arrivals today.'
                 : `No ${active.label.toLowerCase()} employees today.`
             }
+            sortKey={sortKey}
+            sortDirection={sortDirection}
+            onSortChange={(key, direction) => {
+              onSortChange(key, direction)
+              setPage(1)
+            }}
           />
           {total > PAGE_SIZE ? (
             <Pager>

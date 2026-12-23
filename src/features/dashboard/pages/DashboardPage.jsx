@@ -7,7 +7,7 @@ import Loader from '../../../components/common/Loader'
 import Modal from '../../../components/common/Modal'
 import Select from '../../../components/common/Select'
 import StatCard from '../../../components/data-display/StatCard'
-import DataTable from '../../../components/data-display/DataTable'
+import DataTable, { useTableSort } from '../../../components/data-display/DataTable'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { attendanceLogDurationOptions, employeeName, formatIsoDate, todayInZone } from '../../attendance/format'
@@ -400,7 +400,9 @@ function sameDrillDown(previousQuery, current) {
     previous.metric === current.metric &&
     previous.period === current.period &&
     previous.from === current.from &&
-    previous.to === current.to
+    previous.to === current.to &&
+    previous.sortBy === current.sortBy &&
+    previous.sortDir === current.sortDir
   )
 }
 
@@ -420,6 +422,8 @@ export default function DashboardPage() {
   const [insightDialog, setInsightDialog] = useState(null)
   const [cardPage, setCardPage] = useState(1)
   const [insightPage, setInsightPage] = useState(1)
+  const cardSort = useTableSort()
+  const insightSort = useTableSort()
 
   const cardFilters = useMemo(() => rangeParams(cardPeriod, cardFrom, cardTo), [cardPeriod, cardFrom, cardTo])
   const insightFilters = useMemo(
@@ -464,12 +468,14 @@ export default function DashboardPage() {
     card: cardDialog?.card,
     page: cardPage,
     pageSize: PAGE_SIZE,
+    ...(cardSort.sortKey ? { sortBy: cardSort.sortKey, sortDir: cardSort.sortDirection } : {}),
   }
   const insightEmployeeFilters = {
     ...rangeParams(insightDialog?.period, insightDialog?.from, insightDialog?.to, { allowToday: false }),
     metric: insightDialog?.metric,
     page: insightPage,
     pageSize: PAGE_SIZE,
+    ...(insightSort.sortKey ? { sortBy: insightSort.sortKey, sortDir: insightSort.sortDirection } : {}),
   }
 
   const cardEmployeesQuery = useQuery({
@@ -481,6 +487,7 @@ export default function DashboardPage() {
         card: cardDialog.card,
         page: cardPage,
         pageSize: PAGE_SIZE,
+        ...(cardSort.sortKey ? { sortBy: cardSort.sortKey, sortDir: cardSort.sortDirection } : {}),
       })
     },
     enabled: Boolean(cardDialog?.period && cardDialog?.card),
@@ -497,6 +504,7 @@ export default function DashboardPage() {
         metric: insightDialog.metric,
         page: insightPage,
         pageSize: PAGE_SIZE,
+        ...(insightSort.sortKey ? { sortBy: insightSort.sortKey, sortDir: insightSort.sortDirection } : {}),
       })
     },
     enabled: Boolean(insightDialog?.period && insightDialog?.metric),
@@ -660,6 +668,7 @@ export default function DashboardPage() {
                   tone={CARD_TONES[card.key] ?? 'default'}
                   onClick={() => {
                     setCardPage(1)
+                    cardSort.onSortChange('', '')
                     setCardDialog({
                       period: cardPeriod,
                       card: card.key,
@@ -801,6 +810,7 @@ export default function DashboardPage() {
                     type="button"
                     onClick={() => {
                       setInsightPage(1)
+                      insightSort.onSortChange('', '')
                       setInsightDialog({
                         period: insightPeriod,
                         metric: card.metric,
@@ -829,6 +839,7 @@ export default function DashboardPage() {
         onClose={() => {
           setCardDialog(null)
           setCardPage(1)
+          cardSort.onSortChange('', '')
         }}
       >
         {cardEmployeesQuery.isError ? (
@@ -842,6 +853,12 @@ export default function DashboardPage() {
               rows={cardEmployeesQuery.data.items}
               getRowKey={(row) => (row.date ? `${row.id}:${row.date}` : row.id)}
               emptyLabel="No rows in this group."
+              sortKey={cardSort.sortKey}
+              sortDirection={cardSort.sortDirection}
+              onSortChange={(key, direction) => {
+                cardSort.onSortChange(key, direction)
+                setCardPage(1)
+              }}
             />
             {(cardEmployeesQuery.data.total ?? 0) > PAGE_SIZE ? (
               <Pager>
@@ -872,6 +889,7 @@ export default function DashboardPage() {
         onClose={() => {
           setInsightDialog(null)
           setInsightPage(1)
+          insightSort.onSortChange('', '')
         }}
       >
         {insightEmployeesQuery.isError ? (
@@ -885,6 +903,12 @@ export default function DashboardPage() {
               rows={insightEmployeesQuery.data.items}
               getRowKey={(row) => row.id}
               emptyLabel="No employees with timed attendance in this period."
+              sortKey={insightSort.sortKey}
+              sortDirection={insightSort.sortDirection}
+              onSortChange={(key, direction) => {
+                insightSort.onSortChange(key, direction)
+                setInsightPage(1)
+              }}
             />
             {(insightEmployeesQuery.data.total ?? 0) > PAGE_SIZE ? (
               <Pager>

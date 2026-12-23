@@ -70,8 +70,10 @@ export async function getDashboardSummary({ period = 'today', from, to } = {}) {
   )
 }
 
-export async function getDashboardCardEmployees({ period, card, from, to, page = 1, pageSize = 20 }) {
-  const { data } = await apiClient(withQuery(endpoints.attendanceDashboardEmployees, { period, card, from, to, page, pageSize }))
+export async function getDashboardCardEmployees({ period, card, from, to, page = 1, pageSize = 20, sortBy, sortDir }) {
+  const { data } = await apiClient(
+    withQuery(endpoints.attendanceDashboardEmployees, { period, card, from, to, page, pageSize, sortBy, sortDir }),
+  )
   return data ?? { period, card, from: from ?? '', to: to ?? '', asOf: '', page, pageSize, total: 0, items: [] }
 }
 
@@ -90,9 +92,9 @@ export async function getDashboardInsights({ period = 'this_week', from, to } = 
   )
 }
 
-export async function getDashboardInsightEmployees({ period, metric, from, to, page = 1, pageSize = 20 }) {
+export async function getDashboardInsightEmployees({ period, metric, from, to, page = 1, pageSize = 20, sortBy, sortDir }) {
   const { data } = await apiClient(
-    withQuery(endpoints.attendanceDashboardInsightEmployees, { period, metric, from, to, page, pageSize }),
+    withQuery(endpoints.attendanceDashboardInsightEmployees, { period, metric, from, to, page, pageSize, sortBy, sortDir }),
   )
   return data ?? { period, metric, from: from ?? '', to: to ?? '', page, pageSize, total: 0, items: [] }
 }
