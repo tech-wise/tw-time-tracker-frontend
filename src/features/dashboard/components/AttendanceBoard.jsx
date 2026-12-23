@@ -1,8 +1,7 @@
-import { styled } from '@mui/material/styles'
+import { keyframes, styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
-import Loader from '../../../components/common/Loader'
 import Modal from '../../../components/common/Modal'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import DataTable, { useTableSort } from '../../../components/data-display/DataTable'
@@ -158,6 +157,29 @@ const TableBody = styled('div', {
   pointerEvents: dimmed ? 'none' : 'auto',
 }))
 
+const shimmer = keyframes({
+  '0%': { backgroundPosition: '100% 0' },
+  '100%': { backgroundPosition: '-100% 0' },
+})
+
+const SkeletonTable = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 10,
+  paddingTop: 8,
+})
+
+const SkeletonRow = styled('div')({
+  height: 44,
+  borderRadius: 10,
+  background: `linear-gradient(90deg, ${tokens.line} 0%, ${tokens.surfaceMuted} 45%, ${tokens.line} 100%)`,
+  backgroundSize: '200% 100%',
+  animation: `${shimmer} 1.2s ease-in-out infinite`,
+  '@media (prefers-reduced-motion: reduce)': {
+    animation: 'none',
+  },
+})
+
 export default function AttendanceBoard() {
   const { user } = useAuth()
   const canManage = hasPermission(user, 'attendance.manage')
@@ -306,13 +328,18 @@ export default function AttendanceBoard() {
       ) : null}
 
       {showTableLoader ? (
-        <Loader
-          label={
+        <SkeletonTable
+          aria-busy="true"
+          aria-label={
             active.id === 'late'
               ? 'Loading late arrivals'
               : `Loading ${active.label.toLowerCase()} employees`
           }
-        />
+        >
+          {Array.from({ length: 5 }, (_, index) => (
+            <SkeletonRow key={index} />
+          ))}
+        </SkeletonTable>
       ) : null}
 
       {!showTableLoader && employeesQuery.data ? (

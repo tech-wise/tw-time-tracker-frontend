@@ -1,4 +1,4 @@
-import { styled } from '@mui/material/styles'
+import { keyframes, styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
@@ -148,6 +148,11 @@ const FilterBlock = styled('div')({
   },
 })
 
+const shimmer = keyframes({
+  '0%': { backgroundPosition: '100% 0' },
+  '100%': { backgroundPosition: '-100% 0' },
+})
+
 const OverviewGrid = styled('div')({
   display: 'grid',
   gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
@@ -169,6 +174,12 @@ const MetricGrid = styled('div')({
   '@media (max-width: 640px)': {
     gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
   },
+})
+
+const SkeletonStack = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 8,
 })
 
 const PanelGrid = styled('div')({
@@ -320,6 +331,32 @@ const SectionBody = styled('div', {
   transition: 'opacity 160ms ease',
   opacity: dimmed ? 0.55 : 1,
   pointerEvents: dimmed ? 'none' : 'auto',
+}))
+
+const SkeletonCard = styled('div')({
+  minHeight: 72,
+  padding: '12px 14px',
+  background: tokens.surface,
+  border: `1px solid ${tokens.border}`,
+  borderRadius: 12,
+  boxShadow: tokens.shadowSm,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 8,
+})
+
+const SkeletonBar = styled('div', {
+  shouldForwardProp: (prop) => prop !== 'width' && prop !== 'height',
+})(({ width = '40%', height = 12 }) => ({
+  width,
+  height,
+  borderRadius: 8,
+  background: `linear-gradient(90deg, ${tokens.line} 0%, ${tokens.surfaceMuted} 45%, ${tokens.line} 100%)`,
+  backgroundSize: '200% 100%',
+  animation: `${shimmer} 1.2s ease-in-out infinite`,
+  '@media (prefers-reduced-motion: reduce)': {
+    animation: 'none',
+  },
 }))
 
 const InsightCard = styled('button')({
@@ -626,7 +663,28 @@ export default function DashboardPage() {
 
         {!cardReady ? <Status>Choose a from and to date.</Status> : null}
         {summaryQuery.isError ? <FormError>{summaryQuery.error.message || 'Could not load attendance summary'}</FormError> : null}
-        {cardReady && summaryQuery.isPending ? <Loader label="Loading attendance summary" /> : null}
+        {cardReady && summaryQuery.isPending ? (
+          <SkeletonStack aria-busy="true" aria-label="Loading attendance summary">
+            <OverviewGrid>
+              {Array.from({ length: 3 }, (_, index) => (
+                <GridCell key={`kpi-skel-${index}`} span={2}>
+                  <SkeletonCard>
+                    <SkeletonBar width="42%" height={10} />
+                    <SkeletonBar width="28%" height={20} />
+                  </SkeletonCard>
+                </GridCell>
+              ))}
+            </OverviewGrid>
+            <MetricGrid>
+              {Array.from({ length: 8 }, (_, index) => (
+                <SkeletonCard key={`card-skel-${index}`}>
+                  <SkeletonBar width="50%" height={10} />
+                  <SkeletonBar width="30%" height={18} />
+                </SkeletonCard>
+              ))}
+            </MetricGrid>
+          </SkeletonStack>
+        ) : null}
 
         {summaryQuery.data ? (
           <SectionBody dimmed={summaryRefreshing} aria-busy={summaryRefreshing || undefined} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -795,7 +853,17 @@ export default function DashboardPage() {
 
         {!insightReady ? <Status>Choose a from and to date.</Status> : null}
         {insightsQuery.isError ? <FormError>{insightsQuery.error.message || 'Could not load insights'}</FormError> : null}
-        {insightReady && insightsQuery.isPending ? <Loader label="Loading insights" /> : null}
+        {insightReady && insightsQuery.isPending ? (
+          <InsightGrid aria-busy="true" aria-label="Loading insights">
+            {Array.from({ length: 3 }, (_, index) => (
+              <SkeletonCard key={index}>
+                <SkeletonBar width="48%" height={10} />
+                <SkeletonBar width="34%" height={22} />
+                <SkeletonBar width="100%" height={48} />
+              </SkeletonCard>
+            ))}
+          </InsightGrid>
+        ) : null}
 
         {insightsQuery.data ? (
           <SectionBody dimmed={insightsRefreshing} aria-busy={insightsRefreshing || undefined}>
