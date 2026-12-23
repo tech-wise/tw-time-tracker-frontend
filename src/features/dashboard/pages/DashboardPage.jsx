@@ -331,23 +331,40 @@ const SectionBody = styled('div', {
 }))
 
 const SkeletonCard = styled('div')({
-  minHeight: 72,
-  padding: '12px 14px',
+  boxSizing: 'border-box',
+  width: '100%',
+  minWidth: 0,
+  minHeight: 92,
+  height: '100%',
+  padding: '12px 14px 10px',
   background: tokens.surface,
   border: `1px solid ${tokens.border}`,
   borderRadius: 12,
   boxShadow: tokens.shadowSm,
   display: 'flex',
   flexDirection: 'column',
-  gap: 8,
+})
+
+const InsightSkeletonCard = styled('div')({
+  boxSizing: 'border-box',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 6,
+  minHeight: 250,
+  padding: '12px 14px',
+  background: tokens.surface,
+  border: `1px solid ${tokens.border}`,
+  borderRadius: 12,
+  boxShadow: tokens.shadowSm,
 })
 
 const SkeletonBar = styled('div', {
-  shouldForwardProp: (prop) => prop !== 'width' && prop !== 'height',
-})(({ width = '40%', height = 12 }) => ({
+  shouldForwardProp: (prop) => prop !== 'width' && prop !== 'height' && prop !== 'radius' && prop !== 'mt',
+})(({ width = '40%', height = 12, radius = 8, mt = 0 }) => ({
   width,
   height,
-  borderRadius: 8,
+  marginTop: mt,
+  borderRadius: radius,
   background: `linear-gradient(90deg, ${tokens.line} 0%, ${tokens.surfaceMuted} 45%, ${tokens.line} 100%)`,
   backgroundSize: '200% 100%',
   animation: `${shimmer} 1.2s ease-in-out infinite`,
@@ -666,8 +683,9 @@ export default function DashboardPage() {
               {Array.from({ length: 3 }, (_, index) => (
                 <GridCell key={`kpi-skel-${index}`}>
                   <SkeletonCard>
-                    <SkeletonBar width="42%" height={10} />
-                    <SkeletonBar width="28%" height={20} />
+                    <SkeletonBar width="42%" height={18} />
+                    <SkeletonBar width="28%" height={26} mt={4} />
+                    <SkeletonBar width="62%" height={17} mt={4} />
                   </SkeletonCard>
                 </GridCell>
               ))}
@@ -675,8 +693,9 @@ export default function DashboardPage() {
             <MetricGrid>
               {Array.from({ length: 8 }, (_, index) => (
                 <SkeletonCard key={`card-skel-${index}`}>
-                  <SkeletonBar width="50%" height={10} />
-                  <SkeletonBar width="30%" height={18} />
+                  <SkeletonBar width="50%" height={18} />
+                  <SkeletonBar width="30%" height={26} mt={4} />
+                  <SkeletonBar width="58%" height={17} mt={4} />
                 </SkeletonCard>
               ))}
             </MetricGrid>
@@ -853,11 +872,11 @@ export default function DashboardPage() {
         {insightReady && insightsQuery.isPending ? (
           <InsightGrid aria-busy="true" aria-label="Loading insights">
             {Array.from({ length: 3 }, (_, index) => (
-              <SkeletonCard key={index}>
-                <SkeletonBar width="48%" height={10} />
-                <SkeletonBar width="34%" height={22} />
-                <SkeletonBar width="100%" height={48} />
-              </SkeletonCard>
+              <InsightSkeletonCard key={index}>
+                <SkeletonBar width="48%" height={18} />
+                <SkeletonBar width="34%" height={26} />
+                <SkeletonBar width="100%" height={168} radius={10} />
+              </InsightSkeletonCard>
             ))}
           </InsightGrid>
         ) : null}
