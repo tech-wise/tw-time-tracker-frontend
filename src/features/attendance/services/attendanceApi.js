@@ -1,3 +1,4 @@
+import { PAGE_SIZE } from '../../../config/pagination'
 import { apiClient } from '../../../services/api/api-client'
 import { endpoints } from '../../../services/api/endpoints'
 
@@ -70,7 +71,7 @@ export async function getDashboardSummary({ period = 'today', from, to } = {}) {
   )
 }
 
-export async function getDashboardCardEmployees({ period, card, from, to, page = 1, pageSize = 20, sortBy, sortDir }) {
+export async function getDashboardCardEmployees({ period, card, from, to, page = 1, pageSize = PAGE_SIZE, sortBy, sortDir }) {
   const { data } = await apiClient(
     withQuery(endpoints.attendanceDashboardEmployees, { period, card, from, to, page, pageSize, sortBy, sortDir }),
   )
@@ -92,7 +93,7 @@ export async function getDashboardInsights({ period = 'this_week', from, to } = 
   )
 }
 
-export async function getDashboardInsightEmployees({ period, metric, from, to, page = 1, pageSize = 20, sortBy, sortDir }) {
+export async function getDashboardInsightEmployees({ period, metric, from, to, page = 1, pageSize = PAGE_SIZE, sortBy, sortDir }) {
   const { data } = await apiClient(
     withQuery(endpoints.attendanceDashboardInsightEmployees, { period, metric, from, to, page, pageSize, sortBy, sortDir }),
   )

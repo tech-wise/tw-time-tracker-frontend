@@ -11,6 +11,7 @@ import Select from '../../../components/common/Select'
 import { useTableSort } from '../../../components/data-display/DataTable'
 import ListPanel from '../../../components/data-display/ListPanel'
 import useDebouncedValue from '../../../hooks/useDebouncedValue'
+import { MAX_PAGE_SIZE, PAGE_SIZE } from '../../../config/pagination'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { hasPermission } from '../../auth/permissions'
@@ -21,8 +22,6 @@ import AttendanceDayDialog from '../components/AttendanceDayDialog'
 import AttendanceTable from '../components/AttendanceTable'
 import { attendanceLogDurationOptions, employeeName, formatIsoDate, todayInZone } from '../format'
 import { listAttendanceStatuses, listUnmarkedAttendance } from '../services/attendanceApi'
-
-const PAGE_SIZE = 20
 
 const Page = styled('section')({
   display: 'flex',
@@ -98,11 +97,11 @@ export default function UnmarkedAttendancePage() {
     enabled: canFilterDepartments,
   })
   const employeesQuery = useQuery({
-    queryKey: queryKeys.employees({ departmentIds, forAttendanceFilter: true, page: 1, pageSize: 100 }),
+    queryKey: queryKeys.employees({ departmentIds, forAttendanceFilter: true, page: 1, pageSize: MAX_PAGE_SIZE }),
     queryFn: () =>
       listEmployees({
         page: 1,
-        pageSize: 100,
+        pageSize: MAX_PAGE_SIZE,
         ...(departmentIds.length > 0 ? { departmentIds } : {}),
       }),
     enabled: canReadEmployees,

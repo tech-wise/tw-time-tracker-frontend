@@ -8,6 +8,7 @@ import Modal from '../../../components/common/Modal'
 import Select from '../../../components/common/Select'
 import StatCard from '../../../components/data-display/StatCard'
 import DataTable, { useTableSort } from '../../../components/data-display/DataTable'
+import { PAGE_SIZE } from '../../../config/pagination'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { attendanceLogDurationOptions, employeeName, formatIsoDate, todayInZone } from '../../attendance/format'
@@ -31,8 +32,6 @@ const CARD_TONES = {
   overtime: 'warning',
   late_sitting: 'negative',
 }
-
-const PAGE_SIZE = 20
 
 const MIX_COLORS = {
   present: tokens.brandForeground,

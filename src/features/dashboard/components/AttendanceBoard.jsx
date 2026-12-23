@@ -6,6 +6,7 @@ import Loader from '../../../components/common/Loader'
 import Modal from '../../../components/common/Modal'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
 import DataTable, { useTableSort } from '../../../components/data-display/DataTable'
+import { PAGE_SIZE } from '../../../config/pagination'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { avatarTones, tokens } from '../../../theme'
 import { useAuth } from '../../auth/hooks/useAuth'
@@ -17,8 +18,6 @@ import {
   getDashboardSummary,
   listAttendanceStatuses,
 } from '../../attendance/services/attendanceApi'
-
-const PAGE_SIZE = 20
 
 const TABS = [
   { id: 'present', label: 'Present', card: 'present' },

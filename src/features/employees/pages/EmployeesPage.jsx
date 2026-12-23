@@ -15,6 +15,7 @@ import ListPanel, { ListTopBar } from '../../../components/data-display/ListPane
 import StatCard from '../../../components/data-display/StatCard'
 import useDebouncedValue from '../../../hooks/useDebouncedValue'
 import { ApiError } from '../../../services/api/api-client'
+import { PAGE_SIZE } from '../../../config/pagination'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { useAuth } from '../../auth/hooks/useAuth'
@@ -31,8 +32,6 @@ import {
   listEmployees,
   updateEmployee,
 } from '../services/employeeApi'
-
-const PAGE_SIZE = 20
 
 const Page = styled('section')({
   display: 'flex',
