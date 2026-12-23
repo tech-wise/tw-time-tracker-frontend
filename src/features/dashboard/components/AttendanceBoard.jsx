@@ -1,6 +1,7 @@
 import { styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
+import Button from '../../../components/common/Button'
 import Loader from '../../../components/common/Loader'
 import Modal from '../../../components/common/Modal'
 import RefreshButton, { ToolbarActions } from '../../../components/common/RefreshButton'
@@ -16,6 +17,8 @@ import {
   getDashboardSummary,
   listAttendanceStatuses,
 } from '../../attendance/services/attendanceApi'
+
+const PAGE_SIZE = 20
 
 const TABS = [
   { id: 'present', label: 'Present', card: 'present' },
@@ -139,6 +142,15 @@ const FormError = styled('p')({
   fontSize: 13,
 })
 
+const Pager = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  gap: 10,
+  marginTop: 12,
+  '& span': { color: tokens.textSecondary, fontSize: 13 },
+})
+
 const TableBody = styled('div', {
   shouldForwardProp: (prop) => prop !== 'dimmed',
 })(({ dimmed }) => ({
@@ -152,6 +164,7 @@ export default function AttendanceBoard() {
   const canManage = hasPermission(user, 'attendance.manage')
   const today = todayInZone()
   const [tab, setTab] = useState('present')
+  const [page, setPage] = useState(1)
   const [selected, setSelected] = useState(null)
   const active = TABS.find((item) => item.id === tab) ?? TABS[0]
 
@@ -161,8 +174,12 @@ export default function AttendanceBoard() {
   })
 
   const employeesQuery = useQuery({
-    queryKey: queryKeys.attendanceDashboardEmployees({ period: 'today', card: active.card }),
-    queryFn: () => getDashboardCardEmployees({ period: 'today', card: active.card }),
+    queryKey: queryKeys.attendanceDashboardEmployees({ period: 'today', card: active.card, page, pageSize: PAGE_SIZE }),
+    queryFn: () => getDashboardCardEmployees({ period: 'today', card: active.card, page, pageSize: PAGE_SIZE }),
+    placeholderData: (previousData, previousQuery) => {
+      const previous = previousQuery?.queryKey?.[3]
+      return previousData && previous?.card === active.card && previous?.period === 'today' ? previousData : undefined
+    },
   })
 
   const statusesQuery = useQuery({
@@ -217,6 +234,8 @@ export default function AttendanceBoard() {
   )
 
   const rows = employeesQuery.data?.items ?? []
+  const total = employeesQuery.data?.total ?? 0
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const showTableLoader = employeesQuery.isPending
   const tableRefreshing = employeesQuery.isFetching && Boolean(employeesQuery.data)
 
@@ -251,6 +270,7 @@ export default function AttendanceBoard() {
               onClick={() => {
                 if (item.id === tab) return
                 setSelected(null)
+                setPage(1)
                 setTab(item.id)
               }}
             >
@@ -289,6 +309,19 @@ export default function AttendanceBoard() {
                 : `No ${active.label.toLowerCase()} employees today.`
             }
           />
+          {total > PAGE_SIZE ? (
+            <Pager>
+              <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current - 1)} disabled={page <= 1}>
+                Previous
+              </Button>
+              <span>
+                Page {page} of {pageCount}
+              </span>
+              <Button type="button" size="sm" variant="secondary" onClick={() => setPage((current) => current + 1)} disabled={page >= pageCount}>
+                Next
+              </Button>
+            </Pager>
+          ) : null}
         </TableBody>
       ) : null}
 

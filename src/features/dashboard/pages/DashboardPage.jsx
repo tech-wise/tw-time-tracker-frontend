@@ -1,6 +1,7 @@
 import { styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
+import Button from '../../../components/common/Button'
 import Input from '../../../components/common/Input'
 import Loader from '../../../components/common/Loader'
 import Modal from '../../../components/common/Modal'
@@ -30,6 +31,8 @@ const CARD_TONES = {
   overtime: 'warning',
   late_sitting: 'negative',
 }
+
+const PAGE_SIZE = 20
 
 const MIX_COLORS = {
   present: tokens.brandForeground,
@@ -82,6 +85,20 @@ function periodHint(from, to) {
   if (!from || !to) return ''
   if (from === to) return formatIsoDate(from)
   return `${formatIsoDate(from)} – ${formatIsoDate(to)}`
+}
+
+function dashboardDurationOptions(today) {
+  const options = attendanceLogDurationOptions(today)
+  const from = `${today.slice(0, 4)}-01-01`
+  const thisYear = {
+    value: 'this_year',
+    label: `This year (${formatIsoDate(from)} – ${formatIsoDate(today)})`,
+    from,
+    to: today,
+  }
+  const customIndex = options.findIndex((option) => option.value === 'custom')
+  if (customIndex < 0) return [...options, thisYear]
+  return [...options.slice(0, customIndex), thisYear, ...options.slice(customIndex)]
 }
 
 function rangeParams(period, from, to, { allowToday = true } = {}) {
@@ -366,9 +383,30 @@ const Muted = styled('span')({
   color: tokens.textSecondary,
 })
 
+const Pager = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  gap: 10,
+  marginTop: 12,
+  '& span': { color: tokens.textSecondary, fontSize: 13 },
+})
+
+function sameDrillDown(previousQuery, current) {
+  const previous = previousQuery?.queryKey?.[3]
+  if (!previous || !current) return false
+  return (
+    previous.card === current.card &&
+    previous.metric === current.metric &&
+    previous.period === current.period &&
+    previous.from === current.from &&
+    previous.to === current.to
+  )
+}
+
 export default function DashboardPage() {
   const today = todayInZone()
-  const durationOptions = useMemo(() => attendanceLogDurationOptions(today), [today])
+  const durationOptions = useMemo(() => dashboardDurationOptions(today), [today])
   const defaultCard = durationOptions.find((option) => option.value === 'today') ?? durationOptions[0]
   const defaultInsight = durationOptions.find((option) => option.value === 'this_week') ?? durationOptions[0]
 
@@ -380,6 +418,8 @@ export default function DashboardPage() {
   const [insightTo, setInsightTo] = useState(defaultInsight.to)
   const [cardDialog, setCardDialog] = useState(null)
   const [insightDialog, setInsightDialog] = useState(null)
+  const [cardPage, setCardPage] = useState(1)
+  const [insightPage, setInsightPage] = useState(1)
 
   const cardFilters = useMemo(() => rangeParams(cardPeriod, cardFrom, cardTo), [cardPeriod, cardFrom, cardTo])
   const insightFilters = useMemo(
@@ -391,6 +431,7 @@ export default function DashboardPage() {
 
   function changeCardDuration(next) {
     setCardPeriod(next)
+    setCardPage(1)
     const preset = durationOptions.find((option) => option.value === next)
     if (!preset || next === 'custom') return
     setCardFrom(preset.from)
@@ -399,6 +440,7 @@ export default function DashboardPage() {
 
   function changeInsightDuration(next) {
     setInsightPeriod(next)
+    setInsightPage(1)
     const preset = durationOptions.find((option) => option.value === next)
     if (!preset || next === 'custom') return
     setInsightFrom(preset.from)
@@ -417,34 +459,49 @@ export default function DashboardPage() {
     enabled: insightReady,
   })
 
+  const cardEmployeeFilters = {
+    ...rangeParams(cardDialog?.period, cardDialog?.from, cardDialog?.to),
+    card: cardDialog?.card,
+    page: cardPage,
+    pageSize: PAGE_SIZE,
+  }
+  const insightEmployeeFilters = {
+    ...rangeParams(insightDialog?.period, insightDialog?.from, insightDialog?.to, { allowToday: false }),
+    metric: insightDialog?.metric,
+    page: insightPage,
+    pageSize: PAGE_SIZE,
+  }
+
   const cardEmployeesQuery = useQuery({
-    queryKey: queryKeys.attendanceDashboardEmployees({
-      ...rangeParams(cardDialog?.period, cardDialog?.from, cardDialog?.to),
-      card: cardDialog?.card,
-    }),
+    queryKey: queryKeys.attendanceDashboardEmployees(cardEmployeeFilters),
     queryFn: () => {
       const range = rangeParams(cardDialog.period, cardDialog.from, cardDialog.to)
       return getDashboardCardEmployees({
         ...range,
         card: cardDialog.card,
+        page: cardPage,
+        pageSize: PAGE_SIZE,
       })
     },
     enabled: Boolean(cardDialog?.period && cardDialog?.card),
+    placeholderData: (previousData, previousQuery) =>
+      previousData && sameDrillDown(previousQuery, cardEmployeeFilters) ? previousData : undefined,
   })
 
   const insightEmployeesQuery = useQuery({
-    queryKey: queryKeys.attendanceDashboardInsightEmployees({
-      ...rangeParams(insightDialog?.period, insightDialog?.from, insightDialog?.to, { allowToday: false }),
-      metric: insightDialog?.metric,
-    }),
+    queryKey: queryKeys.attendanceDashboardInsightEmployees(insightEmployeeFilters),
     queryFn: () => {
       const range = rangeParams(insightDialog.period, insightDialog.from, insightDialog.to, { allowToday: false })
       return getDashboardInsightEmployees({
         ...range,
         metric: insightDialog.metric,
+        page: insightPage,
+        pageSize: PAGE_SIZE,
       })
     },
     enabled: Boolean(insightDialog?.period && insightDialog?.metric),
+    placeholderData: (previousData, previousQuery) =>
+      previousData && sameDrillDown(previousQuery, insightEmployeeFilters) ? previousData : undefined,
   })
 
   const cards = (summaryQuery.data?.cards ?? []).filter(
@@ -537,7 +594,10 @@ export default function DashboardPage() {
                   compact
                   value={cardFrom}
                   max={cardTo || today}
-                  onChange={(event) => setCardFrom(event.target.value)}
+                  onChange={(event) => {
+                    setCardFrom(event.target.value)
+                    setCardPage(1)
+                  }}
                 />
                 <Input
                   id="card-to"
@@ -547,7 +607,10 @@ export default function DashboardPage() {
                   value={cardTo}
                   min={cardFrom || undefined}
                   max={today}
-                  onChange={(event) => setCardTo(event.target.value)}
+                  onChange={(event) => {
+                    setCardTo(event.target.value)
+                    setCardPage(1)
+                  }}
                 />
               </>
             ) : null}
@@ -595,7 +658,8 @@ export default function DashboardPage() {
                   value={cardValue(card)}
                   hint={cardHint(card)}
                   tone={CARD_TONES[card.key] ?? 'default'}
-                  onClick={() =>
+                  onClick={() => {
+                    setCardPage(1)
                     setCardDialog({
                       period: cardPeriod,
                       card: card.key,
@@ -603,7 +667,7 @@ export default function DashboardPage() {
                       from: cardFrom,
                       to: cardTo,
                     })
-                  }
+                  }}
                 />
               ))}
             </MetricGrid>
@@ -698,7 +762,10 @@ export default function DashboardPage() {
                   compact
                   value={insightFrom}
                   max={insightTo || today}
-                  onChange={(event) => setInsightFrom(event.target.value)}
+                  onChange={(event) => {
+                    setInsightFrom(event.target.value)
+                    setInsightPage(1)
+                  }}
                 />
                 <Input
                   id="insight-to"
@@ -708,7 +775,10 @@ export default function DashboardPage() {
                   value={insightTo}
                   min={insightFrom || undefined}
                   max={today}
-                  onChange={(event) => setInsightTo(event.target.value)}
+                  onChange={(event) => {
+                    setInsightTo(event.target.value)
+                    setInsightPage(1)
+                  }}
                 />
               </>
             ) : null}
@@ -729,7 +799,8 @@ export default function DashboardPage() {
                   <InsightCard
                     key={card.metric}
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
+                      setInsightPage(1)
                       setInsightDialog({
                         period: insightPeriod,
                         metric: card.metric,
@@ -737,7 +808,7 @@ export default function DashboardPage() {
                         from: insightFrom,
                         to: insightTo,
                       })
-                    }
+                    }}
                   >
                     <InsightLabel>{card.label}</InsightLabel>
                     <InsightValue>{value}</InsightValue>
@@ -755,7 +826,10 @@ export default function DashboardPage() {
       <Modal
         open={Boolean(cardDialog)}
         title={cardDialog ? `${cardDialog.label}` : 'Attendance'}
-        onClose={() => setCardDialog(null)}
+        onClose={() => {
+          setCardDialog(null)
+          setCardPage(1)
+        }}
       >
         {cardEmployeesQuery.isError ? (
           <FormError>{cardEmployeesQuery.error.message || 'Could not load marks'}</FormError>
@@ -769,6 +843,25 @@ export default function DashboardPage() {
               getRowKey={(row) => (row.date ? `${row.id}:${row.date}` : row.id)}
               emptyLabel="No rows in this group."
             />
+            {(cardEmployeesQuery.data.total ?? 0) > PAGE_SIZE ? (
+              <Pager>
+                <Button type="button" size="sm" variant="secondary" onClick={() => setCardPage((current) => current - 1)} disabled={cardPage <= 1}>
+                  Previous
+                </Button>
+                <span>
+                  Page {cardPage} of {Math.max(1, Math.ceil((cardEmployeesQuery.data.total ?? 0) / PAGE_SIZE))}
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setCardPage((current) => current + 1)}
+                  disabled={cardPage >= Math.max(1, Math.ceil((cardEmployeesQuery.data.total ?? 0) / PAGE_SIZE))}
+                >
+                  Next
+                </Button>
+              </Pager>
+            ) : null}
           </SectionBody>
         ) : null}
       </Modal>
@@ -776,7 +869,10 @@ export default function DashboardPage() {
       <Modal
         open={Boolean(insightDialog)}
         title={insightDialog ? insightDialog.label : 'Employees'}
-        onClose={() => setInsightDialog(null)}
+        onClose={() => {
+          setInsightDialog(null)
+          setInsightPage(1)
+        }}
       >
         {insightEmployeesQuery.isError ? (
           <FormError>{insightEmployeesQuery.error.message || 'Could not load employees'}</FormError>
@@ -790,6 +886,25 @@ export default function DashboardPage() {
               getRowKey={(row) => row.id}
               emptyLabel="No employees with timed attendance in this period."
             />
+            {(insightEmployeesQuery.data.total ?? 0) > PAGE_SIZE ? (
+              <Pager>
+                <Button type="button" size="sm" variant="secondary" onClick={() => setInsightPage((current) => current - 1)} disabled={insightPage <= 1}>
+                  Previous
+                </Button>
+                <span>
+                  Page {insightPage} of {Math.max(1, Math.ceil((insightEmployeesQuery.data.total ?? 0) / PAGE_SIZE))}
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setInsightPage((current) => current + 1)}
+                  disabled={insightPage >= Math.max(1, Math.ceil((insightEmployeesQuery.data.total ?? 0) / PAGE_SIZE))}
+                >
+                  Next
+                </Button>
+              </Pager>
+            ) : null}
           </SectionBody>
         ) : null}
       </Modal>
