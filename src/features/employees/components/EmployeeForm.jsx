@@ -175,9 +175,11 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
           value={values.employeeId}
           onChange={change}
           error={errors.employeeId}
+          hint={creating && nextIdQuery.isError ? 'Could not generate an ID. Enter one yourself.' : undefined}
           disabled={!creating}
           autoComplete="off"
           maxLength={20}
+          placeholder={creating && !canSuggestId ? 'Select department and joining date' : undefined}
         />
         <Input
           id="employee-joining"
@@ -204,33 +206,6 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
         options={[{ value: '', label: 'Select a department' }, ...departments.map((department) => ({ value: department.id, label: department.name }))]}
       />
       {errors.departmentId ? <ErrorText>{errors.departmentId}</ErrorText> : null}
-      <Grid>
-        <Input
-          id="employee-joining"
-          name="joiningDate"
-          label="Joining date"
-          type="date"
-          value={values.joiningDate}
-          onChange={change}
-          error={errors.joiningDate}
-        />
-        <Input
-          id="employee-id"
-          name="employeeId"
-          label="Employee ID"
-          value={values.employeeId}
-          onChange={change}
-          error={errors.employeeId}
-          hint={creating && nextIdQuery.isError ? 'Could not generate an ID. Enter one yourself.' : undefined}
-          disabled={!creating}
-          autoComplete="off"
-          maxLength={20}
-          placeholder={creating && !canSuggestId ? 'Select department and joining date' : undefined}
-        />
-        <Input id="employee-first" name="firstName" label="First name" value={values.firstName} onChange={change} error={errors.firstName} maxLength={100} autoComplete="off" />
-        <Input id="employee-last" name="lastName" label="Last name" value={values.lastName} onChange={change} error={errors.lastName} maxLength={100} autoComplete="off" />
-      </Grid>
-      <Input id="employee-email" name="email" label="Email" type="email" value={values.email} onChange={change} error={errors.email} maxLength={254} autoComplete="off" />
       {creating ? (
         <Select
           id="employee-status"

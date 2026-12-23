@@ -1,7 +1,8 @@
 import { styled } from '@mui/material/styles'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import Input from '../../../components/common/Input'
+import Loader from '../../../components/common/Loader'
 import Modal from '../../../components/common/Modal'
 import Select from '../../../components/common/Select'
 import StatCard from '../../../components/data-display/StatCard'
@@ -408,14 +409,12 @@ export default function DashboardPage() {
     queryKey: queryKeys.attendanceDashboardSummary(cardFilters),
     queryFn: () => getDashboardSummary(cardFilters),
     enabled: cardReady,
-    placeholderData: keepPreviousData,
   })
 
   const insightsQuery = useQuery({
     queryKey: queryKeys.attendanceDashboardInsights(insightFilters),
     queryFn: () => getDashboardInsights(insightFilters),
     enabled: insightReady,
-    placeholderData: keepPreviousData,
   })
 
   const cardEmployeesQuery = useQuery({
@@ -431,7 +430,6 @@ export default function DashboardPage() {
       })
     },
     enabled: Boolean(cardDialog?.period && cardDialog?.card),
-    placeholderData: keepPreviousData,
   })
 
   const insightEmployeesQuery = useQuery({
@@ -447,7 +445,6 @@ export default function DashboardPage() {
       })
     },
     enabled: Boolean(insightDialog?.period && insightDialog?.metric),
-    placeholderData: keepPreviousData,
   })
 
   const cards = (summaryQuery.data?.cards ?? []).filter(
@@ -517,7 +514,7 @@ export default function DashboardPage() {
 
   return (
     <Page>
-      <Section aria-label="Attendance summary" aria-busy={cardReady && summaryQuery.isFetching && !summaryQuery.data ? true : undefined}>
+      <Section aria-label="Attendance summary" aria-busy={cardReady && summaryQuery.isFetching ? true : undefined}>
         <SectionHead>
           <div>
             <h2 style={{ fontSize: '17px' }}>Attendance overview</h2>
@@ -559,6 +556,7 @@ export default function DashboardPage() {
 
         {!cardReady ? <Status>Choose a from and to date.</Status> : null}
         {summaryQuery.isError ? <FormError>{summaryQuery.error.message || 'Could not load attendance summary'}</FormError> : null}
+        {cardReady && summaryQuery.isPending ? <Loader label="Loading attendance summary" /> : null}
 
         {summaryQuery.data ? (
           <SectionBody dimmed={summaryRefreshing} aria-busy={summaryRefreshing || undefined} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -677,7 +675,7 @@ export default function DashboardPage() {
         ) : null}
       </Section>
 
-      <Section aria-label="Key insights" aria-busy={insightReady && insightsQuery.isFetching && !insightsQuery.data ? true : undefined}>
+      <Section aria-label="Key insights" aria-busy={insightReady && insightsQuery.isFetching ? true : undefined}>
         <SectionHead>
           <div>
             <h2 style={{ fontSize: '17px' }}>Key insights</h2>
@@ -719,6 +717,7 @@ export default function DashboardPage() {
 
         {!insightReady ? <Status>Choose a from and to date.</Status> : null}
         {insightsQuery.isError ? <FormError>{insightsQuery.error.message || 'Could not load insights'}</FormError> : null}
+        {insightReady && insightsQuery.isPending ? <Loader label="Loading insights" /> : null}
 
         {insightsQuery.data ? (
           <SectionBody dimmed={insightsRefreshing} aria-busy={insightsRefreshing || undefined}>
@@ -761,6 +760,7 @@ export default function DashboardPage() {
         {cardEmployeesQuery.isError ? (
           <FormError>{cardEmployeesQuery.error.message || 'Could not load marks'}</FormError>
         ) : null}
+        {cardEmployeesQuery.isPending ? <Loader label="Loading marks" /> : null}
         {cardEmployeesQuery.data ? (
           <SectionBody dimmed={cardEmployeesQuery.isFetching}>
             <DataTable
@@ -781,6 +781,7 @@ export default function DashboardPage() {
         {insightEmployeesQuery.isError ? (
           <FormError>{insightEmployeesQuery.error.message || 'Could not load employees'}</FormError>
         ) : null}
+        {insightEmployeesQuery.isPending ? <Loader label="Loading employees" /> : null}
         {insightEmployeesQuery.data ? (
           <SectionBody dimmed={insightEmployeesQuery.isFetching}>
             <DataTable
