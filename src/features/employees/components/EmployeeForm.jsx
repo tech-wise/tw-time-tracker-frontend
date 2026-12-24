@@ -2,6 +2,7 @@ import { styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import Button from '../../../components/common/Button'
+import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import FilePicker from '../../../components/common/FilePicker'
 import Input from '../../../components/common/Input'
 import Select from '../../../components/common/Select'
@@ -13,8 +14,15 @@ import { getNextEmployeeId } from '../services/employeeApi'
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024
 const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const AVATAR_ERROR = 'Use a JPEG, PNG, or WebP image up to 2MB'
 
-function validate(values, { creating, file, today }) {
+function avatarFileError(file) {
+  if (!file) return ''
+  if (!AVATAR_TYPES.includes(file.type) || file.size > MAX_AVATAR_BYTES) return AVATAR_ERROR
+  return ''
+}
+
+function validate(values, { creating, today }) {
   const errors = {}
   if (creating) {
     const employeeId = values.employeeId.trim().toUpperCase()
@@ -53,10 +61,6 @@ function validate(values, { creating, file, today }) {
     ) {
       errors.emergencyContactEmployeeCode = 'Use 3 to 20 letters or digits'
     }
-  }
-  if (file) {
-    if (!AVATAR_TYPES.includes(file.type)) errors.avatar = 'Use a JPEG, PNG, or WebP image'
-    else if (file.size > MAX_AVATAR_BYTES) errors.avatar = 'Image must be 2MB or smaller'
   }
   return errors
 }
@@ -114,6 +118,7 @@ const Actions = styled('div')({
 })
 
 export default function EmployeeForm({ employee, departments, departmentsReady = true, submitting, serverError, onSubmit, onCancel }) {
+  const dispatch = useDispatchDialog()
   const creating = !employee
   const today = todayInZone()
   const [values, setValues] = useState({
@@ -155,10 +160,28 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
     setErrors((current) => ({ ...current, [name]: undefined }))
   }
 
+  function handleAvatarChange(event) {
+    const nextFile = event.target.files?.[0] ?? null
+    const message = avatarFileError(nextFile)
+    if (message) {
+      event.target.value = ''
+      setFile(null)
+      dispatch.error(message)
+      return
+    }
+    setFile(nextFile)
+  }
+
   function handleSubmit(event) {
     event.preventDefault()
-    const nextErrors = validate(values, { creating, file, today })
+    const nextErrors = validate(values, { creating, today })
     setErrors(nextErrors)
+    const message = avatarFileError(file)
+    if (message) {
+      setFile(null)
+      dispatch.error(message)
+      return
+    }
     if (Object.keys(nextErrors).length > 0) return
     onSubmit(values, file)
   }
@@ -289,12 +312,8 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
         <FilePicker
           id="employee-avatar"
           accept="image/jpeg,image/png,image/webp"
-          onChange={(event) => {
-            setFile(event.target.files?.[0] ?? null)
-            setErrors((current) => ({ ...current, avatar: undefined }))
-          }}
+          onChange={handleAvatarChange}
         />
-        {errors.avatar ? <ErrorText>{errors.avatar}</ErrorText> : null}
       </FileField>
       {creating ? (
         <Check>

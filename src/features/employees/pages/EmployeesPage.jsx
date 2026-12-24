@@ -180,7 +180,17 @@ export default function EmployeesPage() {
       await saveMutation.mutateAsync({ values, file })
     } catch (error) {
       const fields = error instanceof ApiError ? fieldErrors(error) : {}
+      if (fields.avatar) {
+        dispatch.error(fields.avatar)
+        const otherMessage = Object.entries(fields).find(([key]) => key !== 'avatar')?.[1]
+        if (otherMessage) setFormError(otherMessage)
+        return
+      }
       const message = Object.values(fields)[0] || error.message || 'Could not save the employee'
+      if (file && Object.keys(fields).length === 0) {
+        dispatch.error(error.message || 'Could not save the employee')
+        return
+      }
       setFormError(message)
       dispatch.error(error.message || 'Could not save the employee')
     }
