@@ -1,3 +1,8 @@
+import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined'
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
+import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
+import HourglassTopOutlinedIcon from '@mui/icons-material/HourglassTopOutlined'
+import PersonOffOutlinedIcon from '@mui/icons-material/PersonOffOutlined'
 import { styled } from '@mui/material/styles'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -229,11 +234,11 @@ export default function EmployeesPage() {
   return (
     <Page>
       <Stats>
-        <StatCard label="Employees" value={totalCount.data ?? '—'} />
-        <StatCard label="Permanent" value={permanentCount.data ?? '—'} />
-        <StatCard label="Contract" value={contractCount.data ?? '—'} />
-        <StatCard label="Probation" value={probationCount.data ?? '—'} />
-        <StatCard label="Left" value={resignedCount.isSuccess && terminatedCount.isSuccess ? left : '—'} />
+        <StatCard label="Employees" value={totalCount.data ?? '—'} icon={<GroupsOutlinedIcon />} />
+        <StatCard label="Permanent" value={permanentCount.data ?? '—'} icon={<BadgeOutlinedIcon />} />
+        <StatCard label="Contract" value={contractCount.data ?? '—'} icon={<DescriptionOutlinedIcon />} />
+        <StatCard label="Probation" value={probationCount.data ?? '—'} icon={<HourglassTopOutlinedIcon />} />
+        <StatCard label="Left" value={resignedCount.isSuccess && terminatedCount.isSuccess ? left : '—'} icon={<PersonOffOutlinedIcon />} />
       </Stats>
 
       <Filters>
