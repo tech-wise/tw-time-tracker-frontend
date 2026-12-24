@@ -440,12 +440,19 @@ const FileRow = styled('div')({
   '& p': { margin: 0, width: '100%', color: tokens.textMuted, fontSize: 12 },
 })
 
+function avatarErrorMessage(caught, fallback) {
+  if (caught instanceof ApiError) {
+    const fields = fieldErrors(caught)
+    return fields.avatar || caught.message || fallback
+  }
+  return caught?.message || fallback
+}
+
 function ProfileCard() {
   const dispatch = useDispatchDialog()
   const queryClient = useQueryClient()
   const profileQuery = useQuery({ queryKey: queryKeys.profile, queryFn: getProfile })
   const profile = profileQuery.data
-  const [error, setError] = useState('')
   const uploadMutation = useMutation({ mutationFn: uploadOwnAvatar })
   const deleteMutation = useMutation({ mutationFn: deleteOwnAvatar })
 
@@ -458,27 +465,24 @@ function ProfileCard() {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
-    setError('')
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
-      setError('Use a JPEG, PNG, or WebP image up to 2MB')
+      dispatch.error('Use a JPEG, PNG, or WebP image up to 2MB')
       return
     }
     try {
       const result = await uploadMutation.mutateAsync(file)
       await refresh(result.message || 'Updated successfully.')
     } catch (caught) {
-      const fields = caught instanceof ApiError ? fieldErrors(caught) : {}
-      setError(fields.avatar || caught.message || 'Could not update the avatar')
+      dispatch.error(avatarErrorMessage(caught, 'Could not update the avatar'))
     }
   }
 
   async function handleRemove() {
-    setError('')
     try {
       const result = await deleteMutation.mutateAsync()
       await refresh(result.message || 'Deletion successful.')
     } catch (caught) {
-      setError(caught.message || 'Could not remove the avatar')
+      dispatch.error(avatarErrorMessage(caught, 'Could not remove the avatar'))
     }
   }
 
@@ -520,7 +524,6 @@ function ProfileCard() {
               <dd>{formatIsoDate(profile.joiningDate) || '—'}</dd>
             </div>
           </Facts>
-          {error ? <FormError>{error}</FormError> : null}
           <FileRow>
             <p>JPEG, PNG, or WebP, up to 2MB.</p>
             <FilePicker
