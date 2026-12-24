@@ -5,6 +5,10 @@ const Card = styled('article', {
   shouldForwardProp: (prop) => prop !== 'clickable',
 })(({ clickable }) => ({
   boxSizing: 'border-box',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 12,
   width: '100%',
   minWidth: 0,
   minHeight: 92,
@@ -69,6 +73,29 @@ const Delta = styled('p', {
   color: tone === 'positive' ? tokens.brandForeground : tone === 'negative' ? tokens.redForeground : tokens.textMuted,
 }))
 
+const Body = styled('div')({
+  minWidth: 0,
+  flex: 1,
+})
+
+const IconWrap = styled('span', {
+  shouldForwardProp: (prop) => prop !== 'tone',
+})(({ tone = 'default' }) => ({
+  display: 'grid',
+  placeItems: 'center',
+  flex: 'none',
+  color:
+    tone === 'positive'
+      ? tokens.brandForeground
+      : tone === 'negative'
+        ? tokens.redForeground
+        : tone === 'warning'
+          ? '#d97706'
+          : tokens.brandForeground,
+  opacity: 0.78,
+  '& svg': { fontSize: 34 },
+}))
+
 function formatDelta(delta) {
   if (delta == null || Number.isNaN(delta)) return null
   if (delta === 0) return 'Same as last period'
@@ -84,7 +111,7 @@ function deltaTone(delta, invert = false) {
   return upIsGood ? 'negative' : 'positive'
 }
 
-export default function StatCard({ label, value, hint, delta, invertDelta = false, tone = 'default', onClick }) {
+export default function StatCard({ label, value, hint, delta, invertDelta = false, tone = 'default', onClick, icon }) {
   const clickable = typeof onClick === 'function'
   const deltaLabel = formatDelta(delta)
   return (
@@ -104,10 +131,17 @@ export default function StatCard({ label, value, hint, delta, invertDelta = fals
       role={clickable ? 'button' : undefined}
       tabIndex={clickable ? 0 : undefined}
     >
-      <Label>{label}</Label>
-      <Value>{value}</Value>
-      {deltaLabel ? <Delta tone={deltaTone(delta, invertDelta)}>{deltaLabel}</Delta> : null}
-      {hint ? <Hint tone={tone}>{hint}</Hint> : null}
+      <Body>
+        <Label>{label}</Label>
+        <Value>{value}</Value>
+        {deltaLabel ? <Delta tone={deltaTone(delta, invertDelta)}>{deltaLabel}</Delta> : null}
+        {hint ? <Hint tone={tone}>{hint}</Hint> : null}
+      </Body>
+      {icon ? (
+        <IconWrap tone={tone} aria-hidden="true">
+          {icon}
+        </IconWrap>
+      ) : null}
     </Card>
   )
 }

@@ -1,3 +1,15 @@
+import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined'
+import DonutLargeOutlinedIcon from '@mui/icons-material/DonutLargeOutlined'
+import EventBusyOutlinedIcon from '@mui/icons-material/EventBusyOutlined'
+import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
+import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined'
+import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined'
+import HowToRegOutlinedIcon from '@mui/icons-material/HowToRegOutlined'
+import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined'
+import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined'
+import MonitorHeartOutlinedIcon from '@mui/icons-material/MonitorHeartOutlined'
+import MoreTimeOutlinedIcon from '@mui/icons-material/MoreTimeOutlined'
+import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined'
 import { keyframes, styled } from '@mui/material/styles'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
@@ -32,6 +44,17 @@ const CARD_TONES = {
   extra_days: 'positive',
   overtime: 'warning',
   late_sitting: 'negative',
+}
+
+const CARD_ICONS = {
+  total: <GroupsOutlinedIcon />,
+  present: <HowToRegOutlinedIcon />,
+  on_leave: <EventBusyOutlinedIcon />,
+  wfh: <HomeWorkOutlinedIcon />,
+  unknown: <HelpOutlineOutlinedIcon />,
+  overtime: <MoreTimeOutlinedIcon />,
+  late: <LoginOutlinedIcon />,
+  late_sitting: <LogoutOutlinedIcon />,
 }
 
 const MIX_COLORS = {
@@ -709,6 +732,7 @@ export default function DashboardPage() {
                   value={formatPercent(summaryQuery.data.coveragePercent)}
                   hint="Marked / expected slots"
                   tone="positive"
+                  icon={<DonutLargeOutlinedIcon />}
                 />
               </GridCell>
               <GridCell>
@@ -717,6 +741,7 @@ export default function DashboardPage() {
                   value={formatPercent(summaryQuery.data.punctualityPercent)}
                   hint="On-time check-ins"
                   tone="default"
+                  icon={<ScheduleOutlinedIcon />}
                 />
               </GridCell>
               <GridCell>
@@ -725,6 +750,7 @@ export default function DashboardPage() {
                   value={formatPercent(summaryQuery.data.healthPercent)}
                   hint="Present + WFH / expected"
                   tone="positive"
+                  icon={<MonitorHeartOutlinedIcon />}
                 />
               </GridCell>
             </OverviewGrid>
@@ -737,6 +763,7 @@ export default function DashboardPage() {
                   value={cardValue(card)}
                   hint={cardHint(card)}
                   tone={CARD_TONES[card.key] ?? 'default'}
+                  icon={CARD_ICONS[card.key] ?? <AccessTimeOutlinedIcon />}
                   onClick={() => {
                     setCardPage(1)
                     cardSort.onSortChange('', '')
