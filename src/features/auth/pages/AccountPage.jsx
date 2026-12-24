@@ -1,12 +1,12 @@
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined'
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined'
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined'
 import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Button from '../../../components/common/Button'
 import Loader from '../../../components/common/Loader'
-import FilePicker from '../../../components/common/FilePicker'
 import { useDispatchDialog } from '../../../components/common/DispatchDialog/useDispatchDialog'
 import Icon from '../../../components/common/Icon'
 import Input from '../../../components/common/Input'
@@ -399,6 +399,46 @@ const Portrait = styled('div')({
   gap: 16,
 })
 
+const AvatarWrap = styled('div')({
+  position: 'relative',
+  flex: 'none',
+  width: 72,
+  height: 72,
+})
+
+const HiddenFile = styled('input')({
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  padding: 0,
+  margin: -1,
+  overflow: 'hidden',
+  clip: 'rect(0, 0, 0, 0)',
+  whiteSpace: 'nowrap',
+  border: 0,
+})
+
+const EditPhoto = styled('button')({
+  position: 'absolute',
+  right: -2,
+  bottom: -2,
+  display: 'grid',
+  placeItems: 'center',
+  width: 26,
+  height: 26,
+  margin: 0,
+  padding: 0,
+  border: `2px solid ${tokens.surface}`,
+  borderRadius: '50%',
+  background: tokens.brand,
+  color: '#fff',
+  cursor: 'pointer',
+  lineHeight: 0,
+  '&:hover': { background: tokens.brandDeep },
+  '&:disabled': { opacity: 0.55, cursor: 'not-allowed' },
+  '& svg': { fontSize: 14 },
+})
+
 const Identity = styled('div')({
   display: 'flex',
   flexDirection: 'column',
@@ -455,6 +495,7 @@ function ProfileCard() {
   const profile = profileQuery.data
   const uploadMutation = useMutation({ mutationFn: uploadOwnAvatar })
   const deleteMutation = useMutation({ mutationFn: deleteOwnAvatar })
+  const fileInputRef = useRef(null)
 
   async function refresh(message) {
     await queryClient.invalidateQueries({ queryKey: queryKeys.profile })
@@ -494,7 +535,25 @@ function ProfileCard() {
       {profile ? (
         <>
           <Portrait>
-            <EmployeeAvatar employee={profile} size={72} />
+            <AvatarWrap>
+              <EmployeeAvatar employee={profile} size={72} />
+              <HiddenFile
+                ref={fileInputRef}
+                id="own-avatar"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={uploadMutation.isPending}
+                onChange={handleFile}
+              />
+              <EditPhoto
+                type="button"
+                aria-label="Change profile photo"
+                disabled={uploadMutation.isPending}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <EditOutlinedIcon />
+              </EditPhoto>
+            </AvatarWrap>
             <Identity>
               <strong>
                 {profile.firstName} {profile.lastName}
@@ -525,13 +584,6 @@ function ProfileCard() {
             </div>
           </Facts>
           <FileRow>
-            <p>JPEG, PNG, or WebP, up to 2MB.</p>
-            <FilePicker
-              id="own-avatar"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={handleFile}
-              disabled={uploadMutation.isPending}
-            />
             {profile.avatarUrl ? (
               <Button type="button" variant="secondary" onClick={handleRemove} disabled={deleteMutation.isPending}>
                 {deleteMutation.isPending ? 'Removing' : 'Remove photo'}
