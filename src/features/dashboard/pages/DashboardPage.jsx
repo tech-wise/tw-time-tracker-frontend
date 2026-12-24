@@ -19,6 +19,7 @@ import {
   getDashboardSummary,
 } from '../../attendance/services/attendanceApi'
 import AttendanceBoard from '../components/AttendanceBoard'
+import ExtraDaysChart from '../components/ExtraDaysChart'
 import InsightChart from '../components/InsightChart'
 
 const CARD_TONES = {
@@ -109,6 +110,19 @@ function rangeParams(period, from, to, { allowToday = true } = {}) {
 
 function customReady(period, from, to) {
   return period !== 'custom' || Boolean(from && to && from <= to)
+}
+
+function groupExtraDays(items) {
+  const byDate = new Map()
+  for (const row of items) {
+    if (!row?.date) continue
+    const current = byDate.get(row.date) ?? { date: row.date, count: 0, people: 0, employees: [] }
+    current.employees.push(row)
+    current.count += 1
+    current.people = new Set(current.employees.map((employee) => employee.id)).size
+    byDate.set(row.date, current)
+  }
+  return [...byDate.values()].sort((left, right) => left.date.localeCompare(right.date))
 }
 
 const Page = styled('div')({
@@ -209,9 +223,9 @@ const Panel = styled('div')({
   flexDirection: 'column',
   gap: 10,
   flex: 1,
-  height: 180,
-  minHeight: 180,
-  maxHeight: 180,
+  height: 204,
+  minHeight: 204,
+  maxHeight: 204,
   overflow: 'hidden',
   padding: '12px 14px',
   background: tokens.surface,
@@ -227,6 +241,19 @@ const PanelTitle = styled('div')({
   gap: 8,
   '& h3': { margin: 0, fontSize: 13, fontWeight: 650 },
   '& span': { color: tokens.textMuted, fontSize: 11 },
+})
+
+const ExtraDaysTitle = styled('button')({
+  margin: 0,
+  padding: 0,
+  border: 0,
+  background: 'transparent',
+  color: 'inherit',
+  font: 'inherit',
+  fontSize: 13,
+  fontWeight: 650,
+  cursor: 'pointer',
+  textAlign: 'left',
 })
 
 const MixBar = styled('div')({
@@ -272,47 +299,6 @@ const Dot = styled('span', {
   background: color,
   flex: 'none',
 }))
-
-const AwayList = styled('ul')({
-  listStyle: 'none',
-  margin: 0,
-  padding: 0,
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 6,
-  flex: 1,
-  minHeight: 0,
-  overflow: 'auto',
-})
-
-const AwayItem = styled('li')({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 8,
-  padding: '6px 0',
-  borderBottom: `1px solid ${tokens.line}`,
-  '&:last-child': { borderBottom: 0 },
-})
-
-const Badge = styled('span', {
-  shouldForwardProp: (prop) => prop !== 'tone',
-})(({ tone = 'late' }) => ({
-  flex: 'none',
-  padding: '2px 8px',
-  borderRadius: 999,
-  background: tone === 'extra' ? tokens.brandSoft : tokens.redSoft,
-  color: tone === 'extra' ? tokens.brandForeground : tokens.redForeground,
-  fontSize: 11,
-  fontWeight: 650,
-}))
-
-const ExtraItem = styled(AwayItem)({
-  background: 'linear-gradient(90deg, rgba(20, 96, 172, 0.06), transparent 70%)',
-  margin: '0 -6px',
-  padding: '6px 6px',
-  borderRadius: 8,
-})
 
 const InsightGrid = styled('div')({
   display: 'grid',
@@ -470,6 +456,7 @@ export default function DashboardPage() {
   const [insightTo, setInsightTo] = useState(defaultInsight.to)
   const [cardDialog, setCardDialog] = useState(null)
   const [insightDialog, setInsightDialog] = useState(null)
+  const [extraDayDialog, setExtraDayDialog] = useState(null)
   const [cardPage, setCardPage] = useState(1)
   const [insightPage, setInsightPage] = useState(1)
   const cardSort = useTableSort()
@@ -569,6 +556,9 @@ export default function DashboardPage() {
   const mix = summaryQuery.data?.mix ?? []
   const mixVisible = mix.filter((slice) => (slice.count || 0) > 0)
   const extraDays = summaryQuery.data?.extraDays
+  const extraDaySeries = extraDays?.series?.length
+    ? extraDays.series
+    : groupExtraDays(extraDays?.items ?? [])
   // Extra days is weekend/holiday work — omit for a single weekday (e.g. Today).
   const showExtraDays = extraDays != null
   // Mix only beside Extra days (≥2 non-zero categories); avoid a lone full-width bar.
@@ -578,6 +568,14 @@ export default function DashboardPage() {
   const insightsRefreshing = insightReady && insightsQuery.isFetching && Boolean(insightsQuery.data)
   const rangeHint = periodHint(summaryQuery.data?.from, summaryQuery.data?.to)
   const mixTotal = mixVisible.reduce((sum, slice) => sum + (slice.count || 0), 0)
+  const extraDayRows = extraDaySeries
+    .filter((point) => !extraDayDialog?.date || point.date === extraDayDialog.date)
+    .flatMap((point) =>
+      (point.employees ?? []).map((employee) => ({
+        ...employee,
+        date: point.date,
+      })),
+    )
 
   const cardColumns = useMemo(() => {
     const columns = [
@@ -759,30 +757,23 @@ export default function DashboardPage() {
                 {showExtraDays ? (
                   <Panel>
                     <PanelTitle>
-                      <h3>
+                      <ExtraDaysTitle
+                        type="button"
+                        onClick={() => extraDaySeries.length > 0 && setExtraDayDialog({ date: null })}
+                        disabled={extraDaySeries.length === 0}
+                      >
                         Extra days
                         {extraDaysCard != null ? <Muted> · {extraDaysCard.count}</Muted> : null}
-                      </h3>
+                      </ExtraDaysTitle>
                       <span>{rangeHint || 'Selected period'}</span>
                     </PanelTitle>
-                    {(extraDays?.items?.length ?? 0) === 0 ? (
+                    {extraDaySeries.length === 0 ? (
                       <Status>No weekend or holiday work in this period.</Status>
                     ) : (
-                      <AwayList>
-                        {extraDays.items.map((row) => (
-                          <ExtraItem key={`${row.id}-${row.date}`}>
-                            <div>
-                              <Name>{employeeName(row)}</Name>
-                              <Muted>
-                                {' '}
-                                · {row.date ? formatIsoDate(row.date) : '—'}
-                                {row.detail ? ` · ${row.detail}` : ''}
-                              </Muted>
-                            </div>
-                            <Badge tone="extra">Extra</Badge>
-                          </ExtraItem>
-                        ))}
-                      </AwayList>
+                      <ExtraDaysChart
+                        series={extraDaySeries}
+                        onSelect={(point) => setExtraDayDialog({ date: point.date })}
+                      />
                     )}
                   </Panel>
                 ) : null}
@@ -915,6 +906,48 @@ export default function DashboardPage() {
       </Section>
 
       <AttendanceBoard />
+
+      <Modal
+        open={Boolean(extraDayDialog)}
+        title={
+          extraDayDialog?.date
+            ? `Extra days · ${formatIsoDate(extraDayDialog.date)}`
+            : 'Extra days'
+        }
+        onClose={() => setExtraDayDialog(null)}
+      >
+        <DataTable
+          columns={[
+            {
+              key: 'name',
+              header: 'Employee',
+              sortValue: (row) => employeeName(row),
+              render: (row) => (
+                <span>
+                  <Name>{employeeName(row)}</Name>
+                  <Muted> · {row.employeeId}</Muted>
+                </span>
+              ),
+            },
+            {
+              key: 'date',
+              header: 'Date',
+              render: (row) => (row.date ? formatIsoDate(row.date) : '—'),
+            },
+            { key: 'designation', header: 'Designation', render: (row) => row.designation || '—' },
+            {
+              key: 'department',
+              header: 'Department',
+              sortValue: (row) => row.departmentName || '',
+              render: (row) => row.departmentName || '—',
+            },
+            { key: 'detail', header: 'Status', render: (row) => row.detail || '—' },
+          ]}
+          rows={extraDayRows}
+          getRowKey={(row) => `${row.id}:${row.date}`}
+          emptyLabel="No extra days in this selection."
+        />
+      </Modal>
 
       <Modal
         open={Boolean(cardDialog)}
