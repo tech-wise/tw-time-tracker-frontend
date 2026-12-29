@@ -20,6 +20,7 @@ export function employeeName(employee) {
 
 export const exceptionTypeLabels = {
   ATTENDANCE_WITHOUT_TIMES: 'Attendance without check-in/out',
+  SALARY_OUTSIDE_SYSTEM: 'Salary handled outside the system',
 }
 
 export const exceptionTypes = Object.keys(exceptionTypeLabels)

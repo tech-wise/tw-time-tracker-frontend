@@ -149,9 +149,9 @@ export default function EmployeeExceptionsSection({ employeeId, items, error, ca
     <Section>
       <h3 style={{ fontSize: '16px' }}>Exceptions</h3>
       <Status>
-        Permanent has no end date. Temporary uses a start and end date. Exclude from payroll also hides the person from attendance. No
-        attendance required allows leave marks only; payroll then uses leave deductions (first leave free) and a one-day bonus when there
-        is no leave.
+        Permanent has no end date. Temporary uses a start and end date. Attendance without check-in/out: marking attendance is optional
+        and no times are saved. Salary handled outside the system: payroll does not calculate this employee. Both can be active at the
+        same time.
       </Status>
       {error ? <ErrorText>{error.message || 'Could not load exceptions'}</ErrorText> : null}
       {!error && items.length === 0 ? <Status>No exceptions.</Status> : null}
