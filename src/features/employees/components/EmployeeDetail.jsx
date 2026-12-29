@@ -21,7 +21,7 @@ import {
 } from '../../attendance/format'
 import { listAttendanceStatuses, listEmployeeAttendance } from '../../attendance/services/attendanceApi'
 import { useAuth } from '../../auth/hooks/useAuth'
-import { hasPermission } from '../../auth/permissions'
+import { canViewEmployeeNumber, hasPermission } from '../../auth/permissions'
 import { employeeName, employmentStatuses, statusLabel } from '../labels'
 import {
   changeEmployeeStatus,
@@ -337,6 +337,12 @@ export default function EmployeeDetail({ employee, canManage, onEdit, onChanged 
       {tab === 'general' ? (
         <>
           <Facts>
+            {canViewEmployeeNumber(user) ? (
+              <>
+                <dt>Employee number</dt>
+                <dd>{employee.employeeNumber ?? '—'}</dd>
+              </>
+            ) : null}
             <dt>Email</dt>
             <dd>{employee.email}</dd>
             <dt>Phone</dt>
