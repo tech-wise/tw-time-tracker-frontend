@@ -47,10 +47,12 @@ function validate(values, { creating, today }) {
     values.emergencyFirstName.trim() ||
     values.emergencyLastName.trim() ||
     values.emergencyPhoneNumber.trim() ||
-    values.emergencyContactEmployeeCode.trim()
+    values.emergencyContactEmployeeCode.trim() ||
+    values.emergencyRelationship.trim()
   if (hasEmergency) {
-    if (!values.emergencyFirstName.trim()) errors.emergencyFirstName = 'First name is required'
-    if (!values.emergencyLastName.trim()) errors.emergencyLastName = 'Last name is required'
+    if (!values.emergencyFirstName.trim() && !values.emergencyLastName.trim() && !values.emergencyRelationship.trim()) {
+      errors.emergencyRelationship = 'Enter a name or a relationship'
+    }
     if (!values.emergencyPhoneNumber.trim()) errors.emergencyPhoneNumber = 'Phone is required'
     else if (!/^\+?[0-9]{7,15}$/.test(values.emergencyPhoneNumber.trim())) {
       errors.emergencyPhoneNumber = 'Use 7 to 15 digits, with an optional leading +'
@@ -136,6 +138,7 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
     emergencyLastName: employee?.emergencyContact?.lastName ?? '',
     emergencyPhoneNumber: employee?.emergencyContact?.phoneNumber ?? '',
     emergencyContactEmployeeCode: employee?.emergencyContact?.contactEmployeeCode ?? '',
+    emergencyRelationship: employee?.emergencyContact?.relationship ?? '',
   })
   const [file, setFile] = useState(null)
   const [errors, setErrors] = useState({})
@@ -157,7 +160,11 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
     const { name, value, type, checked } = event.target
     if (name === 'employeeId') setEmployeeIdTouched(value.trim() !== '')
     setValues((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }))
-    setErrors((current) => ({ ...current, [name]: undefined }))
+    setErrors((current) => ({
+      ...current,
+      [name]: undefined,
+      ...(name.startsWith('emergency') ? { emergencyRelationship: undefined } : {}),
+    }))
   }
 
   function handleAvatarChange(event) {
@@ -307,6 +314,17 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
           autoComplete="off"
         />
       </Grid>
+      <Input
+        id="employee-emergency-relationship"
+        name="emergencyRelationship"
+        label="Relationship"
+        value={values.emergencyRelationship}
+        onChange={change}
+        error={errors.emergencyRelationship}
+        placeholder="e.g. Home or Cousin"
+        maxLength={20}
+        autoComplete="off"
+      />
       <FileField>
         <label htmlFor="employee-avatar">Avatar</label>
         <FilePicker

@@ -70,14 +70,16 @@ function emergencyContactBody(values) {
   const lastName = values.emergencyLastName?.trim() ?? ''
   const phoneNumber = values.emergencyPhoneNumber?.trim() ?? ''
   const contactEmployeeCode = values.emergencyContactEmployeeCode?.trim() ?? ''
-  if (!firstName && !lastName && !phoneNumber && !contactEmployeeCode) {
+  const relationship = values.emergencyRelationship?.trim() ?? ''
+  if (!firstName && !lastName && !phoneNumber && !contactEmployeeCode && !relationship) {
     return null
   }
   return {
-    firstName,
-    lastName,
+    firstName: firstName || null,
+    lastName: lastName || null,
     phoneNumber,
     contactEmployeeCode: contactEmployeeCode ? contactEmployeeCode.toUpperCase() : null,
+    relationship: relationship || null,
   }
 }
 

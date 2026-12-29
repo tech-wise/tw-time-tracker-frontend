@@ -206,6 +206,12 @@ function inclusiveDays(from, to) {
   return Math.round((end - start) / 86400000) + 1
 }
 
+function emergencyContactText(contact) {
+  if (!contact) return '—'
+  const name = employeeName(contact)
+  return [name || contact.relationship || '—', name && contact.relationship, contact.phoneNumber, contact.contactEmployeeCode].filter(Boolean).join(' · ')
+}
+
 export default function EmployeeDetail({ employee, canManage, onEdit, onChanged }) {
   const { user } = useAuth()
   const canManageAttendance = hasPermission(user, 'attendance.manage')
@@ -356,13 +362,7 @@ export default function EmployeeDetail({ employee, canManage, onEdit, onChanged 
             <dt>Login</dt>
             <dd>{employee.userId ? 'Administrator account' : 'No login'}</dd>
             <dt>Emergency contact</dt>
-            <dd>
-              {employee.emergencyContact
-                ? `${employee.emergencyContact.firstName} ${employee.emergencyContact.lastName} · ${employee.emergencyContact.phoneNumber}${
-                    employee.emergencyContact.contactEmployeeCode ? ` · ${employee.emergencyContact.contactEmployeeCode}` : ''
-                  }`
-                : '—'}
-            </dd>
+            <dd>{emergencyContactText(employee.emergencyContact)}</dd>
           </Facts>
 
           <Section>
