@@ -81,6 +81,13 @@ const Grid = styled('div')({
   '@media (max-width: 640px)': { gridTemplateColumns: '1fr' },
 })
 
+const SectionTitle = styled('h3')({
+  margin: '8px 0 0',
+  color: tokens.text,
+  fontSize: 16,
+  fontWeight: 650,
+})
+
 const Check = styled('label')({
   display: 'flex',
   alignItems: 'flex-start',
@@ -270,7 +277,7 @@ export default function EmployeeForm({ employee, departments, departmentsReady =
           required
         />
       </Grid>
-      <p>Emergency contact (optional)</p>
+      <SectionTitle>Emergency contact (optional)</SectionTitle>
       <Grid>
         <Input
           id="employee-emergency-first"
