@@ -8,15 +8,43 @@ const Form = styled('form')({
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.fieldGap,
-  maxWidth: 480,
+  width: '100%',
   '& > p': { margin: 0, color: tokens.textSecondary, fontSize: 13, lineHeight: 1.5 },
 })
 
 const Grid = styled('div')({
   display: 'grid',
-  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-  gap: tokens.fieldGap,
-  '@media (max-width: 600px)': { gridTemplateColumns: '1fr' },
+  gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+  gridTemplateRows: 'auto auto auto',
+  columnGap: tokens.fieldGap,
+  rowGap: 6,
+  '& > div': {
+    display: 'grid',
+    gridTemplateRows: 'subgrid',
+    gridRow: 'span 3',
+    gap: 6,
+    alignContent: 'start',
+  },
+  '& > div > div:first-of-type': {
+    alignItems: 'end',
+  },
+  '& label': {
+    lineHeight: 1.3,
+  },
+  '@media (max-width: 900px)': {
+    gridTemplateColumns: '1fr',
+    gridTemplateRows: 'none',
+    rowGap: tokens.fieldGap,
+    '& > div': {
+      display: 'flex',
+      flexDirection: 'column',
+      gridRow: 'auto',
+      gap: 6,
+    },
+    '& > div > div:first-of-type': {
+      alignItems: 'center',
+    },
+  },
 })
 
 const FormError = styled('p')({
@@ -27,7 +55,7 @@ const FormError = styled('p')({
 
 const Actions = styled('div')({
   display: 'flex',
-  justifyContent: 'flex-end',
+  justifyContent: 'flex-start',
   gap: 10,
 })
 

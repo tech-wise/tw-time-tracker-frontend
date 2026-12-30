@@ -15,10 +15,12 @@ import { ApiError } from '../../../services/api/api-client'
 import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import { useColorMode } from '../../../contexts/ColorModeContext'
+import AttendanceRulesSection from '../../attendance/components/AttendanceRulesSection'
 import { formatIsoDate } from '../../attendance/format'
 import { EmployeeAvatar } from '../../employees/components/EmployeeName'
 import { statusLabel } from '../../employees/labels'
 import { useAuth } from '../hooks/useAuth'
+import { hasPermission, isAdminRole } from '../permissions'
 import {
   deleteOwnAvatar,
   fieldErrors,
@@ -194,6 +196,7 @@ export default function AccountPage() {
   })
   const devices = devicesQuery.data ?? []
   const devicesError = devicesQuery.error?.message || ''
+  const canViewAttendanceRules = isAdminRole(user) && hasPermission(user, 'attendance.read')
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -303,6 +306,12 @@ export default function AccountPage() {
           </Button>
         </Submit>
       </Card>
+
+      {user?.mustChangePassword || !canViewAttendanceRules ? null : (
+        <Wide>
+          <AttendanceRulesSection />
+        </Wide>
+      )}
 
       {user?.mustChangePassword ? null : (
         <Wide>
