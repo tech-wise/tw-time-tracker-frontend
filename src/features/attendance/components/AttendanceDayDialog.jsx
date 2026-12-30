@@ -1,6 +1,6 @@
 import { styled } from '@mui/material/styles'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Button from '../../../components/common/Button'
 import { CommentComposer, CommentItem, CommentThread } from '../../../components/common/CommentThread'
 import Loader from '../../../components/common/Loader'
@@ -12,14 +12,19 @@ import { queryKeys } from '../../../services/api/queryKeys'
 import { tokens } from '../../../theme'
 import {
   attendanceLogDurationOptions,
+  clampClockToMax,
+  clockDurationHours,
   clockInputValue,
+  defaultCheckOutTime,
   formatClock,
   formatIsoDate,
   formatStamp,
   isAttendanceDateLocked,
+  nowClockInZone,
   OFFICE_END,
   OFFICE_START,
   sourceLabel,
+  statusesForWorkedHours,
   statusTone,
   todayInZone,
   unmarkedEditDeadline,
@@ -39,6 +44,7 @@ import {
   unmarkAttendance,
   updateAttendanceComment,
 } from '../services/attendanceApi'
+import { getMachineAttendanceRules } from '../services/attendanceRulesApi'
 
 const Stack = styled('div')({
   display: 'flex',
@@ -143,6 +149,11 @@ const TimeField = styled('div')({
     color: tokens.text,
   },
   '& input:focus': { outline: 'none', borderColor: tokens.brand },
+  '& input:disabled': {
+    background: tokens.surfaceMuted,
+    color: tokens.textMuted,
+    cursor: 'not-allowed',
+  },
 })
 
 const Actions = styled('div')({
@@ -349,17 +360,18 @@ export function AttendanceHistory({ history, statuses }) {
   )
 }
 
-function initialTimes(mark, allowEmptyTimes) {
+function initialTimes(mark, allowEmptyTimes, date) {
+  const checkoutMax = date === todayInZone() ? nowClockInZone() : ''
   if (mark?.checkInAt || mark?.checkOutAt) {
     return {
       checkInTime: mark.checkInAt ? clockInputValue(mark.checkInAt) : '',
-      checkOutTime: mark.checkOutAt ? clockInputValue(mark.checkOutAt) : '',
+      checkOutTime: clampClockToMax(mark.checkOutAt ? clockInputValue(mark.checkOutAt) : '', checkoutMax),
     }
   }
   if (mark?.status === 'LEAVE' || allowEmptyTimes) return { checkInTime: '', checkOutTime: '' }
   return {
     checkInTime: OFFICE_START,
-    checkOutTime: OFFICE_END,
+    checkOutTime: defaultCheckOutTime(date),
   }
 }
 
@@ -368,8 +380,12 @@ export function AttendanceMarkForm({ employeeId, date, mark, statuses, canManage
     queryKey: queryKeys.employeeExceptions(employeeId),
     queryFn: () => listEmployeeExceptions(employeeId),
   })
+  const rulesQuery = useQuery({
+    queryKey: queryKeys.attendanceMachineRules,
+    queryFn: getMachineAttendanceRules,
+  })
 
-  if (exceptionsQuery.isPending) return null
+  if (exceptionsQuery.isPending || rulesQuery.isPending) return null
 
   return (
     <MarkFormFields
@@ -379,6 +395,7 @@ export function AttendanceMarkForm({ employeeId, date, mark, statuses, canManage
       statuses={statuses}
       canManage={canManage}
       exceptions={exceptionsQuery.data ?? []}
+      rules={rulesQuery.data ?? {}}
       onSaved={onSaved}
       onClose={onClose}
       onDateChange={onDateChange}
@@ -387,29 +404,74 @@ export function AttendanceMarkForm({ employeeId, date, mark, statuses, canManage
   )
 }
 
-function MarkFormFields({ employeeId, date, mark, statuses, canManage, exceptions, onSaved, onClose, onDateChange, maxDate }) {
+function workedHoursForMark({ checkInTime, checkOutTime, allowEmptyTimes, date }) {
+  const hours = clockDurationHours(checkInTime, checkOutTime)
+  if (hours != null) return hours
+  if (!checkInTime && !checkOutTime) {
+    return allowEmptyTimes ? null : clockDurationHours(OFFICE_START, defaultCheckOutTime(date))
+  }
+  return null
+}
+
+function MarkFormFields({ employeeId, date, mark, statuses, canManage, exceptions, rules, onSaved, onClose, onDateChange, maxDate }) {
   const locked = isAttendanceDateLocked(date)
   const editable = canManage && !locked
   const allowEmptyTimes = exceptions.some((item) => item.type === 'ATTENDANCE_WITHOUT_TIMES' && exceptionIsActiveOn(item, date))
-  const statusOptions = statuses
-  const startingTimes = initialTimes(mark, allowEmptyTimes)
+  const startingTimes = initialTimes(mark, allowEmptyTimes, date)
   const [status, setStatus] = useState(mark?.status ?? statuses[0]?.status ?? '')
   const [note, setNote] = useState(mark?.note ?? '')
   const [checkInTime, setCheckInTime] = useState(startingTimes.checkInTime)
   const [checkOutTime, setCheckOutTime] = useState(startingTimes.checkOutTime)
   const [error, setError] = useState('')
   const [confirming, setConfirming] = useState(false)
+  const [nowClock, setNowClock] = useState(() => nowClockInZone())
+  const markingToday = date === todayInZone()
+  const checkoutMax = markingToday ? nowClock : undefined
+  const workedHours = workedHoursForMark({ checkInTime, checkOutTime, allowEmptyTimes, date })
+  const statusOptions = useMemo(
+    () => statusesForWorkedHours(statuses, workedHours, rules),
+    [statuses, workedHours, rules],
+  )
+  const leaveOnly = statusOptions.length > 0 && statusOptions.every((item) => item.status === 'LEAVE')
+  const timesDisabled = status === 'LEAVE' && !leaveOnly
+
+  useEffect(() => {
+    if (statusOptions.length === 0) return
+    if (statusOptions.some((item) => item.status === status)) return
+    setStatus(statusOptions[0].status)
+  }, [status, statusOptions])
+
+  useEffect(() => {
+    if (!markingToday) return undefined
+    const tick = () => setNowClock(nowClockInZone())
+    tick()
+    const timer = setInterval(tick, 30000)
+    return () => clearInterval(timer)
+  }, [markingToday])
+
+  useEffect(() => {
+    if (!checkoutMax || !checkOutTime || checkOutTime <= checkoutMax) return
+    setCheckOutTime(checkoutMax)
+  }, [checkoutMax, checkOutTime])
 
   const saveMutation = useMutation({
-    mutationFn: () =>
-      markAttendance({
+    mutationFn: () => {
+      const useTodayOfficeDefault =
+        status !== 'LEAVE' && markingToday && !allowEmptyTimes && !checkInTime && !checkOutTime
+      return markAttendance({
         employeeId,
         date,
         status,
         note: note.trim() ? note.trim() : null,
-        checkInTime,
-        checkOutTime,
-      }),
+        checkInTime: status === 'LEAVE' ? '' : useTodayOfficeDefault ? OFFICE_START : checkInTime,
+        checkOutTime:
+          status === 'LEAVE'
+            ? ''
+            : useTodayOfficeDefault
+              ? defaultCheckOutTime(date, todayInZone(), nowClock)
+              : clampClockToMax(checkOutTime, checkoutMax),
+      })
+    },
   })
   const removeMutation = useMutation({
     mutationFn: () => unmarkAttendance({ employeeId, date }),
@@ -423,8 +485,12 @@ function MarkFormFields({ employeeId, date, mark, statuses, canManage, exception
       setError('Choose a status')
       return
     }
-    if (Boolean(checkInTime) !== Boolean(checkOutTime)) {
+    if (status !== 'LEAVE' && Boolean(checkInTime) !== Boolean(checkOutTime)) {
       setError('Enter both check-in and check-out, or leave both empty.')
+      return
+    }
+    if (status !== 'LEAVE' && checkoutMax && checkOutTime && checkOutTime > checkoutMax) {
+      setError('Check-out cannot be later than the current time.')
       return
     }
     try {
@@ -496,36 +562,46 @@ function MarkFormFields({ employeeId, date, mark, statuses, canManage, exception
       )}
       <Intro>
         {allowEmptyTimes
-          ? 'Saving replaces the mark for this date. This employee has an attendance exception: leave both times empty to store the mark without check-in/out. The status you choose is saved as-is.'
-          : 'Saving replaces the mark for this date. Office hours are 09:00–18:00. Leave both times empty to use those hours. Leave stores no times unless you enter both. The status you choose is saved as-is.'}
+          ? 'Saving replaces the mark for this date. This employee has an attendance exception: leave both times empty to store the mark without check-in/out. Status options follow the check-in and check-out span against the attendance rules.'
+          : 'Saving replaces the mark for this date. Office hours are 09:00–18:00. Leave both times empty to use those hours. Status options follow the check-in and check-out span against the half-day and full-day rules. Leave stores no times.'}
       </Intro>
       {error ? <ErrorText>{error}</ErrorText> : null}
+      <Times>
+        <TimeField>
+          <label htmlFor="attendance-check-in">Check in</label>
+          <input
+            id="attendance-check-in"
+            type="time"
+            value={checkInTime}
+            disabled={timesDisabled}
+            onChange={(event) => setCheckInTime(event.target.value)}
+          />
+        </TimeField>
+        <TimeField>
+          <label htmlFor="attendance-check-out">Check out</label>
+          <input
+            id="attendance-check-out"
+            type="time"
+            value={checkOutTime}
+            max={checkoutMax}
+            disabled={timesDisabled}
+            onChange={(event) => setCheckOutTime(clampClockToMax(event.target.value, checkoutMax))}
+          />
+        </TimeField>
+      </Times>
       <Select
         id="attendance-status"
         label="Status"
         value={status}
         onChange={(next) => {
           setStatus(next)
-          if (next === 'LEAVE' || allowEmptyTimes) {
-            setCheckInTime('')
-            setCheckOutTime('')
-          } else if (!checkInTime && !checkOutTime) {
+          if (next !== 'LEAVE' && !allowEmptyTimes && !checkInTime && !checkOutTime) {
             setCheckInTime(OFFICE_START)
-            setCheckOutTime(OFFICE_END)
+            setCheckOutTime(defaultCheckOutTime(date))
           }
         }}
         options={statusOptions.map((item) => ({ value: item.status, label: item.label }))}
       />
-      <Times>
-        <TimeField>
-          <label htmlFor="attendance-check-in">Check in</label>
-          <input id="attendance-check-in" type="time" value={checkInTime} onChange={(event) => setCheckInTime(event.target.value)} />
-        </TimeField>
-        <TimeField>
-          <label htmlFor="attendance-check-out">Check out</label>
-          <input id="attendance-check-out" type="time" value={checkOutTime} onChange={(event) => setCheckOutTime(event.target.value)} />
-        </TimeField>
-      </Times>
       <Input
         id="attendance-note"
         name="note"

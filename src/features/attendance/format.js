@@ -39,6 +39,22 @@ export function clockInputValue(value) {
   return clock === '—' ? '' : clock
 }
 
+export function nowClockInZone(timeZone = COMPANY_TIME_ZONE) {
+  return formatClock(new Date().toISOString(), timeZone)
+}
+
+/** Keep an HH:MM value from going past `max`. Empty stays empty. */
+export function clampClockToMax(value, max) {
+  if (!value || !max) return value
+  return value > max ? max : value
+}
+
+/** Default check-out for a mark. Today cannot default past the current company clock. */
+export function defaultCheckOutTime(date, today = todayInZone(), nowClock = nowClockInZone()) {
+  if (date === today && nowClock < OFFICE_END) return nowClock
+  return OFFICE_END
+}
+
 export function formatStamp(value) {
   if (!value) return ''
   const date = new Date(value)
@@ -168,4 +184,44 @@ export function attendanceLogDurationOptions(today = todayInZone()) {
 export function isAttendanceDateLocked(isoDate, today = todayInZone()) {
   const deadline = unmarkedEditDeadline(isoDate)
   return Boolean(deadline) && today > deadline
+}
+
+export const DEFAULT_HALF_DAY_MIN_HOURS = 3
+export const DEFAULT_FULL_DAY_MIN_HOURS = 6
+
+const FULL_DAY_MARK_STATUSES = new Set(['FULL_ONSITE', 'FULL_WFH', 'HALF_ONSITE_HALF_WFH', 'LEAVE'])
+const HALF_DAY_MARK_STATUSES = new Set(['HALF_ONSITE', 'HALF_WFH', 'LEAVE'])
+const LEAVE_MARK_STATUSES = new Set(['LEAVE'])
+
+function clockMinutes(value) {
+  if (!/^\d{2}:\d{2}$/.test(value ?? '')) return null
+  const [hours, minutes] = value.split(':').map(Number)
+  if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return null
+  return hours * 60 + minutes
+}
+
+/** Hours between two HH:MM clock times. Null when either time is missing or check-out is not later. */
+export function clockDurationHours(checkInTime, checkOutTime) {
+  const start = clockMinutes(checkInTime)
+  const end = clockMinutes(checkOutTime)
+  if (start == null || end == null || end <= start) return null
+  return (end - start) / 60
+}
+
+function ruleHours(value, fallback) {
+  const hours = Number(value)
+  return Number.isFinite(hours) ? hours : fallback
+}
+
+/**
+ * Manual mark statuses allowed for a worked span, using the saved half-day and full-day minimums.
+ * Leave is always included. A missing span leaves every status available.
+ */
+export function statusesForWorkedHours(statuses, hours, rules = {}) {
+  if (!Array.isArray(statuses) || hours == null) return statuses ?? []
+  const halfDayMinHours = ruleHours(rules.halfDayMinHours, DEFAULT_HALF_DAY_MIN_HOURS)
+  const fullDayMinHours = ruleHours(rules.fullDayMinHours, DEFAULT_FULL_DAY_MIN_HOURS)
+  const allowed =
+    hours >= fullDayMinHours ? FULL_DAY_MARK_STATUSES : hours >= halfDayMinHours ? HALF_DAY_MARK_STATUSES : LEAVE_MARK_STATUSES
+  return statuses.filter((item) => allowed.has(item.status))
 }
