@@ -18,7 +18,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { managementNav, otherNav, primaryNav } from '../../../constants/navigation'
 import { useColorMode } from '../../../contexts/ColorModeContext'
 import { useAuth } from '../../../features/auth/hooks/useAuth'
-import { hasPermission } from '../../../features/auth/permissions'
+import { hasPermission, isAdminRole } from '../../../features/auth/permissions'
 import { getProfile } from '../../../features/auth/services/authService'
 import { EmployeeAvatar } from '../../../features/employees/components/EmployeeName'
 import { getUnreadCount } from '../../../features/notifications/services/notificationService'
@@ -247,7 +247,11 @@ function personFromSession(user) {
 }
 
 function visibleItems(items, user) {
-  return items.filter((item) => !item.permission || hasPermission(user, item.permission))
+  return items.filter((item) => {
+    if (item.adminOnly && !isAdminRole(user)) return false
+    if (item.permission && !hasPermission(user, item.permission)) return false
+    return true
+  })
 }
 
 function NavGroup({ label, items, onNavigate }) {

@@ -15,4 +15,5 @@ export const managementNav = [
 
 export const otherNav = [
   { id: 'settings', label: 'Settings', to: '/account', icon: 'settings' },
+  { id: 'attendance-rules', label: 'Attendance rules', to: '/settings/attendance-rules', icon: 'settings', adminOnly: true },
 ]

@@ -3,6 +3,10 @@ export function hasPermission(user, slug) {
 }
 
 const ADMIN_ROLE_SLUGS = new Set(['CEO', 'ADMINISTRATOR'])
+
+export function isAdminRole(user) {
+  return ADMIN_ROLE_SLUGS.has(user?.roleSlug)
+}
 const OWN_COMMENT_DELETE_WINDOW_MS = 24 * 60 * 60 * 1000
 
 export function canAddAttendanceComment(user) {

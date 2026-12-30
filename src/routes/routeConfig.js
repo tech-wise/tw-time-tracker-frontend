@@ -4,6 +4,7 @@ export const routes = {
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
   account: '/account',
+  attendanceRules: '/settings/attendance-rules',
   dashboard: '/dashboard',
   employees: '/employees',
   departments: '/departments',

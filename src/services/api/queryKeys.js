@@ -6,6 +6,7 @@ export const queryKeys = {
   role: (id) => ['roles', id],
   permissions: ['permissions'],
   attendanceStatuses: ['attendance', 'statuses'],
+  attendanceMachineRules: ['attendance', 'machine-rules'],
   attendanceDay: (filters) => ['attendance', 'day', filters],
   attendanceUnmarked: (filters) => ['attendance', 'unmarked', filters],
   attendanceLog: (filters) => ['attendance', 'log', filters],

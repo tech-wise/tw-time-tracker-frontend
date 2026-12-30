@@ -18,6 +18,7 @@ export const endpoints = {
   attendanceUnmarked: '/api/v1/attendance/unmarked',
   attendanceLog: '/api/v1/attendance/log',
   attendanceStatuses: '/api/v1/attendance/statuses',
+  attendanceMachineRules: '/api/v1/attendance/machine-rules',
   attendanceDashboardSummary: '/api/v1/attendance/dashboard/summary',
   attendanceDashboardEmployees: '/api/v1/attendance/dashboard/employees',
   attendanceDashboardInsights: '/api/v1/attendance/dashboard/insights',

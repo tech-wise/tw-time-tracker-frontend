@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import DashboardLayout from '../components/layout/DashboardLayout'
 import AccountPage from '../features/auth/pages/AccountPage'
 import ForgotPasswordPage from '../features/auth/pages/ForgotPasswordPage'
@@ -13,14 +13,25 @@ import NotificationsPage from '../features/notifications/pages/NotificationsPage
 import UnmarkedAttendancePage from '../features/attendance/pages/UnmarkedAttendancePage'
 import AttendanceLogPage from '../features/attendance/pages/AttendanceLogPage'
 import HolidaysPage from '../features/holidays/pages/HolidaysPage'
+import AttendanceRulesPage from '../features/attendance/pages/AttendanceRulesPage'
 import PayrollPage from '../features/salary/pages/PayrollPage'
 import { managementNav } from '../constants/navigation'
+import { useAuth } from '../features/auth/hooks/useAuth'
+import { hasPermission, isAdminRole } from '../features/auth/permissions'
 import ProtectedRoute from './ProtectedRoute'
 import RequirePermission from './RequirePermission'
 import { routes } from './routeConfig'
 
 function viewPermission(id) {
   return managementNav.find((item) => item.id === id)?.permission
+}
+
+function RequireAdminAttendanceRules() {
+  const { user } = useAuth()
+  if (!isAdminRole(user) || !hasPermission(user, 'attendance.read')) {
+    return <Navigate to={routes.dashboard} replace />
+  }
+  return <Outlet />
 }
 
 export default function AppRoutes() {
@@ -33,6 +44,9 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path={routes.account} element={<AccountPage />} />
+          <Route element={<RequireAdminAttendanceRules />}>
+            <Route path={routes.attendanceRules} element={<AttendanceRulesPage />} />
+          </Route>
           <Route path={routes.dashboard} element={<DashboardPage />} />
           <Route element={<RequirePermission permission={viewPermission('department')} />}>
             <Route path={routes.departments} element={<DepartmentsPage />} />
