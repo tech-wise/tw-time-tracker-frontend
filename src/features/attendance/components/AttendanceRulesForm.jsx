@@ -12,9 +12,8 @@ const Form = styled('form')({
   '& > p': { margin: 0, color: tokens.textSecondary, fontSize: 13, lineHeight: 1.5 },
 })
 
-const Grid = styled('div')({
+const gridFieldStyles = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
   gridTemplateRows: 'auto auto auto',
   columnGap: tokens.fieldGap,
   rowGap: 6,
@@ -31,10 +30,35 @@ const Grid = styled('div')({
   '& label': {
     lineHeight: 1.3,
   },
+}
+
+const TimeGrid = styled('div')({
+  ...gridFieldStyles,
+  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
   '@media (max-width: 900px)': {
     gridTemplateColumns: '1fr',
-    gridTemplateRows: 'none',
     rowGap: tokens.fieldGap,
+    '& > div': {
+      display: 'flex',
+      flexDirection: 'column',
+      gridRow: 'auto',
+      gap: 6,
+    },
+    '& > div > div:first-of-type': {
+      alignItems: 'center',
+    },
+  },
+})
+
+const HoursGrid = styled('div')({
+  ...gridFieldStyles,
+  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+  '@media (max-width: 1100px)': {
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    rowGap: tokens.fieldGap,
+  },
+  '@media (max-width: 600px)': {
+    gridTemplateColumns: '1fr',
     '& > div': {
       display: 'flex',
       flexDirection: 'column',
@@ -65,6 +89,8 @@ function rulesToState(rules) {
     halfDayMinHours: rules?.halfDayMinHours != null ? String(rules.halfDayMinHours) : '',
     fullDayMinHours: rules?.fullDayMinHours != null ? String(rules.fullDayMinHours) : '',
     lateArrivalAfter: rules?.lateArrivalAfter ?? '',
+    lateDepartureAfter: rules?.lateDepartureAfter ?? '',
+    overtimeAfterHours: rules?.overtimeAfterHours != null ? String(rules.overtimeAfterHours) : '',
     editDeadlineDay: rules?.editDeadlineDay != null ? String(rules.editDeadlineDay) : '',
   }
 }
@@ -83,11 +109,13 @@ export default function AttendanceRulesForm({ rules, canEdit, submitting, server
   function handleSubmit(event) {
     event.preventDefault()
     onSubmit({
-      lateAfter: state.lateAfter.trim(),
-      halfDayMinHours: Number(state.halfDayMinHours),
-      fullDayMinHours: Number(state.fullDayMinHours),
-      lateArrivalAfter: state.lateArrivalAfter.trim(),
-      editDeadlineDay: Number(state.editDeadlineDay),
+      lateAfter: state.lateAfter,
+      halfDayMinHours: state.halfDayMinHours,
+      fullDayMinHours: state.fullDayMinHours,
+      lateArrivalAfter: state.lateArrivalAfter,
+      lateDepartureAfter: state.lateDepartureAfter,
+      overtimeAfterHours: state.overtimeAfterHours,
+      editDeadlineDay: state.editDeadlineDay,
     })
   }
 
@@ -95,7 +123,7 @@ export default function AttendanceRulesForm({ rules, canEdit, submitting, server
     <Form onSubmit={handleSubmit} noValidate>
       <p>All times use the company time zone (24-hour clock).</p>
       {serverError ? <FormError>{serverError}</FormError> : null}
-      <Grid>
+      <TimeGrid>
         <Input
           id="late-after"
           name="lateAfter"
@@ -120,6 +148,20 @@ export default function AttendanceRulesForm({ rules, canEdit, submitting, server
           error={fieldMessages.lateArrivalAfter}
           onChange={(event) => setField('lateArrivalAfter', event.target.value)}
         />
+        <Input
+          id="late-departure-after"
+          name="lateDepartureAfter"
+          label="Late for dashboard departures after"
+          hint="Check-out after this time counts toward late-departure metrics only—not in full/half/leave status."
+          type="time"
+          value={state.lateDepartureAfter}
+          required
+          disabled={!canEdit}
+          error={fieldMessages.lateDepartureAfter}
+          onChange={(event) => setField('lateDepartureAfter', event.target.value)}
+        />
+      </TimeGrid>
+      <HoursGrid>
         <Input
           id="half-day-min"
           name="halfDayMinHours"
@@ -149,6 +191,21 @@ export default function AttendanceRulesForm({ rules, canEdit, submitting, server
           onChange={(event) => setField('fullDayMinHours', event.target.value)}
         />
         <Input
+          id="overtime-after-hours"
+          name="overtimeAfterHours"
+          label="Overtime after (hours at site)"
+          hint="Dashboard overtime: only minutes worked above this many hours between check-in and check-out count—default 9 matches the former 09:00–18:00 span."
+          type="number"
+          min={0}
+          max={24}
+          step={1}
+          value={state.overtimeAfterHours}
+          required
+          disabled={!canEdit}
+          error={fieldMessages.overtimeAfterHours}
+          onChange={(event) => setField('overtimeAfterHours', event.target.value)}
+        />
+        <Input
           id="edit-deadline"
           name="editDeadlineDay"
           label="Edit deadline day (next month)"
@@ -162,7 +219,7 @@ export default function AttendanceRulesForm({ rules, canEdit, submitting, server
           error={fieldMessages.editDeadlineDay}
           onChange={(event) => setField('editDeadlineDay', event.target.value)}
         />
-      </Grid>
+      </HoursGrid>
       {canEdit ? (
         <Actions>
           <Button type="submit" disabled={submitting}>

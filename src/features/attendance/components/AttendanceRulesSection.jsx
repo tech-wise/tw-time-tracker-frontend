@@ -11,6 +11,7 @@ import {
   fieldErrors,
   getMachineAttendanceRules,
   patchMachineAttendanceRules,
+  saveErrorMessage,
 } from '../services/attendanceRulesApi'
 
 export default function AttendanceRulesSection() {
@@ -31,13 +32,14 @@ export default function AttendanceRulesSection() {
     mutationFn: patchMachineAttendanceRules,
     onSuccess: (result) => {
       queryClient.setQueryData(queryKeys.attendanceMachineRules, result.data)
+      queryClient.invalidateQueries({ queryKey: ['attendance', 'dashboard', 'summary'] })
       setServerError('')
       setFieldMessages({})
       dispatch.success(result.message || 'Updated successfully.')
     },
     onError: (error) => {
       if (error instanceof ApiError) {
-        const message = error.message || 'Could not save attendance rules.'
+        const message = saveErrorMessage(error)
         setServerError(message)
         setFieldMessages(fieldErrors(error))
         dispatch.error(message)

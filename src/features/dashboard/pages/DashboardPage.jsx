@@ -64,10 +64,18 @@ const MIX_COLORS = {
   unknown: '#94a3b8',
 }
 
-function cardHint(card) {
+function cardHint(card, thresholds) {
+  if (card.hint) return card.hint
   if (card.key === 'total') return 'Active roster'
-  if (card.key === 'overtime') return 'After 9 hours'
-  if (card.key === 'late_sitting') return 'Out after 18:00'
+  if (card.key === 'overtime' && thresholds) {
+    return `After ${thresholds.overtimeAfterHours}h at site`
+  }
+  if (card.key === 'late' && thresholds) {
+    return `In after ${thresholds.lateAfter}`
+  }
+  if (card.key === 'late_sitting' && thresholds) {
+    return `Out after ${thresholds.lateDepartureAfter}`
+  }
   return null
 }
 
@@ -654,6 +662,13 @@ export default function DashboardPage() {
         <SectionHead>
           <div>
             <h2 style={{ fontSize: '17px' }}>Attendance overview</h2>
+            {summaryQuery.data?.thresholds ? (
+              <p>
+                Card thresholds follow attendance rules. Late arrivals and punctuality use check-in after{' '}
+                <strong>{summaryQuery.data.thresholds.lateAfter}</strong>. Open sessions may show half day after{' '}
+                <strong>{summaryQuery.data.thresholds.lateArrivalAfter}</strong> (not in these counts).
+              </p>
+            ) : null}
           </div>
           <FilterBlock>
             <Select
@@ -739,7 +754,11 @@ export default function DashboardPage() {
                 <StatCard
                   label="Punctuality"
                   value={formatPercent(summaryQuery.data.punctualityPercent)}
-                  hint="On-time check-ins"
+                  hint={
+                    summaryQuery.data.thresholds
+                      ? `In by ${summaryQuery.data.thresholds.lateAfter}`
+                      : 'On-time check-ins'
+                  }
                   tone="default"
                   icon={<ScheduleOutlinedIcon />}
                 />
@@ -761,7 +780,7 @@ export default function DashboardPage() {
                   key={card.key}
                   label={card.label}
                   value={cardValue(card)}
-                  hint={cardHint(card)}
+                  hint={cardHint(card, summaryQuery.data?.thresholds)}
                   tone={CARD_TONES[card.key] ?? 'default'}
                   icon={CARD_ICONS[card.key] ?? <AccessTimeOutlinedIcon />}
                   onClick={() => {
