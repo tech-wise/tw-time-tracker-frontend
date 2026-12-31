@@ -385,7 +385,7 @@ export function AttendanceMarkForm({ employeeId, date, mark, statuses, canManage
     queryFn: getMachineAttendanceRules,
   })
 
-  if (exceptionsQuery.isPending || rulesQuery.isPending) return null
+  if (exceptionsQuery.isPending || rulesQuery.isPending) return <Loader label="Loading attendance" />
 
   return (
     <MarkFormFields
