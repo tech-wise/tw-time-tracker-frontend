@@ -127,8 +127,8 @@ export default function AttendanceRulesForm({ rules, canEdit, submitting, server
         <Input
           id="late-after"
           name="lateAfter"
-          label="Late for dashboard stats after"
-          hint="First check-in after this time counts in late-arrival and punctuality metrics only—not in full/half/leave status."
+          label="Late arrival after"
+          hint="A first check-in after this time counts as a late arrival on the dashboard. Day status is unchanged."
           type="time"
           value={state.lateAfter}
           required
@@ -139,8 +139,8 @@ export default function AttendanceRulesForm({ rules, canEdit, submitting, server
         <Input
           id="late-arrival-after"
           name="lateArrivalAfter"
-          label="Half day while still checked in after"
-          hint="If someone has checked in but not out yet, arriving after this time is shown as half day until check-out; hours worked then set the final mark."
+          label="Mark half day if still on site after"
+          hint="If someone checked in after this time and has not checked out yet, the day is shown as half day until check-out. Hours worked then set the final mark."
           type="time"
           value={state.lateArrivalAfter}
           required
@@ -151,8 +151,8 @@ export default function AttendanceRulesForm({ rules, canEdit, submitting, server
         <Input
           id="late-departure-after"
           name="lateDepartureAfter"
-          label="Late for dashboard departures after"
-          hint="Check-out after this time counts toward late-departure metrics only—not in full/half/leave status."
+          label="Late departure after"
+          hint="A check-out after this time counts as a late departure on the dashboard. Day status is unchanged."
           type="time"
           value={state.lateDepartureAfter}
           required
@@ -165,7 +165,8 @@ export default function AttendanceRulesForm({ rules, canEdit, submitting, server
         <Input
           id="half-day-min"
           name="halfDayMinHours"
-          label="Half day minimum (hours)"
+          label="Minimum hours for a half day"
+          hint="A completed day shorter than this is leave. From this many hours up to the full-day minimum is a half day."
           type="number"
           min={0}
           max={24}
@@ -179,7 +180,8 @@ export default function AttendanceRulesForm({ rules, canEdit, submitting, server
         <Input
           id="full-day-min"
           name="fullDayMinHours"
-          label="Full day minimum (hours)"
+          label="Minimum hours for a full day"
+          hint="A completed day this long or longer is a full day."
           type="number"
           min={0}
           max={24}
@@ -193,8 +195,8 @@ export default function AttendanceRulesForm({ rules, canEdit, submitting, server
         <Input
           id="overtime-after-hours"
           name="overtimeAfterHours"
-          label="Overtime after (hours at site)"
-          hint="Dashboard overtime: only minutes worked above this many hours between check-in and check-out count—default 9 matches the former 09:00–18:00 span."
+          label="Count overtime after hours at site"
+          hint="Only time worked above this many hours between check-in and check-out counts as overtime on the dashboard."
           type="number"
           min={0}
           max={24}
@@ -208,7 +210,8 @@ export default function AttendanceRulesForm({ rules, canEdit, submitting, server
         <Input
           id="edit-deadline"
           name="editDeadlineDay"
-          label="Edit deadline day (next month)"
+          label="Last day to edit previous month"
+          hint="Last month’s attendance and holidays can still be changed through this day of the current month."
           type="number"
           min={1}
           max={28}
