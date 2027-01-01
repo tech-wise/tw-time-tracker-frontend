@@ -546,7 +546,7 @@ function MarkFormFields({ employeeId, date, mark, statuses, canManage, exception
 
   return (
     <Section as="form" onSubmit={handleSave}>
-      <h3 style={{ fontSize: '16px' }}>Marked attendance</h3>
+      <h3 style={{ fontSize: '16px' }}>Mark attendance</h3>
       {onDateChange ? (
         <Input
           id="attendance-mark-date"
